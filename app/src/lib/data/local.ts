@@ -37,8 +37,13 @@ function read<T>(name: string): T[] {
  * Cota estourada no modo local (o único em que este repositório grava). Um texto só (rodada 3, R3-6 A): no beta não há
  * conta na nuvem para oferecer. "Nada foi alterado" vale para a gravação que falhou; nas operações de várias gravações
  * (restaurar a cópia, abrir link de ficha, registrar treinos recebidos) vale pela foto de `comFotoDoArmazenamento`.
+ * Carona C5 (R4-02 parte 2): a cota é o espaço que o navegador dá ao app neste aparelho; liberar a memória do celular não
+ * a aumenta. A saída que existe hoje é apagar no app o que não usa mais (excluir treino no Histórico de quem treina,
+ * remover aluno, excluir ficha). As fotos ficam no IndexedDB, fora desta cota, e não entram na cópia de segurança: o
+ * texto diz que elas não contam (revisão das caronas) para ninguém apagar uma foto, que não volta, achando que libera
+ * espaço. A 360 px (medido com a Archivo): quatro linhas num Alert da página, cinco no diálogo de restaurar.
  */
-export const TEXTO_COTA_LOCAL = "Não coube neste aparelho. Nada foi alterado. Libere espaço e tente de novo.";
+export const TEXTO_COTA_LOCAL = "Acabou o espaço do app no navegador (fotos e memória do celular não contam). Nada foi alterado. Apague o que não usa mais.";
 /** A volta da foto também falhou: nunca mostrar sucesso. Padrão de `comFotoDoArmazenamento` (o caso da restauração). */
 export const TEXTO_RESTAURACAO_INCOMPLETA = "A restauração ficou incompleta. Restaure de novo o mesmo arquivo.";
 

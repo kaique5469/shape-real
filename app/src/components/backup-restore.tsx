@@ -88,9 +88,9 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
       }
     } catch (e) {
       reportError(e, `${origin}:restaurar`);
-      // Nunca sucesso: cota → "Não coube neste aparelho. Nada foi alterado…"; volta que falhou → "A restauração ficou
-      // incompleta. Restaure de novo o mesmo arquivo." O diálogo fica aberto (tentar de novo é restaurar o mesmo arquivo),
-      // com o plano relido do aparelho como ficou.
+      // Nunca sucesso: cota → TEXTO_COTA_LOCAL ("Acabou o espaço do app no navegador… Nada foi alterado…"); volta que
+      // falhou → "A restauração ficou incompleta. Restaure de novo o mesmo arquivo." O diálogo fica aberto (tentar de novo
+      // é restaurar o mesmo arquivo), com o plano relido do aparelho como ficou.
       setFalha(e instanceof Error && e.message ? e.message : "Não foi possível restaurar. Tente de novo.");
       setPlano(planejarRestauracao(pending));
     } finally {

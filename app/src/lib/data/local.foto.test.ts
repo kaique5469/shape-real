@@ -205,7 +205,8 @@ describe("cota no modo local", () => {
     storage.falharEm.add("sr:v1:profiles");
     const erro = await repo.saveProfile(coach).catch((e: unknown) => e);
     expect(erro).toBeInstanceOf(DataError);
-    expect((erro as Error).message).toBe("Não coube neste aparelho. Nada foi alterado. Libere espaço e tente de novo.");
+    // Texto da carona C5 (R4-02 parte 2), conferido também em local.cota.c5.test.ts.
+    expect((erro as Error).message).toBe("Acabou o espaço do app no navegador (fotos e memória do celular não contam). Nada foi alterado. Apague o que não usa mais.");
   });
 
   it("ehErroDeCota reconhece as exceções dos navegadores e o DataError 'limit'", () => {
