@@ -32,7 +32,8 @@ import {
   type FichaContextInput,
   type FichaKind,
 } from "@/lib/domain/ficha-context";
-import { firstName, fmtDayMonth, fmtLoad, fmtRest, fmtScheme, programValidity, validityEnd } from "@/lib/domain/format";
+import { firstName, fmtDayMonth, fmtLoad, fmtRest, programValidity, validityEnd } from "@/lib/domain/format";
+import { fmtScheme } from "@/lib/domain/format-scheme";
 import { GOAL_LABEL, LEVEL_LABEL, TECHNIQUE_LABEL, buildPlanned, estimateDayMinutes, repScheme } from "@/lib/domain/generator";
 import { uid } from "@/lib/domain/ids";
 import { PLANS } from "@/lib/domain/plans";
@@ -40,10 +41,18 @@ import { coachSignature, nextDayKey, programSetsPerGroup, signerFor, techniqueTe
 import { draftToRestore, parseFichaDraft, programForSave, programSignature, type FichaDraft } from "@/lib/domain/program-signature";
 import { getSystem } from "@/lib/domain/systems";
 import { limparEndereco } from "@/lib/share-link";
+import { hrefAluno } from "@/lib/rotas";
 import { fmtDate, selectAllSoon, useStickyBarScrollPadding } from "@/lib/hooks";
 import type { Exercise, Goal, Level, PlannedExercise, Profile, Program, Technique, Unit, WorkoutDay } from "@/lib/domain/types";
 
 const RESTS = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300];
+/**
+ * Grade dos campos do exercício aberto (RM-22): no máximo 3 colunas (cada uma com pelo menos um terço do espaço) e
+ * nunca menos de 5rem; abaixo disso (letra a 130%, tela de 277 px) reflui para 2. Item que ocupa a linha usa
+ * `col-span-full`: com 2 colunas, `col-span-3` criaria uma terceira coluna implícita e estouraria a largura.
+ * Não usar minmax(6.5rem): tira uma coluna em 360 px a 100% e soma 72 px por exercício (MEDIDO, e2-alt2).
+ */
+export const GRADE_DO_EXERCICIO = "grid grid-cols-[repeat(auto-fill,minmax(max(5rem,calc((100%-1rem)/3)),1fr))] gap-2";
 const UNIT_FIELDS: Record<Unit, { min: string; max: string; single: string; hi: number }> = {
   reps: { min: "Reps mín", max: "Reps máx", single: "Reps", hi: 100 },
   seg: { min: "Seg mín", max: "Seg máx", single: "Segundos", hi: 600 },
@@ -149,8 +158,14 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
           autoPrint.current = Boolean(q.get("imprimir"));
         }
         ready.current = true;
-        // Os avisos e a impressão automática valem uma vez: sem isto voltariam a cada recarga ou "voltar".
-        if (q.get("enviada") || q.get("salva") || q.get("imprimir")) limparEndereco(window.location.pathname);
+        // Os avisos e a impressão automática valem uma vez: sem isto voltariam a cada recarga ou "voltar". Sai só o
+        // aviso: na casca (/alunos/ver/ficha?id=&pid=, /treinos/ver?id=; M-B, RM-13) o resto da busca é a ficha aberta.
+        if (q.get("enviada") || q.get("salva") || q.get("imprimir")) {
+          const resto = new URLSearchParams(window.location.search);
+          for (const aviso of ["enviada", "salva", "imprimir"]) resto.delete(aviso);
+          const busca = resto.toString();
+          limparEndereco(window.location.pathname + (busca ? `?${busca}` : ""));
+        }
       })
       .catch(() => alive && setNotFound(true));
     return () => {
@@ -181,7 +196,8 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || a.target === "_blank" || a.hasAttribute("download")) return;
       const url = new URL(a.href, window.location.href);
-      if (url.origin !== window.location.origin || url.pathname === window.location.pathname) return;
+      // M-B (RM-13): na casca, duas fichas dividem o caminho (/alunos/ver/ficha?id=&pid=): a busca também conta.
+      if (url.origin !== window.location.origin || url.pathname + url.search === window.location.pathname + window.location.search) return;
       e.preventDefault();
       e.stopPropagation();
       setLeave(url.pathname + url.search + url.hash);
@@ -470,7 +486,7 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
 
       {avaliacao ? (
         <Alert tone="warn" icon={<FileText className="mt-0.5 size-[18px] shrink-0 text-warn-ink" aria-hidden />} className="no-print ph-no-capture">
-          <Link href={`/alunos/${avaliacao.id}#resumo-aluno`} className="inline-flex min-h-11 items-center font-semibold underline">
+          <Link href={hrefAluno(avaliacao.id, undefined, "resumo-aluno")} className="inline-flex min-h-11 items-center font-semibold underline">
             {firstName(avaliacao.name)}: avaliação médica pendente (ver resumo)
           </Link>
         </Alert>
@@ -493,7 +509,7 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
         </Field>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Field label="Objetivo">
-            <Select value={program.goal} onChange={(e) => change((p) => ({ ...p, goal: e.target.value as Goal }))} className="px-2">
+            <Select value={program.goal} onChange={(e) => change((p) => ({ ...p, goal: e.target.value as Goal }))} dense>
               {(Object.keys(GOAL_LABEL) as Goal[]).map((g) => (
                 <option key={g} value={g}>
                   {GOAL_LABEL[g]}
@@ -502,7 +518,7 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
             </Select>
           </Field>
           <Field label="Nível">
-            <Select value={program.level} onChange={(e) => change((p) => ({ ...p, level: e.target.value as Level }))} className="px-2">
+            <Select value={program.level} onChange={(e) => change((p) => ({ ...p, level: e.target.value as Level }))} dense>
               {(Object.keys(LEVEL_LABEL) as Level[]).map((l) => (
                 <option key={l} value={l}>
                   {LEVEL_LABEL[l]}
@@ -511,7 +527,7 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
             </Select>
           </Field>
           <Field label="Validade">
-            <Select value={program.durationWeeks ?? 0} onChange={(e) => change((p) => ({ ...p, durationWeeks: Number(e.target.value) || undefined }))} className="px-2">
+            <Select value={program.durationWeeks ?? 0} onChange={(e) => change((p) => ({ ...p, durationWeeks: Number(e.target.value) || undefined }))} dense>
               <option value={0}>Sem validade</option>
               {[4, 6, 8, 10, 12, 16].map((w) => (
                 <option key={w} value={w}>
@@ -607,7 +623,9 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
                   {open ? (
                     <div className="space-y-3 border-t border-rule px-3 pb-3 pt-3">
                       {getExercise(e.exerciseId)?.cue ? <p className="text-xs text-steel">{getExercise(e.exerciseId)!.cue}</p> : null}
-                      <div className="grid grid-cols-3 gap-2">
+                      {/* RM-22: até 3 colunas, cada uma com pelo menos 5rem; falta espaço (letra a 130%, tela de 277 px) e a grade cai
+                          para 2. Selects densos (`dense`): o px-2 que vinha pelo className não valia, o px-3 do componente ganhava. */}
+                      <div className={GRADE_DO_EXERCICIO}>
                         <NumField label="Séries" value={e.sets} min={1} max={20} onCommit={(v) => changeEx(e.uid, { sets: v ?? 1 })} />
                         {unit === "min" ? (
                           <NumField label={labels.single} value={e.repsMax} min={1} max={labels.hi} onCommit={(v) => changeEx(e.uid, { repsMin: v ?? 1, repsMax: v ?? 1 })} className="col-span-2" />
@@ -620,7 +638,7 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
                         {unit !== "min" ? <NumField label="Carga (kg)" value={e.loadKg ?? null} min={0} max={999} decimal allowEmpty onCommit={(v) => changeEx(e.uid, { loadKg: v || null })} /> : null}
                         <label className="block">
                           <span className="col-head mb-1 block text-steel">Descanso</span>
-                          <Select value={e.restSec} onChange={(ev) => changeEx(e.uid, { restSec: Number(ev.target.value) })} className="h-11 px-2">
+                          <Select value={e.restSec} onChange={(ev) => changeEx(e.uid, { restSec: Number(ev.target.value) })} dense>
                             {(RESTS.includes(e.restSec) ? RESTS : [...RESTS, e.restSec].sort((a, b) => a - b)).map((r) => (
                               <option key={r} value={r}>
                                 {r === 0 ? "Sem" : fmtRest(r)}
@@ -637,16 +655,16 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
                               const base = u === "reps" ? { repsMin: 8, repsMax: 12 } : u === "seg" ? { repsMin: 30, repsMax: 45 } : { repsMin: 15, repsMax: 15 };
                               changeEx(e.uid, { unit: u, ...base, ...(u === "min" ? { loadKg: null, sets: 1 } : {}) });
                             }}
-                            className="h-11 px-2"
+                            dense
                           >
                             <option value="reps">Reps</option>
                             <option value="seg">Seg.</option>
                             <option value="min">Min.</option>
                           </Select>
                         </label>
-                        <label className={cx("block", unit === "min" ? "col-span-3" : "col-span-3 sm:col-span-1")}>
+                        <label className={cx("block", unit === "min" ? "col-span-full" : "col-span-full sm:col-span-1")}>
                           <span className="col-head mb-1 block text-steel">Técnica</span>
-                          <Select value={e.technique} onChange={(ev) => changeEx(e.uid, { technique: ev.target.value as Technique })} className="h-11 px-2">
+                          <Select value={e.technique} onChange={(ev) => changeEx(e.uid, { technique: ev.target.value as Technique })} dense>
                             {(Object.keys(TECHNIQUE_LABEL) as Technique[]).map((t) => (
                               <option key={t} value={t}>
                                 {t === "normal" ? "Sem técnica especial" : TECHNIQUE_LABEL[t]}

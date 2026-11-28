@@ -42,6 +42,7 @@ import { welcomeRequested } from "@/lib/entry-points";
 import { track } from "@/lib/analytics";
 import { limparRascunhosVencidos } from "@/lib/questionario-client";
 import { rotaDepoisDoCadastro } from "@/lib/student-form-state";
+import { hrefAluno } from "@/lib/rotas";
 import type { Repository } from "@/lib/data/repository";
 import type { Invite, Profile, StudentSummary } from "@/lib/domain/types";
 
@@ -385,17 +386,22 @@ function Alunos() {
                   ? { n: 3, title: "Envie para o celular do aluno", body: "Na página do aluno, toque em “Enviar para o celular”. Ele abre o link no WhatsApp e treina pelo app, sem cadastro.", action: null, cta: "" }
                   : { n: 3, title: "Veja o app como o aluno", body: "Na página do aluno, toque em “Ver como aluno”. O aluno entra com a própria conta, no celular dele.", action: null, cta: "" },
             ].map((s) => (
-              <li key={s.n} className="flex items-center gap-3 px-4 py-3">
-                <span className="plate-type num grid size-8 shrink-0 place-items-center rounded-full border border-rule-strong text-sm">{s.n}</span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{s.title}</span>
-                  <span className="block text-sm text-steel">{s.body}</span>
-                </span>
-                {s.action ? (
-                  <Button variant="secondary" onClick={s.action} className="shrink-0">
-                    {s.cta}
-                  </Button>
-                ) : null}
+              // RM-23 E4: o botão desce para baixo do texto só quando falta largura no próprio item (consulta de container,
+              // 20rem de conteúdo ≈ tela de 386 px): em 320 e 360 o texto deixa de ficar numa coluna de 97–137 px; em 390
+              // o item continua numa linha, com a mesma altura.
+              <li key={s.n} className="@container px-4 py-3">
+                <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 @min-[20rem]:grid-cols-[auto_minmax(0,1fr)_auto]">
+                  <span className="plate-type num grid size-8 shrink-0 place-items-center rounded-full border border-rule-strong text-sm">{s.n}</span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold">{s.title}</span>
+                    <span className="block text-sm text-steel">{s.body}</span>
+                  </span>
+                  {s.action ? (
+                    <Button variant="secondary" onClick={s.action} className="col-start-2 justify-self-start @min-[20rem]:col-start-3 @min-[20rem]:justify-self-auto">
+                      {s.cta}
+                    </Button>
+                  ) : null}
+                </div>
               </li>
             ))}
           </ol>
@@ -603,7 +609,7 @@ function StudentRow({ row, mode }: { row: Row; mode: "local" | "supabase" }) {
   const selo = row.selo ? { ...row.selo, ...SELO_ICON[row.selo.selo] } : null;
   return (
     <li>
-      <Link href={`/alunos/${s.profile.id}`} className="flex items-center gap-3 rounded-[8px] border border-rule bg-paper px-3 py-3 hover:border-iron sm:px-4">
+      <Link href={hrefAluno(s.profile.id)} className="flex items-center gap-3 rounded-[8px] border border-rule bg-paper px-3 py-3 hover:border-iron sm:px-4">
         <span className="plate-type grid size-11 shrink-0 place-items-center rounded-full bg-iron text-chalk">{s.profile.name.slice(0, 1).toUpperCase()}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">

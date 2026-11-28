@@ -204,14 +204,16 @@ export default function Landing() {
             <h2 className="plate-type text-[2rem] leading-tight sm:text-[2.4rem]">Perguntas frequentes</h2>
             <div className="ruled border-y border-rule">
               {FAQ.map((f) => (
-                <details key={f.q} className="group py-4">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-semibold">
+                // RM-17: o resumo vira alvo de 44 px; os 8 px a mais em cima e embaixo saem do espaço do item (py-4 → py-2 e pb-2 na
+                // resposta), e a altura de cada pergunta não muda.
+                <details key={f.q} className="group py-2">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-semibold">
                     {f.q}
                     <span className="plate-type text-xl text-plate-red transition-transform group-open:rotate-45" aria-hidden>
                       +
                     </span>
                   </summary>
-                  <p className="mt-2.5 max-w-[65ch] leading-relaxed text-steel">{f.a}</p>
+                  <p className="mt-0.5 max-w-[65ch] pb-2 leading-relaxed text-steel">{f.a}</p>
                 </details>
               ))}
             </div>

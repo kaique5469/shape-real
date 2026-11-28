@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Anamnese, AnamneseAnswers } from "@/lib/domain/anamnese-types";
 import { ANAMNESE_V, CONSENT_TEXT_ID, PARQ_TEXT_ID } from "@/lib/domain/anamnese-types";
 import type { Profile } from "@/lib/domain/types";
+import { hrefAluno } from "@/lib/rotas";
 
 const {
   CAMPOS_DO_FORMULARIO,
@@ -176,9 +177,9 @@ describe("cadastro rápido (spec §5.1)", () => {
   });
   it("destino depois de salvar, com rede", () => {
     expect(rotaDepoisDoCadastro(rapido, "agora", true)).toEqual({ href: "/questionario?aluno=s1" });
-    expect(rotaDepoisDoCadastro(rapido, "whatsapp", true)).toEqual({ href: "/alunos/s1?novo=1&pedir=1" });
-    expect(rotaDepoisDoCadastro(rapido, "depois", true)).toEqual({ href: "/alunos/s1?novo=1" });
-    expect(rotaDepoisDoCadastro(rapido, "completo", true)).toEqual({ href: "/alunos/s1?novo=1" });
+    expect(rotaDepoisDoCadastro(rapido, "whatsapp", true)).toEqual({ href: hrefAluno("s1", { novo: 1, pedir: 1 }) });
+    expect(rotaDepoisDoCadastro(rapido, "depois", true)).toEqual({ href: hrefAluno("s1", { novo: 1 }) });
+    expect(rotaDepoisDoCadastro(rapido, "completo", true)).toEqual({ href: hrefAluno("s1", { novo: 1 }) });
   });
   it("sem rede: 'Preencher agora' abre o questionário; o resto fica em /alunos com o aviso", () => {
     const aviso = { aviso: "Beatriz Lima foi salvo. Sem internet: a página de Beatriz Lima abre quando o sinal voltar." };

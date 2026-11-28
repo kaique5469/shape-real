@@ -143,7 +143,7 @@ describe("leitores da tela não leem o volumeKg gravado (R3-6 B item 2)", () => 
       .replace(/\/\/.*$/gm, "")
       .replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 
-  it.each(["components/views/history-view.tsx", "app/(painel)/sessao/page.tsx", "app/(painel)/alunos/[id]/page.tsx"])("%s: nenhum `.volumeKg`", (file) => {
+  it.each(["components/views/history-view.tsx", "app/(painel)/sessao/page.tsx", "components/aluno/aluno-pagina.tsx"])("%s: nenhum `.volumeKg`", (file) => {
     expect(code(file)).not.toMatch(/\.volumeKg\b/);
   });
 

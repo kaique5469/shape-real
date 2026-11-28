@@ -5,15 +5,58 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, ClipboardPaste, Smartphone } from "lucide-react";
 import { Button, cx } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
-import { LINK_VERSAO_NOVA_TEXTO, ehLinkDeVersaoNova, parsePacket } from "@/lib/domain/transfer";
 import { packedFromText, pastedLinkHref, unpackData } from "@/lib/share-link";
 
-const BAD_LINK = "Esse link não é do Shape Real ou veio cortado. Peça para reenviar.";
+export const BAD_LINK = "Esse link não é do Shape Real ou veio cortado. Peça para reenviar.";
 
-/** "Colar aqui" com os tipos novos (questionario-receber.ts), carregado só quando o pacote não é ficha nem treinos. */
-async function destinoDoColado(raw: unknown, packed: string) {
-  const { destinoColado } = await import("@/lib/questionario-receber");
-  return destinoColado(raw, packed);
+/** Validação sob demanda (M-B, RM-11a): a da ficha e dos treinos, e a do questionário. Só os testes trocam. */
+export interface ValidacaoDoColado {
+  ficha: () => Promise<Pick<typeof import("@/lib/domain/transfer"), "parsePacket" | "ehLinkDeVersaoNova" | "LINK_VERSAO_NOVA_TEXTO">>;
+  questionario: () => Promise<Pick<typeof import("@/lib/questionario-receber"), "destinoColado">>;
+}
+
+const VALIDACAO: ValidacaoDoColado = {
+  ficha: () => import("@/lib/domain/transfer"),
+  questionario: () => import("@/lib/questionario-receber"),
+};
+
+/**
+ * Para onde vai o texto colado: `{ href }` (a tela que abre o pacote) ou `{ erro }` (o aviso do campo). Nada do texto
+ * sai daqui. A validação vem sob demanda: o "Colar aqui" está em /entrar e no Hoje, e o esquema dos links (zod) não
+ * pesa essas telas. Sem rede e sem a validação guardada no aparelho, ficha, treinos e questionário seguem para a tela de
+ * destino (/abrir, /receber e /questionario estão no aquecimento), que valida de novo e mostra o aviso certo.
+ */
+export async function destinoDoTextoColado(pasted: string, validacao: ValidacaoDoColado = VALIDACAO): Promise<{ href: string } | { erro: string }> {
+  const packed = packedFromText(pasted);
+  if (!packed) return { erro: BAD_LINK };
+  let raw: unknown;
+  try {
+    raw = await unpackData(packed);
+  } catch {
+    return { erro: BAD_LINK };
+  }
+  const kind = (raw as { kind?: unknown } | null)?.kind;
+  // Ficha e treinos: como sempre (sem o esquema do questionário).
+  if (kind === "ficha" || kind === "treinos" || typeof kind !== "string") {
+    let v: Awaited<ReturnType<ValidacaoDoColado["ficha"]>>;
+    try {
+      v = await validacao.ficha();
+    } catch {
+      return kind === "ficha" || kind === "treinos" ? { href: pastedLinkHref(kind, packed) } : { erro: BAD_LINK };
+    }
+    const packet = v.parsePacket(raw);
+    if (!packet) return { erro: v.ehLinkDeVersaoNova(raw) ? v.LINK_VERSAO_NOVA_TEXTO : BAD_LINK };
+    return { href: pastedLinkHref(packet.kind, packed) };
+  }
+  // Questionário (pedido e respostas) ou um tipo que este app não conhece.
+  let destino: Awaited<ReturnType<Awaited<ReturnType<ValidacaoDoColado["questionario"]>>["destinoColado"]>>;
+  try {
+    destino = (await validacao.questionario()).destinoColado(raw, packed);
+  } catch {
+    if (kind === "anamnese" || kind === "pedido_anamnese") return { href: pastedLinkHref(kind, packed) };
+    return { erro: BAD_LINK };
+  }
+  return "href" in destino ? { href: destino.href } : { erro: destino.erro };
 }
 
 /**
@@ -49,28 +92,10 @@ export function ColarLink({ className }: { className?: string }) {
     const pasted = text;
     setText("");
     setErr(null);
-    const packed = packedFromText(pasted);
-    if (!packed) return setErr(BAD_LINK);
+    if (!packedFromText(pasted)) return setErr(BAD_LINK);
     setBusy(true);
     try {
-      const raw = await unpackData(packed);
-      const kind = (raw as { kind?: unknown } | null)?.kind;
-      // Ficha e treinos: como sempre (sem carregar nada a mais).
-      if (kind === "ficha" || kind === "treinos" || typeof kind !== "string") {
-        const packet = parsePacket(raw);
-        if (!packet) return setErr(ehLinkDeVersaoNova(raw) ? LINK_VERSAO_NOVA_TEXTO : BAD_LINK);
-        return router.push(pastedLinkHref(packet.kind, packed));
-      }
-      // Questionário (pedido e respostas) ou um tipo que este app não conhece: a validação vem sob demanda, para não
-      // pesar as telas que mostram o "Colar aqui".
-      let destino: Awaited<ReturnType<typeof destinoDoColado>>;
-      try {
-        destino = await destinoDoColado(raw, packed);
-      } catch {
-        // Sem rede e sem a validação guardada: a tela de destino valida de novo e mostra o aviso certo.
-        if (kind === "anamnese" || kind === "pedido_anamnese") return router.push(pastedLinkHref(kind, packed));
-        return setErr(BAD_LINK);
-      }
+      const destino = await destinoDoTextoColado(pasted);
       if ("href" in destino) router.push(destino.href);
       else setErr(destino.erro);
     } catch {

@@ -196,7 +196,9 @@ describe("pedidoGuardarEsta (RM-04)", () => {
 
 const SW_CODE = readFileSync(fileURLToPath(new URL("../../public/sw.js", import.meta.url)), "utf8");
 const ORIGEM = "https://app.test";
-const CORE = ["/hoje", "/sessao", "/treinos", "/treinos/novo", "/historico", "/evolucao", "/dieta", "/conta", "/alunos", "/abrir", "/receber", "/questionario", "/entrar", "/onboarding"];
+// M-B (B4): + /inicio (RM-09) e as cascas por id (RM-13), no fim; CORE[0] continua "/hoje" (a marca do aquecimento).
+const CORE_ANTES_DA_MB = ["/hoje", "/sessao", "/treinos", "/treinos/novo", "/historico", "/evolucao", "/dieta", "/conta", "/alunos", "/abrir", "/receber", "/questionario", "/entrar", "/onboarding"];
+const CORE = [...CORE_ANTES_DA_MB, "/inicio", "/alunos/ver", "/alunos/ver/ficha", "/treinos/ver"];
 
 type Guardado = { body: string; status: number; headers: [string, string][] };
 const chave = (r: string | { url: string }) => new URL(typeof r === "string" ? r : r.url, ORIGEM).href;
@@ -359,12 +361,12 @@ describe("sw.js: warm() (RM-01)", () => {
     return { rede, pico: () => pico };
   }
 
-  it("guarda as 14 telas sem o polyfill noModule, 3 arquivos por vez, com prioridade baixa", async () => {
+  it("guarda as 18 telas sem o polyfill noModule, 3 arquivos por vez, com prioridade baixa", async () => {
     const r = redeDoBuild();
     const sw = carregarSw(r.rede);
     expect(await sw.mensagem("warm")).toBe(1);
 
-    // As 14 telas e a marca do aquecimento completo (busca no endereço: nunca entregue como tela).
+    // As 18 telas e a marca do aquecimento completo (busca no endereço: nunca entregue como tela).
     expect((await sw.paginas()).caminhos().sort()).toEqual([...CORE, "/hoje?aquecimento"].sort());
     const arquivos = (await sw.arquivos()).caminhos();
     expect(arquivos).not.toContain("/_next/static/immutable/chunks/0c0hxoamwjsbw.js");
@@ -515,6 +517,21 @@ describe("sw.js: warm() (RM-01)", () => {
     await (await sw.paginas()).put("/questionario", resposta("cópia"));
     await sw.mensagem("warm");
     expect(sw.chamadas.filter((c) => !c.url.startsWith("/_next/")).map((c) => c.url)).toEqual(CORE);
+  });
+
+  it("M-B: aparelho com as 14 telas de antes e a marca, sem deploy: o CORE maior baixa as 18 uma vez; depois, só /hoje", async () => {
+    const r = redeDoBuild();
+    const sw = carregarSw(r.rede);
+    // Como ficou o aparelho no aquecimento completo do SW anterior (mesmo VERSION, mesmo build).
+    const paginas = await sw.paginas();
+    for (const p of CORE_ANTES_DA_MB) await paginas.put(p, resposta(html(`${p} build-1`)));
+    await paginas.put("/hoje?aquecimento", resposta(html("/hoje build-1")));
+    await sw.mensagem("warm");
+    expect(sw.chamadas.filter((c) => !c.url.startsWith("/_next/")).map((c) => c.url)).toEqual(CORE);
+    expect((await sw.paginas()).caminhos().sort()).toEqual([...CORE, "/hoje?aquecimento"].sort());
+    sw.chamadas.length = 0;
+    await sw.mensagem("warm");
+    expect(sw.chamadas.map((c) => c.url)).toEqual(["/hoje"]);
   });
 });
 
@@ -694,6 +711,54 @@ describe("sw.js: navegação interna e HTML com sinal fraco (RM-02)", () => {
     expect(await (await r!).text()).toBe("hoje nova");
     await Promise.all(esperas);
     expect(await (await (await sw.paginas()).match("/hoje"))!.text()).toBe("hoje nova");
+  });
+
+  it("M-B (RM-13): sem rede, aluno nunca aberto pela casca sai da cópia do caminho, qualquer que seja o id", async () => {
+    const sw = carregarSw(() => Promise.reject(new TypeError("Failed to fetch")));
+    await (await sw.paginas()).put("/alunos/ver", resposta("casca do aluno"));
+    await (await sw.paginas()).put("/alunos/ver/ficha", resposta("casca da ficha"));
+    await (await sw.paginas()).put("/treinos/ver", resposta("casca da ficha própria"));
+    for (const [url, texto] of [
+      ["/alunos/ver?id=nunca-aberto", "casca do aluno"],
+      ["/alunos/ver?id=outro&aba=ficha", "casca do aluno"],
+      ["/alunos/ver/ficha?id=nunca-aberto", "casca da ficha"],
+      ["/alunos/ver/ficha?id=nunca-aberto&pid=p9", "casca da ficha"],
+      ["/treinos/ver?id=p9", "casca da ficha própria"],
+    ]) {
+      const res = await sw.buscar(pedido(url!, { mode: "navigate" })).resposta!;
+      expect(res.status, url).toBe(200);
+      expect(await res.text(), url).toBe(texto);
+    }
+    // O endereço antigo (/alunos/<id>) continua sem cópia própria: a página de sem internet, como antes.
+    expect((await sw.buscar(pedido("/alunos/nunca-aberto", { mode: "navigate" })).resposta!).status).toBe(503);
+  });
+
+  it("M-B (RM-13): RSC da casca com cópia guardada tem o limite de 1,5 s (depois o Next cai na navegação completa)", async () => {
+    vi.useFakeTimers();
+    let sinal: AbortSignal | undefined;
+    const sw = carregarSw(async (_url, init) => {
+      sinal = init?.signal;
+      return pendente(init);
+    });
+    await (await sw.paginas()).put("/alunos/ver", resposta("casca do aluno"));
+    const { resposta: r } = sw.buscar(pedido("/alunos/ver?id=nunca-aberto&_rsc=1", { headers: { RSC: "1" } }), "lista");
+    let fim: Response | null = null;
+    void r!.then((x) => (fim = x));
+    await vi.advanceTimersByTimeAsync(1499);
+    expect(fim).toBeNull();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fim!.type).toBe("error");
+    expect(sinal?.aborted).toBe(true);
+  });
+
+  it("M-B (RM-09): /inicio sem cópia e sem rede vai para o /hoje guardado (ele manda cada um para a sua tela)", async () => {
+    const sw = carregarSw(() => Promise.reject(new TypeError("Failed to fetch")));
+    const res = await sw.buscar(pedido("/inicio", { mode: "navigate" })).resposta!;
+    expect(res.status).toBe(302);
+    expect(res.headers.get("Location")).toBe(`${ORIGEM}/hoje`);
+    // Com cópia, a cópia; com rede, a rede (como qualquer tela).
+    await (await sw.paginas()).put("/inicio", resposta("inicio guardado"));
+    expect(await (await sw.buscar(pedido("/inicio", { mode: "navigate" })).resposta!).text()).toBe("inicio guardado");
   });
 
   it("HTML sem cópia e sem rede: página de sem internet", async () => {

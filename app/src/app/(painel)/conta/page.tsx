@@ -9,7 +9,8 @@ import { ACTIVITY_LABEL } from "@/lib/domain/nutrition-base";
 import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/generator";
 import { SYSTEMS } from "@/lib/domain/systems";
 import { PLANS, brl } from "@/lib/domain/plans";
-import { downloadText, programsToCsv, sessionsToCsv } from "@/lib/domain/export";
+import { downloadText } from "@/lib/domain/export";
+import { programsToCsv, sessionsToCsv } from "@/lib/domain/export-csv";
 import { reportError, resetIdentity, track } from "@/lib/analytics";
 import { InstallCard } from "@/components/pwa";
 import { BackupReminder, backupDoneText } from "@/components/backup-reminder";
@@ -199,7 +200,7 @@ export default function ContaPage() {
         <Panel title="Perfil">
           <form onSubmit={save} className="space-y-4">
             <Field label="Nome" hint={user!.role === "coach" ? "Aparece como assinatura nas fichas e dietas que você envia." : undefined}>
-              <Input value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60} />
+              <Input value={form.name} onChange={(e) => set({ name: e.target.value })} maxLength={60} autoCapitalize="words" />
             </Field>
             {user!.role === "coach" ? (
               <Field label="Seu WhatsApp" hint="Os alunos usam para mandar os treinos de volta para você.">

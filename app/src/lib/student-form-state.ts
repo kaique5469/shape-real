@@ -11,11 +11,12 @@
  */
 import type { WorkStyle } from "@/lib/domain/anamnese-types";
 import { maskPhone } from "@/lib/domain/format";
-import { normalize } from "@/lib/domain/exercises";
+import { normalize } from "@/lib/domain/texto";
 import { consentConfirmed, hasHealthData } from "@/lib/domain/transfer";
 import { resolveDefaults } from "@/lib/domain/work-style";
 import { temSaudeNoQuestionario } from "@/lib/domain/anamnese-perfil";
 import type { ActivityLevel, Equipment, Goal, Level, Profile, Sex } from "@/lib/domain/types";
+import { hrefAluno } from "@/lib/rotas";
 
 export interface FormState {
   name: string;
@@ -195,5 +196,5 @@ export function rotaDepoisDoCadastro(
     const nome = p.name.trim() || "O aluno";
     return { aviso: `${nome} foi salvo. Sem internet: a página de ${nome} abre quando o sinal voltar.` };
   }
-  return { href: modo === "whatsapp" ? `/alunos/${id}?novo=1&pedir=1` : `/alunos/${id}?novo=1` };
+  return { href: modo === "whatsapp" ? hrefAluno(p.id, { novo: 1, pedir: 1 }) : hrefAluno(p.id, { novo: 1 }) };
 }

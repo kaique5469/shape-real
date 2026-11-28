@@ -30,7 +30,7 @@ import {
   type DietScreen,
 } from "@/lib/domain/diet-plan";
 import { dietToText, householdMeasure, macroLine, parseDietBody, type DietBodyInput } from "@/lib/domain/diet-share";
-import { normalize } from "@/lib/domain/exercises";
+import { normalize } from "@/lib/domain/texto";
 import { allFoods, getFood, type Food } from "@/lib/domain/foods";
 import { SOLO_TESTER_ID } from "@/lib/domain/ficha-context";
 import { firstName, fmtDayMonth, waLink, waPhone } from "@/lib/domain/format";
@@ -1300,7 +1300,7 @@ function FoodPicker({ open, onClose, onAdd, swap }: { open: boolean; onClose: ()
         <>
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-steel" aria-hidden />
-            <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: arroz, frango, ovo, whey…" aria-label="Buscar alimento" className="pl-9" />
+            <Input autoFocus data-autofocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: arroz, frango, ovo, whey…" aria-label="Buscar alimento" className="pl-9" />
           </div>
           <ul className="ruled mt-3 rounded-[8px] border border-rule">
             {list.map((f) => (
@@ -1435,7 +1435,7 @@ function CreateFood({ initialName, onCancel, onCreated }: { initialName: string;
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Nome do alimento">
-        <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoFocus maxLength={60} placeholder="Ex.: Iogurte proteico de morango" />
+        <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoFocus data-autofocus maxLength={60} placeholder="Ex.: Iogurte proteico de morango" />
       </Field>
       <fieldset>
         <legend className="col-head mb-2 text-steel">Valores por 100 g (veja o rótulo)</legend>

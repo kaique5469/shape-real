@@ -1,4 +1,5 @@
-import { completedSets, weekStart } from "./progression";
+import { weekStart } from "./ids";
+import { completedSets } from "./sets";
 import type { Session } from "./types";
 
 /**

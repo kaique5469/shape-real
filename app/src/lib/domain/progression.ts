@@ -1,17 +1,14 @@
-import { todayISO } from "./ids";
+import { todayISO, weekStart } from "./ids";
 import { getExercise, unitOf } from "./exercises";
+import { completedSets } from "./sets";
+import { isAssisted, volumeDaSessao, volumeElegivel } from "./volume";
 import type { ExerciseLog, MuscleGroup, Session, SetLog, Technique, Unit } from "./types";
 
-/**
- * Máquinas em que a carga registrada é ajuda (graviton): mais kg = mais fácil.
- * A progressão e os recordes andam ao contrário e o 1RM estimado não se aplica.
- */
-const ASSISTED = new Set(["barra_fixa_assistida"]);
-
-/** Graviton e afins: a carga registrada é ajuda (menos é melhor). Usado pela Evolução e pelo relatório. */
-export function isAssisted(exerciseId: string): boolean {
-  return ASSISTED.has(exerciseId);
-}
+/** M-B (RM-10.2): `completedSets` mora em sets.ts e `weekStart` em ids.ts (puros); reexportados para nenhum importador mudar. */
+export { completedSets, weekStart };
+// M-B (integração): `isAssisted`, `volumeElegivel` e `volumeDaSessao` moram em volume.ts (o transfer.ts dos links usa
+// só o volume e deixa de levar o resto do progression para /abrir e /receber). Reexportados sem mudança.
+export { isAssisted, volumeDaSessao, volumeElegivel };
 
 /**
  * 1RM estimado (Epley) sem arredondar: para comparar marcas (% de variação, ordem do relatório). Arredondar antes
@@ -40,10 +37,6 @@ export function assumedReps(current: Pick<SetLog, "loadKg">, previous: Pick<SetL
   return heavier && repsMin ? Math.min(previous.reps, repsMin) : previous.reps;
 }
 
-export function completedSets(log: Pick<ExerciseLog, "sets">): SetLog[] {
-  return log.sets.filter((s) => s.done && (s.reps ?? 0) > 0);
-}
-
 export function setVolume(s: SetLog): number {
   return (s.loadKg ?? 0) * (s.reps ?? 0);
 }
@@ -54,31 +47,6 @@ export function setVolume(s: SetLog): number {
  */
 export function sessionVolume(session: Pick<Session, "exercises">): number {
   return volumeDaSessao(session);
-}
-
-/**
- * Rodada 3 (R3-6 B): volume em kg de UMA série, com a convenção única do app. Carga × repetições só quando a série foi
- * feita (marcada, com reps) e o exercício é contado em repetições (`unitOf`, a mesma regra da tela). Zero para série
- * por tempo (prancha, cardio), máquina assistida (a carga é ajuda), peso corporal sem carga e elástico sem carga
- * numérica. Unilateral: a carga registrada (por lado), sem dobrar. Exercício próprio sem unidade conta como reps.
- */
-export function volumeElegivel(ex: Pick<ExerciseLog, "exerciseId" | "unit">, set: SetLog): number {
-  if (!set.done) return 0;
-  const reps = set.reps ?? 0;
-  const load = set.loadKg;
-  if (!(reps > 0) || typeof load !== "number" || !Number.isFinite(load) || load <= 0) return 0;
-  if (unitOf(ex.exerciseId, ex.unit) !== "reps" || isAssisted(ex.exerciseId)) return 0;
-  return load * reps;
-}
-
-/**
- * Volume do treino lido pela convenção única (`volumeElegivel`), arredondado ao kg. Ignora `s.volumeKg`, que é só o
- * cache gravado no fim do treino (sessões antigas guardam a convenção antiga, ex.: assistida contada).
- */
-export function volumeDaSessao(session: Pick<Session, "exercises">): number {
-  let v = 0;
-  for (const ex of session.exercises) for (const s of ex.sets) v += volumeElegivel(ex, s);
-  return Math.round(v);
 }
 
 export function bestSet(log: ExerciseLog): { loadKg: number; reps: number; e1rm: number } | null {
@@ -174,7 +142,7 @@ export function setRecord(set: SetLog, target: RecordTarget, prior: SetLog[], ea
   if (!hist.length || reps <= 0) return false;
   const before = earlier.filter(isCompleted);
 
-  if (ASSISTED.has(target.exerciseId)) {
+  if (isAssisted(target.exerciseId)) {
     const floor = target.planned?.repsMin ?? 1;
     const counts = (s: SetLog) => loadOf(s) > 0 && repsOf(s) >= floor;
     const histHelp = hist.filter(counts).map(loadOf);
@@ -239,7 +207,7 @@ export function fmtMark(set: Pick<SetLog, "loadKg" | "reps">, exerciseId: string
   const reps = repsOf(set);
   if (u === "min") return `${reps} min`;
   if (u === "seg") return kg > 0 ? `${fmtKg(kg)} · ${reps} s` : `${reps} s`;
-  if (kg > 0) return ASSISTED.has(exerciseId) ? `${fmtKg(kg)} de ajuda × ${reps}` : `${fmtKg(kg)} × ${reps}`;
+  if (kg > 0) return isAssisted(exerciseId) ? `${fmtKg(kg)} de ajuda × ${reps}` : `${fmtKg(kg)} × ${reps}`;
   return `${reps} ${reps === 1 ? "rep" : "reps"}`;
 }
 
@@ -432,7 +400,7 @@ export function suggestNext(last: ExerciseLog | null, planned: PlannedTarget, ex
   // Curto para caber em 2 linhas a 360 px mesmo com "120 dias" e "67,5 kg de peso extra".
   const back = (what: string) => `Faz ${away} dias sem este exercício: volte ${what} e reencontre o ritmo.`;
 
-  if (ASSISTED.has(exerciseId)) {
+  if (isAssisted(exerciseId)) {
     const helped = all.map(loadOf).filter((kg) => kg > 0);
     if (!helped.length) return { kind: "primeira", loadKg: null, text: "Registre a ajuda usada (kg) para o app sugerir a progressão." };
     const help = Math.min(...helped);
@@ -587,22 +555,13 @@ export function e1rmSeries(sessions: Session[], exerciseId: string): { date: str
   const out: { date: string; value: number }[] = [];
   for (const s of [...sessions].sort((a, b) => a.startedAt.localeCompare(b.startedAt))) {
     const log = s.exercises.find((e) => e.exerciseId === exerciseId);
-    if (!log || ASSISTED.has(exerciseId)) continue;
+    if (!log || isAssisted(exerciseId)) continue;
     // Séries de até 12 reps estimam melhor; as mais longas só entram se a sessão não teve outra.
     const precise = { ...log, sets: completedSets(log).filter((x) => (x.reps ?? 0) <= 12) };
     const b = bestSet(precise) ?? bestSet(log);
     if (b && b.e1rm > 0) out.push({ date: s.startedAt.slice(0, 10), value: b.e1rm });
   }
   return out;
-}
-
-/** Início da semana (segunda-feira) em ISO yyyy-mm-dd. */
-export function weekStart(iso: string): string {
-  const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
-  const day = (d.getDay() + 6) % 7;
-  d.setDate(d.getDate() - day);
-  // Data do calendário local: toISOString() devolveria o dia em UTC, e no Brasil um treino depois das 21h cairia na semana seguinte.
-  return todayISO(d);
 }
 
 /** Volume semanal (tonelagem) das últimas N semanas, incluindo semanas zeradas. */
@@ -701,7 +660,7 @@ function improvement(now: ExerciseLog, prev: ExerciseLog): { line: string; rank:
   const name = now.name;
   const maxReps = (xs: SetLog[]) => Math.max(0, ...xs.map(repsOf));
 
-  if (ASSISTED.has(id)) {
+  if (isAssisted(id)) {
     // Graviton: menos ajuda é melhor. Vale a série com o mínimo de reps da faixa, como no recorde.
     const floor = now.planned?.repsMin ?? 1;
     const counts = (s: SetLog) => loadOf(s) > 0 && repsOf(s) >= floor;

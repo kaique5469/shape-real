@@ -35,6 +35,9 @@ const config: NextConfig = {
           { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
         ],
       },
+      // M-B (RM-24): a fonte instanciada mora em public/fonts com a versão no nome (-v1). O Next serve public/ com
+      // max-age=0; sem o SW controlando a página, cada carregamento revalidaria a fonte. Mudou o arquivo, muda o nome.
+      { source: "/fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] },
     ];
   },
   // Proxy do PostHog (região US) no próprio domínio: bloqueadores de anúncio não derrubam eventos e erros.

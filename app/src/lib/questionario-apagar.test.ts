@@ -53,7 +53,7 @@ describe("frase curta das cópias de segurança (R3-9 item 4)", () => {
     expect(TEXTO_REVOGAR.endsWith(FRASE)).toBe(true);
     expect(fonte("components/student-form.tsx")).toMatch(/\{TEXTO_REVOGAR\}/);
     // "Remover {nome}?" (aluno do painel, modo local): a frase entra só no ramo de remover, nunca no "Desvincular".
-    const aluno = fonte("app/(painel)/alunos/[id]/page.tsx");
+    const aluno = fonte("components/aluno/aluno-pagina.tsx");
     expect(aluno).toMatch(/Não dá para desfazer\. \$\{TEXTO_COPIAS_ANTIGAS\}/);
   });
 

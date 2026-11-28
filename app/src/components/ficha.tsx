@@ -1,6 +1,7 @@
 import { GROUP_LABEL } from "@/lib/domain/exercises";
-import { fmtLoad, fmtRest, fmtScheme } from "@/lib/domain/format";
-import { estimateDayMinutes } from "@/lib/domain/generator";
+import { fmtLoad, fmtRest } from "@/lib/domain/format";
+import { fmtScheme } from "@/lib/domain/format-scheme";
+import { estimateDayMinutes } from "@/lib/domain/duracao";
 import { techniqueText } from "@/lib/domain/program-share";
 import type { WorkoutDay } from "@/lib/domain/types";
 import { cx } from "@/lib/cx";

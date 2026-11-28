@@ -18,7 +18,7 @@ vi.mock("@/lib/hooks", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/hooks")>()),
   useLoad: () => ({ data: [], loading: false, error: null, reload: () => undefined, setData: () => undefined }),
 }));
-vi.mock("@/components/transfer-share", () => ({ SendToCoach: () => null }));
+vi.mock("@/components/send-to-coach", () => ({ SendToCoach: () => null }));
 vi.mock("@/lib/analytics", () => ({ track: () => undefined, reportError: () => undefined }));
 
 const { HistoryView, textoHistoricoVazioDoAluno, textoSemTreinoDoAluno } = await import("./history-view");
@@ -63,7 +63,7 @@ describe("C2: página do aluno sem treino no aparelho do personal", () => {
   });
 
   it("a página usa a função (aluno de exemplo por ehExemplo) e não tem mais o texto escrito à mão", () => {
-    const pagina = fonte("../../app/(painel)/alunos/[id]/page.tsx");
+    const pagina = fonte("../aluno/aluno-pagina.tsx");
     expect(pagina).toContain("textoSemTreinoDoAluno({ mode, primeiro: first, exemplo: ehExemplo(student) })");
     expect(pagina).not.toMatch(AFIRMA);
   });
@@ -82,7 +82,7 @@ describe("C2: Histórico do aluno no aparelho do personal (editable=false)", () 
     const t = historico(false, true);
     expect(t).toContain("Nenhum treino deste aluno ainda.");
     expect(t).not.toMatch(/recebid|não registrou/);
-    expect(fonte("../../app/(painel)/alunos/[id]/page.tsx")).toContain("<HistoryView userId={id} editable={false} canExport exemplo={exemplo} />");
+    expect(fonte("../aluno/aluno-pagina.tsx")).toContain("<HistoryView userId={id} editable={false} canExport exemplo={exemplo} />");
     estado.mode = "supabase";
     expect(textoHistoricoVazioDoAluno("supabase", true)).toBe("Este aluno ainda não registrou treinos.");
   });

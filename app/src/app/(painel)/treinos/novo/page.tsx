@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { ProgramGenerator } from "@/components/program/program-generator";
 import { PageHeader } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
+import { hrefTreino } from "@/lib/rotas";
 
 export default function NovaFichaPage() {
   const { user } = useApp();
@@ -20,7 +21,7 @@ export default function NovaFichaPage() {
         title={coach ? "Novo modelo de ficha" : "Nova ficha"}
         sub={coach ? "Defina o perfil de aluno para quem o modelo serve. Você revisa tudo antes de salvar." : "Responda e o app monta a ficha no sistema escolhido. Você revisa antes de salvar."}
       />
-      <ProgramGenerator owner={user!} onSaved={(p) => router.push(`/treinos/${p.id}?salva=1`)} />
+      <ProgramGenerator owner={user!} onSaved={(p) => router.push(hrefTreino(p.id, { salva: 1 }))} />
     </>
   );
 }

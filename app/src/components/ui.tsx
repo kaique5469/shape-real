@@ -118,24 +118,54 @@ export function Field({ label, hint, error, children, className, group, noteId }
 }
 
 /**
+ * Enter (o "Ir"/"Próximo" do teclado do celular) num campo que não é o último: não envia o formulário, leva o foco ao
+ * próximo campo. Com a composição de texto aberta (acento, sugestão do teclado, IME), o Enter é do teclado e passa.
+ * Devolve true quando tratou a tecla.
+ */
+export function enterVaiPara(
+  e: { key: string; nativeEvent: { isComposing?: boolean }; preventDefault: () => void },
+  proximo: { focus: () => void } | null | undefined,
+): boolean {
+  if (e.key !== "Enter" || e.nativeEvent.isComposing) return false;
+  e.preventDefault();
+  proximo?.focus();
+  return true;
+}
+
+/**
  * Campos: borda `field` (3,39:1 no papel, 3,02:1 no chalk), placeholder `suggest` (5,15:1), borda `danger`
  * com `aria-invalid="true"` e 16 px de letra (abaixo disso o Safari do iPhone amplia a tela ao tocar).
  * Placeholder que parece dado (número, data) começa com "Ex.: ".
  */
 const inputBase =
-  "w-full rounded-[var(--radius-ficha)] border border-field bg-paper px-3 text-base text-iron placeholder:text-suggest transition-colors aria-[invalid=true]:border-danger focus:border-iron focus:outline-none focus-visible:outline-2 focus-visible:outline-plate-blue disabled:bg-chalk-2";
+  "w-full rounded-[var(--radius-ficha)] border border-field bg-paper text-base text-iron placeholder:text-suggest transition-colors aria-[invalid=true]:border-danger focus:border-iron focus:outline-none focus-visible:outline-2 focus-visible:outline-plate-blue disabled:bg-chalk-2";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
-  return <input ref={ref} className={cx(inputBase, "h-11", className)} {...rest} />;
+  return <input ref={ref} className={cx(inputBase, "h-11 px-3", className)} {...rest} />;
 });
 
 export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cx(inputBase, "min-h-28 py-2.5 leading-relaxed", className)} {...rest} />;
+  return <textarea className={cx(inputBase, "min-h-28 px-3 py-2.5 leading-relaxed", className)} {...rest} />;
 }
 
-export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+/**
+ * Espaço interno do Select. O `cx` só concatena: um `px-2` passado por `className` perde para o espaço do componente
+ * (mesma propriedade, e a classe do componente sai depois no CSS). Por isso o select estreito é uma prop.
+ * `dense` (grades de 3 colunas do editor de ficha a 320 px): 8 px à esquerda e a seta a 8 px da borda, com 8 px entre
+ * ela e o texto. O normal: 12 px e seta a 12 px.
+ */
+export const SELECT_ESPACO = {
+  normal: "pl-3 pr-9 bg-[right_12px_center]",
+  dense: "pl-2 pr-7 bg-[right_8px_center]",
+} as const;
+
+export function Select({ className, children, dense = false, ...rest }: SelectHTMLAttributes<HTMLSelectElement> & { dense?: boolean }) {
   return (
-    <select className={cx(inputBase, "h-11 appearance-none bg-[length:12px] bg-[right_12px_center] bg-no-repeat pr-9", className)} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2312151a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E\")" }} {...rest}>
+    <select
+      className={cx(inputBase, "h-11 appearance-none bg-[length:12px] bg-no-repeat", SELECT_ESPACO[dense ? "dense" : "normal"], className)}
+      style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2312151a' stroke-width='1.6' fill='none'/%3E%3C/svg%3E\")" }}
+      {...rest}
+    >
       {children}
     </select>
   );
@@ -279,14 +309,68 @@ export function Alert({ tone = "info", children, className, icon }: { tone?: Ale
   );
 }
 
-/** Diálogo nativo (<dialog>) — foco preso e Esc de graça. */
+/**
+ * Campo que recebe o foco quando o diálogo abre. O `autoFocus` do React não serve aqui: ele chama `focus()` ao montar,
+ * com o diálogo ainda fechado (o conteúdo fica montado o tempo todo), e não escreve o atributo `autofocus` no DOM; o
+ * `showModal()` então punha o foco no primeiro botão ("Fechar"). Quem quer o foco num campo marca `data-autofocus`.
+ */
+const SELETOR_AUTOFOCO = '[data-autofocus]:not([data-autofocus="false"])';
+
+/**
+ * Primeiro elemento marcado com `data-autofocus` dentro do diálogo que pode receber o foco (não desabilitado e
+ * desenhado na tela). null: nenhum marcado, e o navegador decide (o primeiro controle, como sempre).
+ */
+export function alvoDoFocoInicial(container: Pick<ParentNode, "querySelectorAll"> | null | undefined): HTMLElement | null {
+  if (!container) return null;
+  for (const el of Array.from(container.querySelectorAll<HTMLElement>(SELETOR_AUTOFOCO))) {
+    if ((el as HTMLElement & { disabled?: boolean }).disabled) continue;
+    if (typeof el.getClientRects === "function" && el.getClientRects().length === 0) continue;
+    return el;
+  }
+  return null;
+}
+
+/**
+ * Ao fechar (Esc, "Fechar", toque no fundo ou o app): devolve o foco a quem abriu o diálogo, guardado antes do
+ * `showModal()`. Só quando o foco ficou perdido (no body, em nada ou ainda dentro do diálogo fechado) e quem abriu
+ * continua na página; se outra coisa já pegou o foco (outro diálogo, um campo da página), não mexe. Sem rolar a página,
+ * como o próprio navegador faz. Devolve true quando moveu o foco.
+ */
+export function devolverFoco(
+  anterior: Element | null | undefined,
+  dialogo?: Pick<Node, "contains"> | null,
+  doc: Pick<Document, "activeElement" | "body"> | undefined = typeof document === "undefined" ? undefined : document,
+): boolean {
+  if (!anterior || !doc || anterior === doc.body || !anterior.isConnected) return false;
+  const ativo = doc.activeElement;
+  const perdido = !ativo || ativo === doc.body || Boolean(dialogo && dialogo.contains(ativo));
+  if (!perdido || ativo === anterior) return false;
+  const alvo = anterior as Element & { focus?: (o?: FocusOptions) => void };
+  if (typeof alvo.focus !== "function") return false;
+  alvo.focus({ preventScroll: true });
+  return true;
+}
+
+/**
+ * Diálogo nativo (<dialog>) — foco preso e Esc de graça. Ao abrir, o foco vai para o `[data-autofocus]` do conteúdo
+ * (sem ele, o navegador põe no primeiro controle); ao fechar, volta para quem abriu. O corpo rola sozinho, sem arrastar
+ * a página de trás (overscroll-contain: puxar para atualizar no Chrome do Android perderia o que foi digitado), com
+ * altura em dvh (a barra do navegador que aparece e some não corta o fim). No iPhone, `overflow: hidden` no html não
+ * trava a página de trás: não usar isso.
+ */
 export function Dialog({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
+  /** Quem tinha o foco antes do showModal(): recebe o foco de volta no fechamento. */
+  const anterior = useRef<Element | null>(null);
   const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
+    if (open && !d.open) {
+      anterior.current = document.activeElement;
+      d.showModal();
+      alvoDoFocoInicial(d)?.focus();
+    }
     if (!open && d.open) d.close();
   }, [open]);
   return (
@@ -295,7 +379,16 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
       // Papel claro: o anel de foco volta ao azul mesmo quando o diálogo mora dentro de uma superfície escura.
       data-surface="light"
       aria-labelledby={titleId}
-      onClose={onClose}
+      onClose={() => {
+        // O evento "close" chega depois do close() (Esc, "Fechar", fundo ou o app): o foco volta antes de quem usa o
+        // diálogo reagir (abrir outro diálogo, navegar), que continua podendo levar o foco para outro lugar. Se ele já
+        // reabriu antes de o evento chegar, quem abriu continua guardado para o próximo fechamento.
+        if (!ref.current?.open) {
+          devolverFoco(anterior.current, ref.current);
+          anterior.current = null;
+        }
+        onClose();
+      }}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cx(
         "m-auto w-[calc(100%-1.5rem)] rounded-[10px] border border-rule bg-paper p-0 text-iron shadow-lift backdrop:bg-iron/45",
@@ -311,7 +404,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
           <X className="size-5" />
         </button>
       </div>
-      <div className="max-h-[75vh] overflow-y-auto p-5">{children}</div>
+      <div className="max-h-[75dvh] overflow-y-auto overscroll-contain p-5">{children}</div>
     </dialog>
   );
 }

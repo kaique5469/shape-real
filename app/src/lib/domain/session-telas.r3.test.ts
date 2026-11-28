@@ -78,7 +78,7 @@ describe("completudeLinha: o mesmo texto na tela e no link (R3-4 item 2)", () =>
   });
 
   it("Histórico e página do aluno leem duracaoTexto e completudeLinha, nunca fim − início", () => {
-    for (const rel of ["components/views/history-view.tsx", "app/(painel)/alunos/[id]/page.tsx"]) {
+    for (const rel of ["components/views/history-view.tsx", "components/aluno/aluno-pagina.tsx"]) {
       const src = read(rel);
       expect(src, rel).toContain("duracaoTexto(duracaoDoTreino(");
       expect(src, rel).toContain("completudeLinha(");
@@ -182,7 +182,7 @@ describe("swapInDraft: 'Senti dor' não passa para o exercício substituto", () 
 
 describe("meta da semana na página do aluno (R3-16 + E2-meta-snapshot)", () => {
   it("'de {meta}' e as casas vazias só em 'Esta semana'; a meta vem de weeklyGoal (ficha ativa, senão cadastro)", () => {
-    const src = read("app/(painel)/alunos/[id]/page.tsx");
+    const src = read("components/aluno/aluno-pagina.tsx");
     expect(src).toContain("weeklyGoal(active?.daysPerWeek, student.daysPerWeek)");
     expect(src).toContain("{target && current ? ` de ${target}` : \"\"}");
     expect(src).toContain("Math.max(current ? target : 0, w.count, 1)");

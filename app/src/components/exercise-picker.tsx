@@ -119,7 +119,7 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
           {hint ? <p className="-mt-1 mb-3 text-sm text-steel">{hint}</p> : null}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-steel" aria-hidden />
-            <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: supino, remada, agachamento…" className="pl-9" aria-label="Buscar exercício" />
+            <Input autoFocus data-autofocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: supino, remada, agachamento…" className="pl-9" aria-label="Buscar exercício" />
           </div>
           <div className="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1">
             {[null, ...(Object.keys(GROUP_LABEL) as MuscleGroup[])].map((g) => (
@@ -246,7 +246,7 @@ function CreateExercise({ initialName, initialGroup, onCancel, onCreated }: { in
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Nome do exercício">
-        <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus maxLength={60} placeholder="Ex.: Remada na máquina articulada" />
+        <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus data-autofocus maxLength={60} placeholder="Ex.: Remada na máquina articulada" />
       </Field>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Grupo muscular">

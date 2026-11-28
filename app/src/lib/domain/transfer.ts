@@ -1,8 +1,11 @@
-import { z } from "zod";
+// zod/mini (M-B, RM-11b): o mesmo núcleo do zod 4 com a API funcional, que o empacotador corta. As regras são as de
+// antes, uma a uma (há teste de equivalência com os links e cópias antigos); o app só usa `.success`, nunca as mensagens.
+import * as z from "zod/mini";
 import { isIsoDate } from "./delivery";
 import { dietForLink } from "./diet-plan";
 import type { Food } from "./foods";
-import { completedSets, volumeDaSessao } from "./progression";
+import { completedSets } from "./sets";
+import { volumeDaSessao } from "./volume";
 import { completudeLinha, duracaoDoTreino, duracaoTexto } from "./session-time";
 import type { BodyMetric, ConsentSource, DietPlan, Exercise, Profile, Program, Session } from "./types";
 
@@ -71,15 +74,16 @@ export interface TreinosPacket {
 export type Packet = FichaPacket | TreinosPacket;
 
 // ---- validação ----------------------------------------------------------------
-const id = z.string().min(1).max(80);
-const text = (max: number) => z.string().max(max);
-const opt = <T extends z.ZodTypeAny>(t: T) => t.optional().nullable();
-const num = (min: number, max: number) => z.number().finite().min(min).max(max);
+const id = z.string().check(z.minLength(1), z.maxLength(80));
+const text = (max: number) => z.string().check(z.maxLength(max));
+const opt = <T extends z.ZodMiniType>(t: T) => z.nullable(z.optional(t));
+/** `z.number()` do zod 4 já recusa Infinity e NaN (o `.finite()` de antes não fazia nada). */
+const num = (min: number, max: number) => z.number().check(z.gte(min), z.lte(max));
 /**
  * Campo novo e acessório (rodada 3): ausente em links antigos; malformado (versão alterada à mão, bug) vira undefined e
  * o link abre do mesmo jeito. Nunca motivo para recusar o pacote.
  */
-const extra = <T extends z.ZodTypeAny>(t: T) => t.optional().catch(undefined);
+const extra = <T extends z.ZodMiniType>(t: T) => z.catch(z.optional(t), undefined);
 
 /**
  * Faixa de repetições invertida (Mín 12 / Máx 8, salva assim por um editor antigo): o link troca na hora em vez de
@@ -89,8 +93,8 @@ export function faixaEmOrdem<T extends { repsMin: number; repsMax: number }>(p: 
   return p.repsMin > p.repsMax ? { ...p, repsMin: p.repsMax, repsMax: p.repsMin } : p;
 }
 
-const planned = z
-  .object({
+const planned = z.pipe(
+  z.object({
     uid: id,
     exerciseId: id,
     name: text(120),
@@ -102,8 +106,9 @@ const planned = z
     technique: text(40),
     notes: opt(text(500)),
     unit: opt(z.enum(["reps", "seg", "min"])),
-  })
-  .transform(faixaEmOrdem);
+  }),
+  z.transform(faixaEmOrdem),
+);
 
 const program = z.object({
   id,
@@ -117,9 +122,8 @@ const program = z.object({
   notes: opt(text(2000)),
   durationWeeks: opt(num(1, 52)),
   days: z
-    .array(z.object({ key: text(12), title: text(120), focus: z.array(text(40)).max(20), exercises: z.array(planned).max(40) }))
-    .min(1)
-    .max(10),
+    .array(z.object({ key: text(12), title: text(120), focus: z.array(text(40)).check(z.maxLength(20)), exercises: z.array(planned).check(z.maxLength(40)) }))
+    .check(z.minLength(1), z.maxLength(10)),
   active: z.boolean(),
   source: text(20),
   createdAt: text(40),
@@ -133,13 +137,13 @@ const diet = z.object({
   createdBy: text(80),
   name: text(120),
   targets: z.object({ kcal: num(0, 20000), proteinG: num(0, 2000), carbsG: num(0, 2000), fatG: num(0, 2000) }),
-  meals: z.array(z.object({ uid: id, name: text(80), time: opt(text(10)), items: z.array(dietItem).max(60) })).max(15),
+  meals: z.array(z.object({ uid: id, name: text(80), time: opt(text(10)), items: z.array(dietItem).check(z.maxLength(60)) })).check(z.maxLength(15)),
   notes: opt(text(2000)),
   updatedAt: text(40),
 });
 
-const exercise = z.object({ id: z.string().regex(/^custom_[\w-]{1,60}$/), name: text(120), group: text(40), implement: text(40), pattern: text(40), compound: z.boolean() }).passthrough();
-const food = z.object({ id: z.string().regex(/^custom_[\w-]{1,60}$/), name: text(120), aliases: z.array(text(120)).max(20), kcal: num(0, 2000), p: num(0, 200), c: num(0, 200), f: num(0, 200), category: text(20) }).passthrough();
+const exercise = z.looseObject({ id: z.string().check(z.regex(/^custom_[\w-]{1,60}$/)), name: text(120), group: text(40), implement: text(40), pattern: text(40), compound: z.boolean() });
+const food = z.looseObject({ id: z.string().check(z.regex(/^custom_[\w-]{1,60}$/)), name: text(120), aliases: z.array(text(120)).check(z.maxLength(20)), kcal: num(0, 2000), p: num(0, 200), c: num(0, 200), f: num(0, 200), category: text(20) });
 
 const setLog = z.object({ reps: opt(num(0, 9999)), loadKg: opt(num(0, 1000)), rpe: opt(num(0, 10)), done: z.boolean() });
 const session = z.object({
@@ -157,29 +161,29 @@ const session = z.object({
         uid: id,
         exerciseId: id,
         name: text(120),
-        planned: z.any().optional(),
-        sets: z.array(setLog).max(30),
+        planned: z.optional(z.any()),
+        sets: z.array(setLog).check(z.maxLength(30)),
         notes: opt(text(500)),
         unit: opt(z.enum(["reps", "seg", "min"])),
         // R3-7: "Senti dor". Só `true` vale; o texto do envio mostra "Dor marcada: …" (nada escondido no link).
         pain: extra(z.boolean()),
       }),
     )
-    .max(40),
+    .check(z.maxLength(40)),
   note: opt(text(1000)),
   feeling: opt(num(1, 5)),
   volumeKg: num(0, 1_000_000),
-  prs: z.array(text(80)).max(40),
+  prs: z.array(text(80)).check(z.maxLength(40)),
   // R3-4: minutos ativos, correção da pessoa e séries planejadas.
   activeMin: extra(num(0, 1440)),
   activeEdited: extra(z.boolean()),
-  plannedSets: extra(z.number().int().min(1).max(40 * 30)),
+  plannedSets: extra(z.int().check(z.gte(1), z.lte(40 * 30))),
 });
 
 const metric = z.object({
   id,
   userId: text(80),
-  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  date: z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)),
   weightKg: opt(num(0, 500)),
   bodyFatPct: opt(num(0, 100)),
   waistCm: opt(num(0, 400)),
@@ -195,27 +199,25 @@ const fichaSchema = z.object({
   kind: z.literal("ficha"),
   sentAt: text(40),
   coach: z.object({ id, name: text(120), phone: opt(text(20)), cref: opt(text(30)) }),
-  student: z
-    .object({
-      ref: id,
-      name: z.string().min(1).max(120),
-      sex: opt(z.enum(["M", "F"])),
-      birthYear: opt(num(1900, 2100)),
-      heightCm: opt(num(50, 260)),
-      weightKg: opt(num(20, 400)),
-      activity: opt(text(20)),
-      goal: opt(text(20)),
-      level: opt(text(20)),
-      daysPerWeek: opt(num(1, 7)),
-      sessionMinutes: opt(num(10, 300)),
-      equipment: opt(text(20)),
-      limitations: opt(text(1000)),
-    })
-    .passthrough(),
-  program: program.nullable(),
-  diet: diet.nullable(),
-  exercises: z.array(exercise).max(200),
-  foods: z.array(food).max(200),
+  student: z.looseObject({
+    ref: id,
+    name: z.string().check(z.minLength(1), z.maxLength(120)),
+    sex: opt(z.enum(["M", "F"])),
+    birthYear: opt(num(1900, 2100)),
+    heightCm: opt(num(50, 260)),
+    weightKg: opt(num(20, 400)),
+    activity: opt(text(20)),
+    goal: opt(text(20)),
+    level: opt(text(20)),
+    daysPerWeek: opt(num(1, 7)),
+    sessionMinutes: opt(num(10, 300)),
+    equipment: opt(text(20)),
+    limitations: opt(text(1000)),
+  }),
+  program: z.nullable(program),
+  diet: z.nullable(diet),
+  exercises: z.array(exercise).check(z.maxLength(200)),
+  foods: z.array(food).check(z.maxLength(200)),
 });
 
 const treinosSchema = z.object({
@@ -225,10 +227,10 @@ const treinosSchema = z.object({
   studentRef: id,
   studentName: text(120),
   coachId: text(80),
-  sessions: z.array(session).max(60),
-  metrics: z.array(metric).max(60),
+  sessions: z.array(session).check(z.maxLength(60)),
+  metrics: z.array(metric).check(z.maxLength(60)),
   // Acessório: um bloco malformado é ignorado (vira undefined) e o link abre do mesmo jeito.
-  ficha: z.object({ programAt: text(40).optional(), dietAt: text(40).optional() }).optional().catch(undefined),
+  ficha: z.catch(z.optional(z.object({ programAt: z.optional(text(40)), dietAt: z.optional(text(40)) })), undefined),
 });
 
 /**

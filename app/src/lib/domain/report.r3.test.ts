@@ -147,7 +147,7 @@ describe("R3-16: meta da semana com uma regra só", () => {
 describe("R3-16: as telas do personal chamam a regra única", () => {
   const src = (f: string) => readFileSync(path.resolve(__dirname, "../..", f), "utf8");
   it("página do aluno: a meta vem de weeklyGoal(ficha ativa, cadastro), não só do cadastro", () => {
-    const pagina = src("app/(painel)/alunos/[id]/page.tsx");
+    const pagina = src("components/aluno/aluno-pagina.tsx");
     expect(pagina).toMatch(/const target = weeklyGoal\(active\?\.daysPerWeek, student\.daysPerWeek\) \?\? 0;/);
     expect(pagina).not.toMatch(/const target = student\.daysPerWeek/);
   });

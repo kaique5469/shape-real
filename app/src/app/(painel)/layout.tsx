@@ -9,6 +9,7 @@ import { OfflineBar } from "@/components/pwa";
 import { Skeleton, cx } from "@/components/ui";
 import { ActingStrip, TesterStrip } from "@/components/tester";
 import { useApp } from "@/lib/app-context";
+import { desvioDoPainel, papelErrado } from "@/lib/destino-inicial";
 
 const ATHLETE_NAV = [
   { href: "/hoje", label: "Hoje", icon: CalendarCheck },
@@ -23,38 +24,53 @@ const COACH_NAV = [
   { href: "/conta", label: "Conta", icon: UserRound },
 ];
 
-/** Telas que só fazem sentido para um dos papéis (evita cair nelas pelo botão voltar ao trocar de visão). */
-const ATHLETE_ONLY = ["/hoje", "/sessao", "/historico", "/evolucao", "/dieta"];
-const COACH_ONLY = ["/alunos"];
-const under = (pathname: string, list: string[]) => list.some((p) => pathname === p || pathname.startsWith(p + "/"));
+/**
+ * Primeira decisão do painel desde o carregamento completo da página (M-B, RM-09). O módulo é avaliado de novo a cada
+ * carregamento completo e nunca numa navegação interna: o desvio dessa primeira vez é `location.replace` (o service
+ * worker serve a tela certa da cópia guardada), e daí em diante `router.replace`, com os 900 ms da troca de visão.
+ */
+let primeiraDoCarregamento = true;
 
 export default function PainelLayout({ children }: { children: ReactNode }) {
   const { ready, user, isDemo, isTester, plan, signOut, mode } = useApp();
   const pathname = usePathname();
   const router = useRouter();
 
+  const focus = pathname.startsWith("/sessao");
+  const wrongRole = papelErrado(user, pathname);
+  const temUser = Boolean(user);
+  const role = user?.role;
+  const onboarded = Boolean(user?.onboarded);
+
+  // Sem perfil (quem entrou pelo link de teste volta para o ambiente de teste, nunca para a tela de entrar), sem
+  // onboarding ou na tela do outro papel (ex.: botão voltar depois de "ver como aluno"). A regra é uma só
+  // (destino-inicial.ts). O pathname entra só pelo `wrongRole`: a espera não recomeça a cada troca de tela.
   useEffect(() => {
     if (!ready) return;
-    // Quem entrou pelo link de teste volta para o ambiente de teste, nunca para a tela de login.
-    if (!user) router.replace(isTester ? "/testar" : "/entrar");
-    else if (!user.onboarded) router.replace("/onboarding");
-  }, [ready, user, router, isTester]);
-
-  const focus = pathname.startsWith("/sessao");
-  const wrongRole = Boolean(user) && (user!.role === "coach" ? under(pathname, ATHLETE_ONLY) : under(pathname, COACH_ONLY));
-  const home = user?.role === "coach" ? "/alunos" : "/hoje";
-
-  // Tela do outro papel (ex.: botão voltar depois de "ver como aluno"): espera um instante,
-  // porque a troca de visão já costuma vir acompanhada de uma navegação, e só então redireciona.
-  useEffect(() => {
-    if (!wrongRole) return;
-    const t = setTimeout(() => router.replace(home), 900);
+    const primeira = primeiraDoCarregamento;
+    primeiraDoCarregamento = false;
+    const desvio = desvioDoPainel({
+      user: temUser && role ? { role, onboarded } : null,
+      isTester,
+      telaDoOutroPapel: wrongRole,
+      primeiraDoCarregamento: primeira,
+    });
+    if (desvio.como === "nenhum") return;
+    if (desvio.como === "carregamento") {
+      window.location.replace(desvio.destino);
+      return;
+    }
+    if (!desvio.esperaMs) {
+      router.replace(desvio.destino);
+      return;
+    }
+    const t = setTimeout(() => router.replace(desvio.destino), desvio.esperaMs);
     return () => clearTimeout(t);
-  }, [wrongRole, home, router]);
+  }, [ready, temUser, role, onboarded, isTester, wrongRole, router]);
 
   if (!ready || !user || !user.onboarded || wrongRole) {
     return (
-      <div className="mx-auto max-w-5xl space-y-4 px-4 py-10" aria-busy="true" aria-label="Carregando">
+      <div className="mx-auto max-w-5xl space-y-4 px-safe py-10" aria-busy="true" aria-label="Carregando">
         <Skeleton className="h-10 w-56" />
         <Skeleton className="h-40 w-full" />
         <Skeleton className="h-64 w-full" />
@@ -116,21 +132,23 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
           </aside>
 
           <div className="min-w-0">
-            <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-rule bg-chalk/90 px-4 backdrop-blur lg:hidden">
+            {/* px-safe no lugar do px-4 (RM-25): deitado, com o recorte do iPhone, logo e nome saem de baixo dele. */}
+            <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-rule bg-chalk/90 px-safe backdrop-blur lg:hidden">
               {/* Alvo de 44 px (U8 3.5): o logo é link para o início. */}
               <Link href={nav[0]!.href} className="inline-flex min-h-11 items-center">
                 <Logo />
               </Link>
               <span className="max-w-[45%] truncate text-sm font-semibold text-steel">{user.name.split(" ")[0]}</span>
             </header>
-            {/* Fim do conteúdo acima da navegação inferior também com a área segura do iPhone (U8 3.3). */}
-            <main className="mx-auto max-w-5xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 lg:px-8 lg:pb-12 lg:pt-10">{children}</main>
+            {/* Fim do conteúdo acima da navegação inferior também com a área segura do iPhone (U8 3.3); laterais com o recorte (RM-25). */}
+            <main className="mx-auto max-w-5xl px-safe pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 lg:px-8 lg:pb-12 lg:pt-10">{children}</main>
           </div>
 
+          {/* Laterais só com a área segura (RM-25): em pé ela é 0 e o menu fica igual; deitado, os itens saem do recorte. */}
           <nav
             aria-label="Navegação do app"
             data-bottom-nav
-            className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+            className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur lg:hidden"
             style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}
           >
             {nav.map((n) => (

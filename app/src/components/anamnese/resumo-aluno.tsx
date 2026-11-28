@@ -17,6 +17,7 @@ import { readAnamnese } from "@/lib/domain/questionario-link";
 import { PROBLEMA_RESUMO, VELHO_TEXTO, casoSemAlertas, summarize } from "@/lib/domain/resumo";
 import { NIVEL_ROTULO, comConversei } from "@/lib/domain/triagem";
 import type { Profile } from "@/lib/domain/types";
+import { hrefFichaAluno } from "@/lib/rotas";
 
 /** Ícone e cores de cada nível. O nível está sempre no ícone e no rótulo escrito, nunca só na cor. */
 const NIVEL: Record<NivelAlerta, { Icon: LucideIcon; box: string; icon: string }> = {
@@ -289,13 +290,13 @@ export function ResumoAluno(props: {
               <Button variant="secondary" className="w-full sm:w-auto" onClick={() => setLiberar(true)}>
                 Registrar liberação
               </Button>
-              <LinkButton href={`/alunos/${id}/ficha/nova`} variant="ghost" className="w-full sm:w-auto">
+              <LinkButton href={hrefFichaAluno(id, "nova")} variant="ghost" className="w-full sm:w-auto">
                 Montar a ficha do zero
               </LinkButton>
             </div>
           </div>
         ) : (
-          <LinkButton href={`/alunos/${id}/ficha/nova?auto=1`} icon={<Dumbbell className="size-4" aria-hidden />} className="no-print mt-4 w-full sm:w-auto">
+          <LinkButton href={hrefFichaAluno(id, "nova", { auto: 1 })} icon={<Dumbbell className="size-4" aria-hidden />} className="no-print mt-4 w-full sm:w-auto">
             Gerar ficha com estas respostas
           </LinkButton>
         )}

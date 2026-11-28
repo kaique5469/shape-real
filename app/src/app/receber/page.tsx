@@ -18,7 +18,7 @@ import { ehExemplo, type Escolhas } from "@/lib/domain/anamnese-types";
 import { receivePreview, receiveResult, seriesText } from "@/lib/domain/delivery";
 import { firstName } from "@/lib/domain/format";
 import { alvoInicialDoRetorno, retornoPedeConfirmacao, TEXTO_RETORNO_SEM_ALUNO, textoConfirmarOutroAluno, textoOutroPersonal } from "@/lib/domain/link-identity";
-import { completedSets } from "@/lib/domain/progression";
+import { completedSets } from "@/lib/domain/sets";
 import { packetProblem, parseRespostas, PROBLEMA_TEXTO } from "@/lib/domain/questionario-link";
 import { parsePacket, type TreinosPacket } from "@/lib/domain/transfer";
 import type { Profile, StudentSummary } from "@/lib/domain/types";
@@ -38,6 +38,7 @@ import {
 } from "@/lib/questionario-receber";
 import { cameFromPaste, limparEndereco, packedFromHash, unpackData } from "@/lib/share-link";
 import { importTreinos, receivedFichaVersao } from "@/lib/link-client";
+import { hrefAluno } from "@/lib/rotas";
 
 /** Botão com nome no rótulo: a altura fixa (h-11/h-14) do Button vira mínima e o texto quebra sem vazar. */
 const ALTURA_LIVRE = { height: "auto" } as const;
@@ -255,7 +256,7 @@ function ReceberRespostas({ raw, viaPaste, iosBrowser }: { raw: unknown; viaPast
       // Toque duplo, ou registradas em outra aba enquanto esta estava aberta: nada a gravar.
       const estado = estadoRecepcao(atual, p);
       if (estado.tipo === "ja_registrado") {
-        router.replace(`/alunos/${encodeURIComponent(atual.id)}?aba=resumo`);
+        router.replace(hrefAluno(atual.id, { aba: "resumo" }));
         return;
       }
       const diferencas = conflicts(atual, an, new Date(agora));
@@ -274,7 +275,7 @@ function ReceberRespostas({ raw, viaPaste, iosBrowser }: { raw: unknown; viaPast
         );
       }
       // replace: o link já consumido sai do histórico; o voltar leva para onde o personal estava antes do link.
-      router.replace(`/alunos/${encodeURIComponent(atual.id)}?aba=resumo&questionario=novo&recebido=1`);
+      router.replace(hrefAluno(atual.id, { aba: "resumo", questionario: "novo", recebido: 1 }));
     } catch (e) {
       // Só o tipo do erro: nada das respostas nem do perfil sai daqui.
       reportError(new Error(e instanceof Error ? e.name : "Error"), "link:receber-respostas");
@@ -296,7 +297,7 @@ function ReceberRespostas({ raw, viaPaste, iosBrowser }: { raw: unknown; viaPast
     if (prox.t === "registrar" && !conferencia(prox.aluno).tem) return void registrar(prox.aluno, prox.achou, {});
     setDecisoes(novas);
   }
-  const verAluno = (id: string) => router.replace(`/alunos/${encodeURIComponent(id)}?aba=resumo`);
+  const verAluno = (id: string) => router.replace(hrefAluno(id, { aba: "resumo" }));
   const agoraNao = () => router.replace("/alunos");
   const cadastrarNovo = () => void registrar(null, "novo", {});
   const trocar = () => {
@@ -380,7 +381,7 @@ function ReceberRespostas({ raw, viaPaste, iosBrowser }: { raw: unknown; viaPast
           <h2 ref={tituloEtapa} tabIndex={-1} className={titulo}>
             {RECEBER_TEXTO.jaRegistrado(etapa.em)}
           </h2>
-          <LinkButton href={`/alunos/${encodeURIComponent(etapa.aluno.id)}?aba=resumo`} size="lg" className="w-full">
+          <LinkButton href={hrefAluno(etapa.aluno.id, { aba: "resumo" })} size="lg" className="w-full">
             {RECEBER_TEXTO.verResumo}
           </LinkButton>
         </section>
@@ -743,7 +744,7 @@ function ReceberTreinos({
         {done.mirrored ? ` A ficha já mostra as cargas que ${nameOf(done.studentId)} fez, e o próximo envio leva essas cargas.` : ""}
       </p>
       <div className="flex flex-col gap-2">
-        <LinkButton href={`/alunos/${done.studentId}?aba=historico`} size="lg" className="w-full">
+        <LinkButton href={hrefAluno(done.studentId, { aba: "historico" })} size="lg" className="w-full">
           Ver o histórico de {nameOf(done.studentId)}
         </LinkButton>
         <LinkButton href="/alunos" variant="ghost" className="w-full">

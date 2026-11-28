@@ -1,40 +1,43 @@
 "use client";
 
-import { Suspense, useEffect, useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Logo } from "@/components/brand";
 import { Alert, Button } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { saveTesterPass } from "@/lib/ai/client";
+import { DataError } from "@/lib/data/repository";
+
+/** Falha que não é DataError (storage bloqueado, aba anônima): o texto de sempre. */
+const ERRO_DO_NAVEGADOR =
+  "Não foi possível preparar o teste neste navegador. Isso acontece em aba anônima ou quando o armazenamento do site está bloqueado. Abra o link em uma aba normal do Chrome ou do Safari.";
 
 /**
  * Link de teste: entra direto no painel do personal, sem cadastro e sem formulário.
  * Os dados ficam no aparelho de quem testa. `?k=` é o código que libera a IA real.
+ *
+ * M-B, RM-08: sem useSearchParams (e sem o Suspense que ele exigia), a página inteira sai no HTML do servidor com o
+ * "Preparando seu ambiente de teste…"; o `k` é lido do endereço dentro do efeito, só no navegador (nunca vai para
+ * evento nem log). Se o exemplo não baixa (sem rede na primeira vez), o DataError do app-context diz isso; outra falha
+ * fica com o texto de sempre.
  */
 export default function TestarPage() {
-  return (
-    <Suspense>
-      <Testar />
-    </Suspense>
-  );
-}
-
-function Testar() {
   const { ready, startTester } = useApp();
   const router = useRouter();
-  const params = useSearchParams();
   const started = useRef(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  /** "Tentar de novo" tenta aqui mesmo: recarregar sem rede abriria a página offline do app, sem o botão. */
+  const [tentativa, setTentativa] = useState(0);
 
   useEffect(() => {
     if (!ready || started.current) return;
     started.current = true;
-    const pass = params.get("k");
+    const pass = new URLSearchParams(window.location.search).get("k");
     if (pass) saveTesterPass(pass);
     startTester()
       .then(() => router.replace("/alunos?bemvindo=1"))
-      .catch(() => setError(true));
-  }, [ready, startTester, router, params]);
+      .catch((e: unknown) => setError(e instanceof DataError && e.message ? e.message : ERRO_DO_NAVEGADOR));
+  }, [ready, startTester, router, tentativa]);
 
   return (
     <main className="grid min-h-dvh place-items-center px-6">
@@ -42,10 +45,15 @@ function Testar() {
         <Logo className="justify-center" />
         {error ? (
           <div className="mt-8 space-y-4 text-left">
-            <Alert tone="error">
-              Não foi possível preparar o teste neste navegador. Isso acontece em aba anônima ou quando o armazenamento do site está bloqueado. Abra o link em uma aba normal do Chrome ou do Safari.
-            </Alert>
-            <Button className="w-full" onClick={() => location.reload()}>
+            <Alert tone="error">{error}</Alert>
+            <Button
+              className="w-full"
+              onClick={() => {
+                started.current = false;
+                setError(null);
+                setTentativa((t) => t + 1);
+              }}
+            >
               Tentar de novo
             </Button>
           </div>

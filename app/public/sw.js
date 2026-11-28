@@ -8,7 +8,8 @@
  * - Arquivos do build (/_next/static, com hash no nome), ícones e fontes: cache primeiro.
  * - /api e /ingest nunca passam por aqui: IA e medição de uso só existem com rede.
  * Ao mudar o FORMATO dos caches, troque VERSION para descartar os antigos. Mudança só de lógica não troca: cada troca
- * faz todos os aparelhos baixarem as 14 telas de novo (rodada M, RM-01).
+ * faz todos os aparelhos baixarem as telas do CORE de novo (rodada M, RM-01). Acrescentar telas ao CORE também não troca
+ * (M-B): o aparelho que tinha as 14 de antes acha uma tela faltando, e o próximo aquecimento baixa todas uma vez.
  */
 const VERSION = "v5";
 const PAGES = `sr-pages-${VERSION}`;
@@ -19,7 +20,10 @@ const ASSETS = `sr-assets-${VERSION}`;
 // do questionário).
 // /entrar, /onboarding e /treinos/novo ("Montar do zero"): quem abriu a página inicial uma vez cria o perfil e a ficha em
 // modo avião. A busca (?modo=criar, ?perfil=personal) é lida no aparelho; a cópia guardada é a do caminho.
-const CORE = ["/hoje", "/sessao", "/treinos", "/treinos/novo", "/historico", "/evolucao", "/dieta", "/conta", "/alunos", "/abrir", "/receber", "/questionario", "/entrar", "/onboarding"];
+// M-B: /inicio (onde o app instalado abre, RM-09) e as cascas por id (RM-13): /alunos/ver?id=, /alunos/ver/ficha?id=&pid=
+// e /treinos/ver?id= são páginas estáticas que leem o id no aparelho, então a cópia do caminho serve qualquer aluno ou
+// ficha, mesmo nunca aberto. Sempre no FIM: CORE[0] ("/hoje") é a marca do aquecimento.
+const CORE = ["/hoje", "/sessao", "/treinos", "/treinos/novo", "/historico", "/evolucao", "/dieta", "/conta", "/alunos", "/abrir", "/receber", "/questionario", "/entrar", "/onboarding", "/inicio", "/alunos/ver", "/alunos/ver/ficha", "/treinos/ver"];
 const MAX_ASSETS = 320;
 /** Com cópia guardada, quanto a rede tem para entregar o HTML de uma tela antes de a cópia aparecer. */
 const HTML_ESPERA_MS = 400;
@@ -109,6 +113,13 @@ const OFFLINE_HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf
 const offline = () => new Response(OFFLINE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 
 /**
+ * Sem cópia e sem rede. O /inicio (onde o app instalado abre, M-B RM-09) vai para o /hoje guardado, que manda cada um
+ * para a sua tela: o aparelho que ainda não reaqueceu depois do deploy (o CORE ganhou o /inicio) abre o app mesmo assim,
+ * em vez da página de sem internet. As outras telas: a página de sem internet.
+ */
+const semCopia = (path) => (path === "/inicio" ? Response.redirect(new URL("/hoje", self.location.origin).href, 302) : offline());
+
+/**
  * Tela (navegação completa). Devolve { resposta, fim }: `fim` mantém o service worker vivo até a resposta da rede,
  * mesmo atrasada, atualizar a cópia para a próxima abertura.
  */
@@ -127,7 +138,7 @@ function page(request) {
   const resposta = (async () => {
     // Cache com problema (armazenamento cheio ou bloqueado): segue só com a rede.
     const cached = await pages.then((cache) => cache.match(path)).catch(() => undefined);
-    if (!cached) return network.catch(offline);
+    if (!cached) return network.catch(() => semCopia(path));
     // Com cópia guardada, a rede tem 400 ms para entregar o HTML inteiro: sinal fraco de academia não deixa a tela em
     // branco esperando. Conta até o fim do corpo, não só até o cabeçalho: com perda depois do primeiro pacote, o
     // cabeçalho chega e o corpo fica preso, e a cópia nunca era usada.
@@ -268,15 +279,16 @@ async function guardarArquivo(u, assets, comFontes) {
 
 /**
  * HTML da primeira tela do CORE no fim do último aquecimento completo. Não dá para comparar com a cópia da própria tela:
- * /hoje é rede primeiro e vive sendo aberta, então a cópia já tem o deploy novo enquanto as outras 13 ficaram no antigo.
+ * /hoje é rede primeiro e vive sendo aberta, então a cópia já tem o deploy novo enquanto as outras ficaram no antigo.
  * Fica em sr-pages com busca no endereço: `page()` procura só pelo caminho e nunca entrega esta entrada.
  */
 const MARCA_DO_AQUECIMENTO = `${CORE[0]}?aquecimento`;
 
 /**
  * Guarda as telas principais e os arquivos que elas pedem, para funcionarem sem rede mesmo antes da primeira visita.
- * Reaquecimento (as 14 telas guardadas e a marca do último aquecimento completo): baixa só a primeira e compara com a
- * marca. Igual = não houve deploy desde então, e para aí (~3 KB em vez de ~46 KB). Diferente: segue com todas.
+ * Reaquecimento (todas as telas do CORE guardadas e a marca do último aquecimento completo): baixa só a primeira e
+ * compara com a marca. Igual = não houve deploy desde então, e para aí (~3 KB em vez de ~46 KB). Diferente, ou faltando
+ * alguma tela (o CORE cresceu): segue com todas.
  */
 async function warm() {
   const pages = await caches.open(PAGES);

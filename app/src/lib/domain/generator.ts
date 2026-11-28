@@ -1,6 +1,8 @@
 import { EXERCISES, getExercise, normalize, unitOf } from "./exercises";
 import { EMPHASIS_SLOTS, getSystem, type DayTemplate, type Slot, type TrainingSystem } from "./systems";
 import { uid } from "./ids";
+import { daySeconds, estimateDayMinutes, estimateSeconds } from "./duracao";
+import { TECHNIQUE_LABEL } from "./tecnicas";
 import type {
   Equipment,
   Exercise,
@@ -47,21 +49,8 @@ export const LEVEL_LABEL: Record<Level, string> = {
   avancado: "Avançado",
 };
 
-export const TECHNIQUE_LABEL: Record<Technique, string> = {
-  normal: "Normal",
-  drop_set: "Drop-set na última série",
-  bi_set: "Bi-set com o próximo",
-  tri_set: "Tri-set com os próximos",
-  super_serie: "Supersérie (antagonista)",
-  rest_pause: "Rest-pause",
-  piramide: "Pirâmide crescente",
-  piramide_dec: "Pirâmide decrescente",
-  cluster: "Cluster",
-  falha: "Até a falha",
-  parciais: "Repetições parciais no fim",
-  negativa: "Negativa lenta",
-  isometria: "Isometria",
-};
+// M-B (integração): `TECHNIQUE_LABEL` mora em tecnicas.ts (a sessão e o texto da ficha usam só o rótulo). Reexportado.
+export { TECHNIQUE_LABEL };
 
 /**
  * Ruído determinístico em [0, 1) a partir de um texto (FNV-1a + mistura final).
@@ -434,34 +423,9 @@ export function repScheme(goal: Goal, level: Level, ex: Exercise, system: System
 }
 
 // ───────────────────────── Duração ─────────────────────────
-
-type Timed = Pick<PlannedExercise, "sets" | "repsMin" | "repsMax" | "restSec"> & { exerciseId?: string; unit?: PlannedExercise["unit"] };
-
-/** Duração estimada de um exercício (segundos): execução + descanso + preparação. Unilateral conta os dois lados. */
-export function estimateSeconds(p: Timed): number {
-  const reps = (p.repsMin + p.repsMax) / 2;
-  const unit = unitOf(p.exerciseId ?? "", p.unit);
-  const sides = getExercise(p.exerciseId ?? "")?.unilateral ? 2 : 1;
-  if (unit === "min") return p.sets * (reps * 60 + p.restSec);
-  if (unit === "seg") return p.sets * (reps * sides + p.restSec) + 30;
-  return p.sets * (reps * 3 * sides + p.restSec) + 60;
-}
-
-/** Aquecimento do dia: 3 min gerais, mais 2 min de séries de aproximação quando o primeiro exercício é pesado. */
-function warmupSeconds(list: Timed[]): number {
-  const first = list.find((p) => unitOf(p.exerciseId ?? "", p.unit) !== "min");
-  if (!first) return 0;
-  const heavy = unitOf(first.exerciseId ?? "", first.unit) === "reps" && first.repsMax <= 8;
-  return 180 + (heavy ? 120 : 0);
-}
-
-function daySeconds(list: Timed[]): number {
-  return list.reduce((acc, e) => acc + estimateSeconds(e), 0) + warmupSeconds(list);
-}
-
-export function estimateDayMinutes(day: WorkoutDay): number {
-  return Math.round(daySeconds(day.exercises) / 60);
-}
+// M-B (integração): a estimativa de duração mora em duracao.ts (o Hoje, a sessão e a ficha usam só ela e deixavam de
+// precisar do gerador inteiro). Reexportada aqui sem mudança.
+export { estimateDayMinutes, estimateSeconds };
 
 // ───────────────────────── Escolha do exercício ─────────────────────────
 

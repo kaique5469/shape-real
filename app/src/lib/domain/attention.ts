@@ -1,5 +1,5 @@
 import { firstName, fmtDayMonth, type Validity } from "./format";
-import { weekStart } from "./progression";
+import { weekStart } from "./ids";
 
 /**
  * Quem precisa de uma mensagem do personal hoje, em /alunos.

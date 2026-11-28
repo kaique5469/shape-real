@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { SendToCoach, usePendingWorkouts, useSessionDelivery } from "@/components/transfer-share";
+import { SendToCoach, usePendingWorkouts, useSessionDelivery } from "@/components/send-to-coach";
 import { HistoryView } from "@/components/views/history-view";
 import { PageHeader } from "@/components/ui";
 import { useApp } from "@/lib/app-context";

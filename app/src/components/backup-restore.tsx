@@ -6,12 +6,32 @@ import { Upload } from "lucide-react";
 import { Alert, Button, Dialog, cx } from "@/components/ui";
 import { reportError, track } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
+import { DataError } from "@/lib/data/repository";
 import { backupSummary, type Backup } from "@/lib/domain/export";
-import { TEXTO_PROBLEMA_DA_COPIA, textoDoPlano, textoRodadasOmitidas, type PlanoRestauracao } from "@/lib/domain/restauracao";
 import type { Profile } from "@/lib/domain/types";
-import { lerCopia, planejarRestauracao, restoreBackup } from "@/lib/transfer-client";
+import { carregarRestauracao } from "@/lib/precarga";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/** Sem rede e sem os arquivos da restauração no aparelho. É verdade por causa da pré-carga (precarga.ts). */
+export const TEXTO_RESTAURAR_SEM_REDE = "Para restaurar sem internet, abra esta tela uma vez com internet.";
+
+type ModulosDaRestauracao = Awaited<ReturnType<typeof carregarRestauracao>>;
+
+/**
+ * Conferência do arquivo, plano e gravação, baixados no toque (M-B, RM-11a): /entrar e o Hoje mostram o botão, e a
+ * restauração (com o esquema dos links) não pesa essas telas. A pré-carga guarda os arquivos na primeira visita com rede;
+ * sem eles e sem rede, o DataError com o texto acima. `carregar` só muda nos testes.
+ */
+export async function modulosDaRestauracao(carregar: () => Promise<ModulosDaRestauracao> = carregarRestauracao): Promise<ModulosDaRestauracao> {
+  try {
+    return await carregar();
+  } catch {
+    throw new DataError(TEXTO_RESTAURAR_SEM_REDE, "network");
+  }
+}
+
+const semRede = (e: unknown) => e instanceof DataError && e.message === TEXTO_RESTAURAR_SEM_REDE;
 
 /**
  * "Restaurar cópia": escolhe o arquivo, confirma e restaura neste aparelho (modo sem conta), abre o perfil
@@ -27,7 +47,8 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
   const { mode, enterLocalProfile } = useApp();
   const router = useRouter();
   const [pending, setPending] = useState<Backup | null>(null);
-  const [plano, setPlano] = useState<PlanoRestauracao | null>(null);
+  /** As linhas do plano (`textoDoPlano`), calculadas com o módulo da restauração já carregado. */
+  const [plano, setPlano] = useState<string[] | null>(null);
   /**
    * Depois de restaurar com respostas que não voltaram: o aviso, o perfil a abrir e para onde ir ao continuar. O perfil só
    * é aberto em "Continuar": em /entrar, abrir o perfil já leva para Hoje ou Alunos, e o aviso sumiria sem ser lido.
@@ -57,10 +78,16 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
     if (!file) return;
     setErr(null);
     const text = await file.text().catch(() => "");
-    const lida = text ? lerCopia(text) : ({ problema: "invalido" } as const);
-    if ("problema" in lida) return setErr(TEXTO_PROBLEMA_DA_COPIA[lida.problema]);
+    let m: ModulosDaRestauracao;
+    try {
+      m = await modulosDaRestauracao();
+    } catch {
+      return setErr(TEXTO_RESTAURAR_SEM_REDE);
+    }
+    const lida = text ? m.cliente.lerCopia(text) : ({ problema: "invalido" } as const);
+    if ("problema" in lida) return setErr(m.restauracao.TEXTO_PROBLEMA_DA_COPIA[lida.problema]);
     setFalha(null);
-    setPlano(planejarRestauracao(lida.copia));
+    setPlano(m.restauracao.textoDoPlano(m.cliente.planejarRestauracao(lida.copia)));
     setPending(lida.copia);
   }
 
@@ -74,25 +101,28 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
     if (!pending) return;
     setBusy(true);
     setFalha(null);
+    let m: ModulosDaRestauracao | null = null;
     try {
-      const r = await restoreBackup(pending);
+      m = await modulosDaRestauracao();
+      const r = await m.cliente.restoreBackup(pending);
       track("backup_restored", { origem: origin, role: r.profile.role, students: r.students, v: pending.v ?? 1 });
       fechar();
       const destino = !r.profile.onboarded ? "/onboarding" : r.profile.role === "coach" ? "/alunos" : "/hoje";
       if (r.rodadasOmitidas.length) {
         seguiu.current = false;
-        setDepois({ linhas: r.rodadasOmitidas.map(textoRodadasOmitidas), destino, profile: r.profile });
+        setDepois({ linhas: r.rodadasOmitidas.map(m.restauracao.textoRodadasOmitidas), destino, profile: r.profile });
       } else {
         enterLocalProfile(r.profile);
         router.push(destino);
       }
     } catch (e) {
-      reportError(e, `${origin}:restaurar`);
+      // Sem os arquivos e sem rede não é falha da restauração: nada foi gravado, e o texto diz o que fazer.
+      if (!semRede(e)) reportError(e, `${origin}:restaurar`);
       // Nunca sucesso: cota → TEXTO_COTA_LOCAL ("Acabou o espaço do app no navegador… Nada foi alterado…"); volta que
       // falhou → "A restauração ficou incompleta. Restaure de novo o mesmo arquivo." O diálogo fica aberto (tentar de novo
       // é restaurar o mesmo arquivo), com o plano relido do aparelho como ficou.
       setFalha(e instanceof Error && e.message ? e.message : "Não foi possível restaurar. Tente de novo.");
-      setPlano(planejarRestauracao(pending));
+      if (m) setPlano(m.restauracao.textoDoPlano(m.cliente.planejarRestauracao(pending)));
     } finally {
       setBusy(false);
     }
@@ -148,7 +178,7 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
             {/* Plano (R3-6 A.4): o que fica deste aparelho e o que entra, antes de confirmar. */}
             {plano ? (
               <div id={planoId} className="space-y-2">
-                {textoDoPlano(plano).map((linha) => (
+                {plano.map((linha) => (
                   <p key={linha} className="text-[0.9375rem] text-steel">
                     {linha}
                   </p>

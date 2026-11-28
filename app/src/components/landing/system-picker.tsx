@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { SYSTEMS } from "@/lib/domain/systems";
-import { GROUP_LABEL } from "@/lib/domain/exercises";
+import { GROUP_LABEL } from "@/lib/domain/grupos";
 import { LinkButton, cx } from "@/components/ui";
 import { track } from "@/lib/analytics";
 

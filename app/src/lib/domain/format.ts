@@ -1,15 +1,3 @@
-import { unitOf, UNIT_LABEL } from "./exercises";
-import type { PlannedExercise } from "./types";
-
-type Scheme = Pick<PlannedExercise, "sets" | "repsMin" | "repsMax"> & { exerciseId?: string; unit?: PlannedExercise["unit"] };
-
-/** "3 × 8–12", "3 × 30–45 s", "1 × 20 min". */
-export function fmtScheme(p: Scheme): string {
-  const unit = unitOf(p.exerciseId ?? "", p.unit);
-  const range = p.repsMin === p.repsMax ? String(p.repsMin) : `${p.repsMin}–${p.repsMax}`;
-  return unit === "reps" ? `${p.sets} × ${range}` : `${p.sets} × ${range} ${UNIT_LABEL[unit].short}`;
-}
-
 /** "1:30" para 90 s, "45s" abaixo de um minuto, "—" sem descanso. */
 export function fmtRest(sec: number | null | undefined): string {
   if (!sec) return "—";

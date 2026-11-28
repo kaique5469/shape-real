@@ -1,3 +1,6 @@
+import { customExerciseById, customExercises, registerCustomExercises } from "./custom-registry";
+import { GROUP_LABEL } from "./grupos";
+import { normalize } from "./texto";
 import type { Exercise, MuscleGroup, Unit } from "./types";
 
 /**
@@ -243,27 +246,18 @@ export const EXERCISES: Exercise[] = [
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
 
 /**
- * Exercícios criados pelo usuário (personal ou aluno). Ficam num registro em memória,
- * carregado do repositório ao entrar, para que getExercise/searchExercises os enxerguem.
+ * Exercícios criados pelo usuário (personal ou aluno): ficam no registro em memória de custom-registry.ts (M-B, RM-10.5),
+ * carregado do repositório ao entrar, para que getExercise/searchExercises os enxerguem. Reexportados para nenhum
+ * importador mudar; o app-context registra direto no registro, sem trazer esta tabela para todas as telas.
  */
-let CUSTOM: Exercise[] = [];
-let CUSTOM_BY_ID = new Map<string, Exercise>();
-
-export function registerCustomExercises(list: Exercise[]): void {
-  CUSTOM = list.map((e) => ({ ...e, custom: true }));
-  CUSTOM_BY_ID = new Map(CUSTOM.map((e) => [e.id, e]));
-}
-
-export function customExercises(): Exercise[] {
-  return CUSTOM;
-}
+export { customExercises, registerCustomExercises };
 
 export function isCustomExerciseId(id: string): boolean {
   return id.startsWith("custom_");
 }
 
 export function getExercise(id: string): Exercise | undefined {
-  return BY_ID.get(id) ?? CUSTOM_BY_ID.get(id);
+  return BY_ID.get(id) ?? customExerciseById(id);
 }
 
 /** Unidade em que as séries de um exercício são contadas. */
@@ -277,31 +271,11 @@ export const UNIT_LABEL: Record<Unit, { short: string; column: string; noun: str
   min: { short: "min", column: "Minutos", noun: "minutos" },
 };
 
-export const GROUP_LABEL: Record<MuscleGroup, string> = {
-  peito: "Peito",
-  costas: "Costas",
-  ombros: "Ombros",
-  biceps: "Bíceps",
-  triceps: "Tríceps",
-  quadriceps: "Quadríceps",
-  posteriores: "Posteriores",
-  gluteos: "Glúteos",
-  panturrilhas: "Panturrilhas",
-  abdomen: "Abdômen",
-  antebraco: "Antebraço",
-  adutores: "Adutores",
-  lombar: "Lombar",
-  cardio: "Cardio",
-};
+/** Mora em grupos.ts desde a M-B (Fundação); reexportado para nenhum importador mudar. */
+export { GROUP_LABEL };
 
-/** Busca tolerante a acentos e caixa. */
-export function normalize(s: string): string {
-  return s
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .trim();
-}
+/** Busca tolerante a acentos e caixa. Mora em texto.ts desde a M-B (RM-10.4b); reexportado para nenhum importador mudar. */
+export { normalize };
 
 /**
  * Outros nomes que o personal digita na busca (apelidos de academia e termos em inglês),
@@ -451,7 +425,7 @@ function haystack(e: Exercise): string {
 export function searchExercises(query: string, group?: MuscleGroup | null): Exercise[] {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   const rank = (e: Exercise) => (e.custom ? 3 : (e.pri ?? 0));
-  return [...CUSTOM, ...EXERCISES]
+  return [...customExercises(), ...EXERCISES]
     .filter((e) => {
       if (group && e.group !== group) return false;
       const hay = haystack(e);

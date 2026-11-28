@@ -8,6 +8,7 @@ import { readAnamnese } from "./questionario-link";
 import { alertas, mensagemAvisar } from "./triagem";
 import type { Profile } from "./types";
 import { resolveDefaults } from "./work-style";
+import { hrefFichaAluno } from "../rotas";
 
 // readAnamnese real (track E), embrulhado só para os casos "versao_nova" e "invalida" (mockReturnValueOnce).
 vi.mock("./questionario-link", async (importOriginal) => {
@@ -219,7 +220,7 @@ describe("passo 6: gerar a ficha", () => {
       id: "gerar_ficha",
       titulo: "Gerar ficha com estas respostas",
       sub: "ABC · 3×60 min",
-      acoes: [{ tipo: "href", rotulo: "Gerar", href: "/alunos/aluno-1/ficha/nova?auto=1" }],
+      acoes: [{ tipo: "href", rotulo: "Gerar", href: hrefFichaAluno("aluno-1", "nova", { auto: 1 }) }],
       clinico: false,
     });
   });
@@ -230,7 +231,7 @@ describe("passo 6: gerar a ficha", () => {
       id: "gerar_ficha",
       titulo: "Montar a ficha de Ana",
       sub: "Gerar com estas respostas libera depois de registrar a liberação.",
-      acoes: [{ tipo: "href", rotulo: "Montar do zero", href: "/alunos/aluno-1/ficha/nova" }],
+      acoes: [{ tipo: "href", rotulo: "Montar do zero", href: hrefFichaAluno("aluno-1", "nova") }],
       clinico: false,
     });
     const lib = { id: "l1", por: "medico" as const, data: "2026-11-21", alertas: ["A-PEITO" as const], registradoEm: "2026-11-21T09:00:00-03:00" };
@@ -240,7 +241,7 @@ describe("passo 6: gerar a ficha", () => {
   });
 
   it("sem questionário: 'Montar a ficha de {aluno}'; com ficha ativa, nada", () => {
-    expect(passo(alunoBase(), "gerar_ficha")).toMatchObject({ titulo: "Montar a ficha de Ana", acoes: [{ tipo: "href", rotulo: "Montar", href: "/alunos/aluno-1/ficha/nova" }] });
+    expect(passo(alunoBase(), "gerar_ficha")).toMatchObject({ titulo: "Montar a ficha de Ana", acoes: [{ tipo: "href", rotulo: "Montar", href: hrefFichaAluno("aluno-1", "nova") }] });
     expect(idsDe(alunoBase(), { activeProgram: ficha })).not.toContain("gerar_ficha");
   });
 });

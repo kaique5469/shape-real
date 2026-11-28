@@ -2,10 +2,10 @@ import type { Food } from "./foods";
 import type { BodyMetric, DietPlan, Exercise, Profile, Program, Session } from "./types";
 
 /**
- * Planilhas (CSV): em export-csv.ts desde a rodada 3 (Fundação). Reexportadas aqui para nenhum importador mudar; a troca
- * dos importadores e o fim desta reexportação são do RM-10 (M-B).
+ * Planilhas (CSV): em export-csv.ts desde a rodada 3 (Fundação). Sem reexportação daqui desde a M-B (RM-10.3): o
+ * Turbopack não descarta reexportação sem uso, e este arquivo entra na raiz (pwa.tsx, local.ts) levando junto o motor.
+ * Quem gera planilha importa de "@/lib/domain/export-csv".
  */
-export { programToCsv, programsToCsv, sessionsToCsv } from "./export-csv";
 
 export function downloadText(filename: string, content: string, mime = "text/csv;charset=utf-8") {
   const blob = new Blob([content], { type: mime });

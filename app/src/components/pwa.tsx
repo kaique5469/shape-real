@@ -20,6 +20,7 @@ import {
   type FaseAquecimento,
 } from "@/lib/aquecimento";
 import { promptShowsAgain } from "@/lib/domain/export";
+import { papelDosPerfis, precarregar } from "@/lib/precarga";
 import { perfisDoAparelho } from "@/lib/questionario-base";
 
 /**
@@ -86,6 +87,32 @@ function situacaoAgora(paginaDoLoad: Pagina, aquecimentoCompleto: boolean | null
   return { agora: Date.now(), ultimoAquecimento: ultimo, aquecimentoCompleto, online: navigator.onLine, conexao, pagina: { pathname, hash }, paginaDoLoad, perfis };
 }
 
+/**
+ * Papel do aparelho para a pré-carga (M-B, RM-12): personal, aluno ou ninguém, pela sessão guardada. O PwaRegister fica
+ * fora do AppProvider (layout raiz), então lê os perfis direto do armazenamento, uma vez, no gatilho.
+ */
+function papelDoAparelho() {
+  try {
+    return papelDosPerfis(perfisDoAparelho(localStorage));
+  } catch {
+    return null;
+  }
+}
+
+/** Roda `fn` quando o SW controlar a página (o `asset()` dele guarda os arquivos), ou depois de 10 s de espera. */
+function quandoControlada(sw: ServiceWorkerContainer, fn: () => void): void {
+  if (sw.controller) return fn();
+  let feito = false;
+  const uma = () => {
+    if (feito) return;
+    feito = true;
+    sw.removeEventListener("controllerchange", uma);
+    fn();
+  };
+  sw.addEventListener("controllerchange", uma);
+  window.setTimeout(uma, 10_000);
+}
+
 /** A marca do último aquecimento completo está no cache do SW? null = não deu para ler (sem Cache API, bloqueada). */
 async function aquecimentoCompleto(): Promise<boolean | null> {
   try {
@@ -119,7 +146,9 @@ function depoisDeOcioso(fn: () => void): () => void {
  * - RM-01: pede o aquecimento ("warm") no primeiro gatilho de `proximoPasso` (primeira navegação interna terminada +
  *   ocioso + 3 s; 20 s depois do load sem navegação; página oculta), se `bloqueioDoAquecimento` deixar no momento do
  *   gatilho, com a página do load e a marca do último aquecimento completo. No load, o aquecimento disputava a banda com
- *   o toque seguinte.
+ *   o toque seguinte;
+ * - M-B, RM-12: no mesmo gatilho, depois do pedido de aquecimento, a pré-carga dos módulos sob demanda do papel
+ *   (`precarregar`, precarga.ts), com a página já controlada pelo SW.
  * Devolve a limpeza. `aoNavegar` é chamado pelo PwaRegister quando o pathname muda.
  */
 function iniciarServiceWorker(aoNavegar: { current: (() => void) | null }): () => void {
@@ -140,11 +169,21 @@ function iniciarServiceWorker(aoNavegar: { current: (() => void) | null }): () =
   const pedirAquecimento = () =>
     comRegistro((reg) => {
       void aquecimentoCompleto().then((completo) => {
-        if (!vivo || bloqueioDoAquecimento(situacaoAgora(paginaDoLoad, completo))) return;
-        reg.active?.postMessage("warm");
-        try {
-          localStorage.setItem(WARM_KEY, String(Date.now()));
-        } catch {}
+        if (!vivo) return;
+        const situacao = situacaoAgora(paginaDoLoad, completo);
+        const bloqueio = bloqueioDoAquecimento(situacao);
+        if (!bloqueio) {
+          reg.active?.postMessage("warm");
+          try {
+            localStorage.setItem(WARM_KEY, String(Date.now()));
+          } catch {}
+        }
+        // Pré-carga (M-B, RM-12): logo depois do pedido de aquecimento, no mesmo gatilho do RM-01 (nada perto do toque de
+        // conversão). Só a trava das 6 h não vale para ela: a pré-carga refaz a cada carregamento com rede, porque o trim
+        // do SW apaga primeiro os arquivos de import(). As outras (sem rede, economia de dados, 2g, aluno só no
+        // questionário) valem para as duas.
+        const bloqueioDaPrecarga = bloqueio === "aquecido-ha-pouco" ? bloqueioDoAquecimento({ ...situacao, ultimoAquecimento: 0 }) : bloqueio;
+        if (!bloqueioDaPrecarga) quandoControlada(sw, () => precarregar(papelDoAparelho()));
       });
     });
 

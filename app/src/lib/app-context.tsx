@@ -4,13 +4,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { LocalRepository } from "@/lib/data/local";
 import type { SupabaseRepository } from "@/lib/data/supabase";
 import { cachedSelf, clearCloudCache, supabaseConfigured } from "@/lib/data/cloud-config";
-import { seedDemo, seedTester } from "@/lib/data/demo";
 import { DataError, type Repository } from "@/lib/data/repository";
 import { agendarNovaTentativa } from "@/lib/nova-tentativa";
-import { registerCustomExercises } from "@/lib/domain/exercises";
+import { registerCustomExercises, registerCustomFoods } from "@/lib/domain/custom-registry";
 import { SOLO_TESTER_ID } from "@/lib/domain/ficha-context";
 import { CONTATOS_KEY, criadoresEContatos, perfisDeEntrada } from "@/lib/domain/perfis-de-entrada";
-import { registerCustomFoods } from "@/lib/domain/foods";
 import type { PlanId, Profile, Role } from "@/lib/domain/types";
 import { uid } from "@/lib/domain/ids";
 import { identify, resetIdentity, setContext, track } from "@/lib/analytics";
@@ -107,6 +105,24 @@ export function loadCloud(importar: () => Promise<CloudMod> = () => import("@/li
 }
 
 const SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo.";
+
+type ExemploMod = typeof import("@/lib/data/demo");
+/** O /testar e o botão da demonstração mostram este texto (o `message` do DataError) quando o exemplo não baixa. */
+export const TEXTO_EXEMPLO_SEM_REDE = "O exemplo precisa de internet na primeira vez. Conecte e tente de novo.";
+
+/**
+ * Dados do exemplo (demonstração e modo teste), baixados só quando alguém pede (M-B, RM-10.5): o demo.ts traz o gerador
+ * de fichas e as tabelas, e o app-context entra no pacote de todas as telas. A promessa nunca fica guardada: uma falha
+ * (sem rede, e o arquivo ainda não está no aparelho) vira o DataError acima, e o próximo toque tenta de novo.
+ * `importar` só muda nos testes.
+ */
+export async function carregarExemplo(importar: () => Promise<ExemploMod> = () => import("@/lib/data/demo")): Promise<ExemploMod> {
+  try {
+    return await importar();
+  } catch {
+    throw new DataError(TEXTO_EXEMPLO_SEM_REDE, "network");
+  }
+}
 
 /** Módulo da nuvem para entrar, criar conta ou pedir o link; sem rede para baixá-lo, diz isso (e não "e-mail errado"). */
 async function moduloDaNuvem(): Promise<CloudMod> {
@@ -417,6 +433,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const startDemo = useCallback(
     async (role: Role) => {
+      const { seedDemo } = await carregarExemplo();
       const id = await seedDemo(localRepo, role);
       const p = await localRepo.getProfile(id);
       ls.del(RETURN_KEY);
@@ -428,6 +445,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const startTester = useCallback(async () => {
+    // Primeiro o exemplo: sem rede, a mensagem vem antes de qualquer leitura ou gravação no aparelho.
+    const { seedTester } = await carregarExemplo();
     const first = !(await localRepo.getProfile("teste-personal"));
     const id = await seedTester(localRepo);
     const p = (await localRepo.getProfile(id))!;

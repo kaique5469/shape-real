@@ -9,8 +9,9 @@ import { isStandaloneDisplay } from "@/components/pwa";
 import { ActionSheet, Alert, Button, Dialog, Field, IconButton, Input, Skeleton, Textarea, cx } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { UNIT_LABEL, getExercise, unitOf } from "@/lib/domain/exercises";
-import { firstName, fmtRest, fmtScheme } from "@/lib/domain/format";
-import { TECHNIQUE_LABEL } from "@/lib/domain/generator";
+import { firstName, fmtRest } from "@/lib/domain/format";
+import { fmtScheme } from "@/lib/domain/format-scheme";
+import { TECHNIQUE_LABEL } from "@/lib/domain/tecnicas";
 import { uid } from "@/lib/domain/ids";
 import {
   assumedReps,
@@ -101,7 +102,7 @@ import {
   type WorkoutDraft,
 } from "@/lib/workout-draft";
 import { StatusRegion } from "@/components/delivery-status";
-import { SendToCoach } from "@/components/transfer-share";
+import { SendToCoach } from "@/components/send-to-coach";
 import { prepStatusText, type PrepVia } from "@/lib/domain/delivery";
 
 export default function SessaoPage() {
@@ -1004,10 +1005,16 @@ function Sessao() {
         </p>
         {phase.phase === "running" ? (
           <div className="border-b border-rule">
-            <div className="mx-auto flex max-w-2xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:gap-3">
-              <div className="flex min-w-0 items-center gap-2.5 sm:flex-1">
-                <Timer className="size-5 shrink-0 text-iron" aria-hidden />
-                <p className="min-w-0 flex-1 leading-tight">
+            {/* M-B, RM-20: abaixo de sm, o relógio e −15s, +15s e Pular ficam numa linha só (o rodapé no descanso desce de
+                ~194 para ~142 px e a série seguinte cabe acima dele, inclusive com o teclado aberto). "Descanso" e
+                "Depois: Série N…" continuam para o leitor de tela; o ícone volta a partir de sm. Sem espaço para tudo (letra
+                muito grande, janela de 277 px), os botões descem para a linha de baixo em vez de vazar. */}
+            <div className="mx-auto flex max-w-2xl flex-wrap items-center gap-2 px-4 py-2 sm:flex-nowrap sm:gap-3 sm:py-2.5">
+              {/* `grow` (base auto) abaixo de sm: a quebra de linha mede o relógio de verdade (com flex-1, base 0, a linha
+                  nunca quebraria e o relógio passaria por cima dos botões). A partir de sm, flex-1 como antes. */}
+              <div className="flex min-w-0 grow items-center gap-2.5 sm:flex-1">
+                <Timer className="hidden size-5 shrink-0 text-iron sm:block" aria-hidden />
+                <p className="sr-only leading-tight sm:not-sr-only sm:min-w-0 sm:flex-1">
                   <span className="block text-sm font-semibold text-steel">Descanso</span>
                   {nextUp ? (
                     <span className="block truncate text-xs text-steel">
@@ -1019,9 +1026,10 @@ function Sessao() {
                   {fmtClock(phase.leftSec)}
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2 sm:flex sm:shrink-0">
+              <div className="ml-auto flex shrink-0 gap-1.5 sm:gap-2">
                 <Button
                   variant="secondary"
+                  className="max-sm:min-w-11 max-sm:px-2"
                   aria-label="Menos 15 segundos de descanso"
                   onClick={() => {
                     setRest((r) => (r ? shiftRest(r, -15, Date.now()) : r));
@@ -1032,6 +1040,7 @@ function Sessao() {
                 </Button>
                 <Button
                   variant="secondary"
+                  className="max-sm:min-w-11 max-sm:px-2"
                   aria-label="Mais 15 segundos de descanso"
                   onClick={() => {
                     setRest((r) => (r ? shiftRest(r, 15, Date.now()) : r));
@@ -1042,6 +1051,7 @@ function Sessao() {
                 </Button>
                 <Button
                   variant="ghost"
+                  className="max-sm:min-w-11 max-sm:px-2"
                   aria-label="Pular descanso"
                   onClick={() => {
                     setRest(null);
@@ -1584,40 +1594,46 @@ function NumberCell({
     onChange(Math.min(SET_MAX, Math.max(0, Math.round((base + delta) * 100) / 100)));
     onLimit?.(false);
   };
+  // M-B, RM-19: os −/+ somem pela largura da CÉLULA (container query no invólucro, ancestral da linha h-12; um elemento
+  // não consulta a si mesmo), não pela da janela. Com a letra do celular maior, eles cresciam em rem e espremiam o campo
+  // ("102,5" virava "102"). 7rem mantém os −/+ em 360, 384 e 390 com a letra padrão (7,5rem os tiraria em 360); o campo
+  // não ganha min-w (empurraria o + para fora).
   return (
-    <div className="flex h-12 items-stretch overflow-hidden rounded-[6px] border border-rule-strong bg-paper focus-within:border-iron">
-      <button type="button" onClick={() => bump(value === null && fallback ? 0 : -step)} className="w-8 shrink-0 text-lg font-bold text-steel hover:bg-chalk-2 max-[360px]:hidden sm:w-10" aria-label={`Diminuir ${label}`}>
-        −
-      </button>
-      <input
-        aria-label={label}
-        inputMode="decimal"
-        placeholder={placeholder}
-        value={shown}
-        onChange={(e) => {
-          // Só dígitos e um separador decimal; aceita vírgula ou ponto.
-          const cleaned = e.target.value.replace(/[^\d.,]/g, "").replace(".", ",");
-          const [int = "", ...rest] = cleaned.split(",");
-          const raw = rest.length ? `${int},${rest.join("").slice(0, 2)}` : int;
-          setText(raw.slice(0, 7));
-          const typed = raw === "" || raw === "," ? null : Number(raw.replace(",", "."));
-          const r = acceptTyped(atFocus.current, typed, SET_MAX);
-          onChange(r.value);
-          onLimit?.(r.rejected);
-        }}
-        onFocus={(e) => {
-          atFocus.current = value;
-          selectAllSoon(e.currentTarget);
-        }}
-        onBlur={() => setText(null)}
-        className={cx(
-          "num w-full min-w-0 bg-transparent px-0 text-center text-base placeholder:font-normal placeholder:text-suggest focus:outline-none sm:text-lg",
-          confirmed ? "font-bold text-iron" : "font-semibold text-suggest focus:text-iron",
-        )}
-      />
-      <button type="button" onClick={() => bump(value === null && fallback ? 0 : step)} className="w-8 shrink-0 text-lg font-bold text-steel hover:bg-chalk-2 max-[360px]:hidden sm:w-10" aria-label={`Aumentar ${label}`}>
-        +
-      </button>
+    <div className="@container">
+      <div className="flex h-12 items-stretch overflow-hidden rounded-[6px] border border-rule-strong bg-paper focus-within:border-iron">
+        <button type="button" onClick={() => bump(value === null && fallback ? 0 : -step)} className="w-8 shrink-0 text-lg font-bold text-steel hover:bg-chalk-2 @max-[7rem]:hidden sm:w-10" aria-label={`Diminuir ${label}`}>
+          −
+        </button>
+        <input
+          aria-label={label}
+          inputMode="decimal"
+          placeholder={placeholder}
+          value={shown}
+          onChange={(e) => {
+            // Só dígitos e um separador decimal; aceita vírgula ou ponto.
+            const cleaned = e.target.value.replace(/[^\d.,]/g, "").replace(".", ",");
+            const [int = "", ...rest] = cleaned.split(",");
+            const raw = rest.length ? `${int},${rest.join("").slice(0, 2)}` : int;
+            setText(raw.slice(0, 7));
+            const typed = raw === "" || raw === "," ? null : Number(raw.replace(",", "."));
+            const r = acceptTyped(atFocus.current, typed, SET_MAX);
+            onChange(r.value);
+            onLimit?.(r.rejected);
+          }}
+          onFocus={(e) => {
+            atFocus.current = value;
+            selectAllSoon(e.currentTarget);
+          }}
+          onBlur={() => setText(null)}
+          className={cx(
+            "num w-full min-w-0 bg-transparent px-0 text-center text-base placeholder:font-normal placeholder:text-suggest focus:outline-none sm:text-lg",
+            confirmed ? "font-bold text-iron" : "font-semibold text-suggest focus:text-iron",
+          )}
+        />
+        <button type="button" onClick={() => bump(value === null && fallback ? 0 : step)} className="w-8 shrink-0 text-lg font-bold text-steel hover:bg-chalk-2 @max-[7rem]:hidden sm:w-10" aria-label={`Aumentar ${label}`}>
+          +
+        </button>
+      </div>
     </div>
   );
 }
@@ -1995,6 +2011,7 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
           </p>
           <Field label="Minutos ativos" hint={`De ${MIN_AJUSTE} a ${MAX_AJUSTE}.`} error={minAsk.error || undefined} noteId={minNoteId} className="mt-4">
             <Input
+              data-autofocus
               inputMode="numeric"
               autoComplete="off"
               maxLength={3}

@@ -195,6 +195,7 @@ export function PedirQuestionario(props: { open: boolean; onClose: () => void; s
                     if (erroNome) setErroNome(null);
                   }}
                   autoComplete="name"
+                  autoCapitalize="words"
                   maxLength={120}
                   aria-invalid={erroNome ? true : undefined}
                   aria-describedby={erroNome ? `${nomeHintId} ${nomeErroId}` : nomeHintId}

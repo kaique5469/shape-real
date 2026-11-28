@@ -5,6 +5,7 @@ import { ProgramList } from "@/components/program/program-list";
 import { LinkButton, PageHeader } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { PLANS } from "@/lib/domain/plans";
+import { hrefTreino } from "@/lib/rotas";
 
 export default function TreinosPage() {
   const { user, plan } = useApp();
@@ -24,7 +25,7 @@ export default function TreinosPage() {
           </LinkButton>
         }
       />
-      <ProgramList ownerId={user!.id} basePath="/treinos" newHref="/treinos/novo" canExport={PLANS[plan].export} />
+      <ProgramList ownerId={user!.id} hrefFicha={hrefTreino} newHref="/treinos/novo" canExport={PLANS[plan].export} />
     </>
   );
 }

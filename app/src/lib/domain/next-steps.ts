@@ -11,6 +11,7 @@ import { readAnamnese } from "./questionario-link";
 import { mensagemAvisar, travaEPorta } from "./triagem";
 import type { Profile, Program } from "./types";
 import { resolveDefaults } from "./work-style";
+import { hrefFichaAluno } from "../rotas";
 
 export interface PassosInput {
   profile: Profile;
@@ -145,7 +146,7 @@ export function nextSteps(i: PassosInput): Passo[] {
         id: "gerar_ficha",
         titulo: `Montar a ficha de ${aluno}`,
         sub: "Gerar com estas respostas libera depois de registrar a liberação.",
-        acoes: [{ tipo: "href", rotulo: "Montar do zero", href: `/alunos/${id}/ficha/nova` }],
+        acoes: [{ tipo: "href", rotulo: "Montar do zero", href: hrefFichaAluno(p.id, "nova") }],
         clinico: false,
       });
     else if (an)
@@ -153,7 +154,7 @@ export function nextSteps(i: PassosInput): Passo[] {
         id: "gerar_ficha",
         titulo: "Gerar ficha com estas respostas",
         ...(i.fichaSugeridaResumo ? { sub: i.fichaSugeridaResumo } : {}),
-        acoes: [{ tipo: "href", rotulo: "Gerar", href: `/alunos/${id}/ficha/nova?auto=1` }],
+        acoes: [{ tipo: "href", rotulo: "Gerar", href: hrefFichaAluno(p.id, "nova", { auto: 1 }) }],
         clinico: false,
       });
     else
@@ -161,7 +162,7 @@ export function nextSteps(i: PassosInput): Passo[] {
         id: "gerar_ficha",
         titulo: `Montar a ficha de ${aluno}`,
         sub: "Gere uma base pelo perfil ou monte do zero.",
-        acoes: [{ tipo: "href", rotulo: "Montar", href: `/alunos/${id}/ficha/nova` }],
+        acoes: [{ tipo: "href", rotulo: "Montar", href: hrefFichaAluno(p.id, "nova") }],
         clinico: false,
       });
   }

@@ -1,5 +1,34 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo/wdth.css";
+
+/*
+ * Archivo instanciada (RM-24): o app usa os pesos 400–800 e as larguras 100, 112 e 118%. A latin do fontsource
+ * (wght 100–900, wdth 62–125, 88 KB) virou um arquivo com só esses eixos e os caracteres latinos do pt-BR (51,1 KB).
+ * O unicode-range da latin é a cobertura real do arquivo (a lista do subset.py menos U+02BB, U+2020, U+2021, U+2030 e
+ * U+2192, que a fonte de origem não tem). A latin-ext do fontsource fica para nomes raros (Ł, ő, ș…): só baixa se um
+ * desses caracteres aparecer. Uma família só ("Archivo Variable", a do --font-sans) e os MESMOS descritores de peso e
+ * largura nas duas: com descritores diferentes o navegador escolhe um grupo só pelo estilo e o texto de fora do
+ * unicode-range dele cairia na fonte do sistema. A ordem importa: na sobreposição (ı, Œ, œ) vale a declarada por último.
+ * Sem preload (disputaria banda com o JS). Arquivos em public/fonts com versão no nome (-v1): ao trocar a fonte, troque
+ * o nome. O service worker guarda os .woff2 citados aqui (fontesDoCss) em sr-assets.
+ */
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  font-stretch: 100% 118%;
+  src: url("/fonts/archivo-latin-ext-v1.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Archivo Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 800;
+  font-stretch: 100% 118%;
+  src: url("/fonts/archivo-ptbr-v1.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
 
 /*
  * Shape Real — sistema visual
@@ -163,6 +192,15 @@ a {
 }
 
 /*
+ * Margem lateral de 1rem (a do px-4) que cresce com o recorte do iPhone deitado (área segura da esquerda e da direita).
+ * Troca o px-4, nunca soma com ele (M-B, RM-25: aplicado pela B4).
+ */
+@utility px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/*
  * Foco do teclado nunca atrás do cabeçalho (h-14) nem do menu de baixo do painel (WCAG 2.4.11): ao levar um campo ou
  * link em foco para a tela, o navegador desconta os dois, com 8 px de folga. Só nas telas com o menu de baixo. A
  * sessão e as barras fixas (useStickyBarScrollPadding) sobrescrevem com o estilo inline e voltam a este padrão ao sair.
@@ -185,9 +223,6 @@ a {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.cond {
-  font-stretch: 82%;
-}
 /* Cabeçalho de coluna da ficha. */
 .col-head {
   font-stretch: 112%;
@@ -208,12 +243,19 @@ a {
   border-top: 1px solid var(--color-rule);
 }
 
+/*
+ * Movimento reduzido: animações e transições com 1 ms e UMA repetição. Só a duração curta deixava as infinitas
+ * (esqueleto, ícone de carregando, faixa do /testar) piscando entre 6 e 8 valores por quadro (RM-14). O ícone de
+ * carregando fica parado; o botão continua desabilitado e com o texto. A rolagem suave também vira salto.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

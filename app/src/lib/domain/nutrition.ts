@@ -1,5 +1,5 @@
 import { allFoods, foodsVersion, getFood, ML_IGUAL_G, type Food } from "./foods";
-import { normalize } from "./exercises";
+import { normalize } from "./texto";
 import { uid } from "./ids";
 import { itemFromFood, round1, sumItems } from "./nutrition-base";
 import type { DietItem, MacroTargets, Meal } from "./types";

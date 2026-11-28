@@ -9,7 +9,9 @@
  * delivery.ts (eles puxam o catálogo de exercícios e o motor); a versão do protocolo e a conferência de data ISO são
  * cópias locais, com teste que as compara às originais.
  */
-import { z } from "zod";
+// zod/mini (M-B, RM-11b): o mesmo núcleo do zod 4 com a API funcional, que o empacotador corta. As regras são as de
+// antes, uma a uma (há teste de equivalência com os links e cópias antigos); só `.success` decide, nunca as mensagens.
+import * as z from "zod/mini";
 import { HEALTH_KEYS, precisaResponsavel, primeiroNome } from "./anamnese";
 import {
   ACOMPANHAMENTOS,
@@ -103,15 +105,16 @@ export const PROBLEMA_TEXTO: Record<ProblemaLink, string> = {
 export const KINDS_CONHECIDOS = ["ficha", "treinos", "pedido_anamnese", "anamnese"] as const;
 
 // ---- validação (helpers no padrão de transfer.ts, sem importar os internos dele) -----------------------------------
-const id = z.string().min(1).max(80);
-const text = (max: number) => z.string().max(max);
-const opt = <T extends z.ZodTypeAny>(t: T) => t.optional().nullable();
-const num = (min: number, max: number) => z.number().finite().min(min).max(max);
-const int = (min: number, max: number) => z.number().int().min(min).max(max);
-const iso = z.string().max(40).refine(ehDataIso);
-const mes = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+const id = z.string().check(z.minLength(1), z.maxLength(80));
+const text = (max: number) => z.string().check(z.maxLength(max));
+const opt = <T extends z.ZodMiniType>(t: T) => z.nullable(z.optional(t));
+/** `z.number()` do zod 4 já recusa Infinity e NaN (o `.finite()` de antes não fazia nada). */
+const num = (min: number, max: number) => z.number().check(z.gte(min), z.lte(max));
+const int = (min: number, max: number) => z.int().check(z.gte(min), z.lte(max));
+const iso = z.string().check(z.maxLength(40), z.refine(ehDataIso));
+const mes = z.string().check(z.regex(/^\d{4}-(0[1-9]|1[0-2])$/));
 const sn = z.union([z.literal(0), z.literal(1)]);
-const lista = <T extends readonly [string, ...string[]]>(valores: T, max: number) => z.array(z.enum(valores)).max(max);
+const lista = <T extends readonly [string, ...string[]]>(valores: T, max: number) => z.array(z.enum(valores)).check(z.maxLength(max));
 
 /** Teto da soma dos textos livres de uma rodada (spec §10.1). */
 export const TEXTO_LIVRE_MAX = 3000;
@@ -139,7 +142,7 @@ type Modo = "link" | "perfil";
 function respostasSchema(modo: Modo) {
   const T = (max: number) => text(modo === "link" ? max : TEXTO_TOLERANTE);
   // No perfil, o PAR-Q do modo junto pode estar pela metade ("Salvar o que já tem"): posições vazias viram null no JSON.
-  const parq = modo === "link" ? z.tuple([sn, sn, sn, sn, sn, sn, sn]) : z.tuple([sn.nullish(), sn.nullish(), sn.nullish(), sn.nullish(), sn.nullish(), sn.nullish(), sn.nullish()]);
+  const parq = modo === "link" ? z.tuple([sn, sn, sn, sn, sn, sn, sn]) : z.tuple([z.nullish(sn), z.nullish(sn), z.nullish(sn), z.nullish(sn), z.nullish(sn), z.nullish(sn), z.nullish(sn)]);
   const shape = {
     nome: opt(T(120)),
     ano: opt(int(1900, 2100)),
@@ -171,7 +174,7 @@ function respostasSchema(modo: Modo) {
     instavel: opt(sn),
     medoCair: opt(sn),
     dor: opt(sn),
-    dorOnde: opt(z.array(z.object({ r: z.enum(REGIOES), l: opt(z.enum(LADOS)), t: opt(T(60)) })).max(10)),
+    dorOnde: opt(z.array(z.object({ r: z.enum(REGIOES), l: opt(z.enum(LADOS)), t: opt(T(60)) })).check(z.maxLength(10))),
     dorNota: opt(int(0, 10)),
     dorQuando: opt(lista(DOR_QUANDO, 12)),
     dorDesde: opt(z.enum(["ate6s", "ate3m", "mais3m"])),
@@ -218,7 +221,7 @@ function respostasSchema(modo: Modo) {
     evita: opt(T(150)),
     orientacaoFisio: opt(T(150)),
     recado: opt(T(300)),
-  } satisfies Record<keyof AnamneseAnswers, z.ZodTypeAny>;
+  } satisfies Record<keyof AnamneseAnswers, z.ZodMiniType>;
   for (const k of Object.keys(shape)) CHAVES_RESPOSTA.add(k);
   return z.object(shape);
 }
@@ -257,7 +260,7 @@ function anamneseSchema(modo: Modo) {
     healthOmitted: opt(z.boolean()),
     parqText: text(40),
     a: respostasSchema(modo),
-    extras: opt(z.array(z.object({ q: T(100), r: opt(T(300)) })).max(3)),
+    extras: opt(z.array(z.object({ q: T(100), r: opt(T(300)) })).check(z.maxLength(3))),
     consent: opt(
       z.object({
         at: iso,
@@ -270,29 +273,43 @@ function anamneseSchema(modo: Modo) {
     termo: opt(z.object({ at: iso, nome: T(120) })),
   };
   if (modo === "link") {
-    return z.object(base).superRefine((an, ctx) => {
-      if (textoLivreTotal(an as unknown as AnamneseLink) > TEXTO_LIVRE_MAX) ctx.addIssue({ code: "custom", message: "texto_livre" });
-      const a = an.a as Record<string, unknown>;
-      const temSaude = HEALTH_KEYS.some((k) => a[k] !== undefined && a[k] !== null);
-      // "Enviar sem dados de saúde" não leva saúde nem autorização; com saúde, a autorização vem junto (LGPD art. 11, I).
-      if (an.healthOmitted && (temSaude || an.consent || an.termo)) ctx.addIssue({ code: "custom", message: "saude_omitida" });
-      if (!an.healthOmitted && temSaude && !an.consent) ctx.addIssue({ code: "custom", message: "saude_sem_autorizacao" });
-      // Menor de 18 (leitura cautelosa, na data das respostas): saúde só com a autorização do responsável (decisão do
-      // dono, entrada 19, item 3). O app sempre a manda; um pacote sem ela foi mexido à mão.
-      if (!an.healthOmitted && temSaude && precisaResponsavel(an.a as AnamneseAnswers, new Date(an.answeredAt)) && !an.consent?.responsavel?.nome?.trim())
-        ctx.addIssue({ code: "custom", message: "menor_sem_responsavel" });
-    });
+    return z.object(base).check(
+      z.superRefine((an, ctx) => {
+        if (textoLivreTotal(an as unknown as AnamneseLink) > TEXTO_LIVRE_MAX) ctx.addIssue({ code: "custom", message: "texto_livre" });
+        const a = an.a as Record<string, unknown>;
+        const temSaude = HEALTH_KEYS.some((k) => a[k] !== undefined && a[k] !== null);
+        // "Enviar sem dados de saúde" não leva saúde nem autorização; com saúde, a autorização vem junto (LGPD art. 11, I).
+        if (an.healthOmitted && (temSaude || an.consent || an.termo)) ctx.addIssue({ code: "custom", message: "saude_omitida" });
+        if (!an.healthOmitted && temSaude && !an.consent) ctx.addIssue({ code: "custom", message: "saude_sem_autorizacao" });
+        // Menor de 18 (leitura cautelosa, na data das respostas): saúde só com a autorização do responsável (decisão do
+        // dono, entrada 19, item 3). O app sempre a manda; um pacote sem ela foi mexido à mão.
+        if (!an.healthOmitted && temSaude && precisaResponsavel(an.a as AnamneseAnswers, new Date(an.answeredAt)) && !an.consent?.responsavel?.nome?.trim())
+          ctx.addIssue({ code: "custom", message: "menor_sem_responsavel" });
+      }),
+    );
   }
   // Perfil (modo tolerante): o que o personal registrou no aparelho. Um id de alerta desconhecido numa decisão dele é
   // descartado (a porta volta a aparecer: o lado seguro), nunca recusa a leitura.
-  const alertasDoPerfil = z.array(z.string()).max(60).transform((xs) => xs.filter(ehAlertId));
+  const alertasDoPerfil = z.pipe(
+    z.array(z.string()).check(z.maxLength(60)),
+    z.transform((xs: string[]) => xs.filter(ehAlertId)),
+  );
   return z.object({
     ...base,
     receivedAt: opt(iso),
-    overrides: opt(z.array(z.object({ at: iso, alertas: alertasDoPerfil })).max(60)),
+    overrides: opt(z.array(z.object({ at: iso, alertas: alertasDoPerfil })).check(z.maxLength(60))),
     conversei: opt(z.object({ at: iso, alertas: alertasDoPerfil })),
     vistoEm: opt(iso),
-    herdado: opt(z.object({ de: id, answeredAt: iso, chaves: z.array(z.string()).max(120).transform((xs) => xs.filter((k) => CHAVES_RESPOSTA.has(k))) })),
+    herdado: opt(
+      z.object({
+        de: id,
+        answeredAt: iso,
+        chaves: z.pipe(
+          z.array(z.string()).check(z.maxLength(120)),
+          z.transform((xs: string[]) => xs.filter((k) => CHAVES_RESPOSTA.has(k))),
+        ),
+      }),
+    ),
   });
 }
 
@@ -305,12 +322,12 @@ const pedidoSchema = z.object({
   id,
   sentAt: iso,
   catalogV: int(1, ANAMNESE_V),
-  coach: z.object({ id, name: z.string().min(1).max(120), phone: opt(text(20)), cref: opt(text(30)) }),
-  student: z.object({ ref: id, name: z.string().min(1).max(120) }),
+  coach: z.object({ id, name: z.string().check(z.minLength(1), z.maxLength(120)), phone: opt(text(20)), cref: opt(text(30)) }),
+  student: z.object({ ref: id, name: z.string().check(z.minLength(1), z.maxLength(120)) }),
   modulos: lista(MODULOS, MODULOS.length),
   atendimento: opt(z.enum(ATENDIMENTOS)),
   reavaliacao: opt(z.enum(["saude", "tudo"])),
-  extras: opt(z.array(text(100)).max(3)),
+  extras: opt(z.array(text(100)).check(z.maxLength(3))),
   letraMaior: opt(z.boolean()),
 });
 
@@ -320,7 +337,7 @@ const respostasPacketSchema = z.object({
   sentAt: iso,
   coachId: id,
   studentRef: id,
-  studentName: z.string().min(1).max(120),
+  studentName: z.string().check(z.minLength(1), z.maxLength(120)),
   anamnese: anamneseLinkSchema,
 });
 
@@ -330,7 +347,7 @@ const semNulos = <T>(v: T): T => JSON.parse(JSON.stringify(v, (_k, x) => (x === 
 type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);
 
-function parseCom<T>(schema: z.ZodTypeAny, v: unknown): T | null {
+function parseCom<T>(schema: z.ZodMiniType, v: unknown): T | null {
   try {
     const res = schema.safeParse(v);
     return res.success ? semNulos(res.data as T) : null;

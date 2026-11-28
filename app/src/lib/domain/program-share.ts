@@ -1,7 +1,8 @@
 import { coachSignature } from "./cref";
 import { getExercise } from "./exercises";
-import { fmtLoad, fmtRest, fmtScheme } from "./format";
-import { TECHNIQUE_LABEL } from "./generator";
+import { fmtLoad, fmtRest } from "./format";
+import { fmtScheme } from "./format-scheme";
+import { TECHNIQUE_LABEL } from "./tecnicas";
 import { uid } from "./ids";
 import type { MuscleGroup, PlannedExercise, Program, WorkoutDay } from "./types";
 

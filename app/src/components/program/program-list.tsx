@@ -8,12 +8,14 @@ import { fileSlug, shareNames } from "@/components/program/program-share";
 import { ActionSheet, Alert, Badge, Button, Dialog, Empty, IconButton, LinkButton, Skeleton, cx, type SheetAction } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { useLoad, fmtDate } from "@/lib/hooks";
-import { downloadText, programToCsv } from "@/lib/domain/export";
+import { downloadText } from "@/lib/domain/export";
+import { programToCsv } from "@/lib/domain/export-csv";
 import { firstName, programValidity, waLink } from "@/lib/domain/format";
 import { GOAL_LABEL } from "@/lib/domain/generator";
 import { PLANS } from "@/lib/domain/plans";
 import { cloneProgram, programToText } from "@/lib/domain/program-share";
 import { getSystem } from "@/lib/domain/systems";
+import { hrefFichaAluno, type Busca } from "@/lib/rotas";
 import { track } from "@/lib/analytics";
 import { validityIcon, validityTone } from "@/lib/ui/tone";
 import type { Profile, Program, StudentSummary } from "@/lib/domain/types";
@@ -24,14 +26,15 @@ const VALIDITY_ICON = { CalendarX, CalendarClock } as const;
 
 interface Props {
   ownerId: string;
-  basePath: string;
+  /** Endereço de cada ficha da lista (rotas.ts): `hrefTreino` nas fichas próprias, `hrefFichaAluno(id, …)` nas do aluno. */
+  hrefFicha: (pid: string, busca?: Busca) => string;
   newHref: string;
   canExport: boolean;
   /** Aluno dono das fichas, quando quem vê é o personal. */
   student?: Profile;
 }
 
-export function ProgramList({ ownerId, basePath, newHref, canExport, student }: Props) {
+export function ProgramList({ ownerId, hrefFicha, newHref, canExport, student }: Props) {
   const { repo, user, plan, isTester } = useApp();
   const router = useRouter();
   const { data, loading, error, reload } = useLoad(() => repo.listPrograms(ownerId), [ownerId, repo]);
@@ -108,7 +111,7 @@ export function ProgramList({ ownerId, basePath, newHref, canExport, student }: 
       setMsg({
         tone: "done",
         text: `Ficha aplicada a ${firstName(target.profile.name)} e definida como ativa.`,
-        href: `/alunos/${target.profile.id}/ficha/${copy.id}`,
+        href: hrefFichaAluno(target.profile.id, copy.id),
         hrefLabel: "Abrir para ajustar e enviar",
       });
     } catch (e) {
@@ -142,7 +145,7 @@ export function ProgramList({ ownerId, basePath, newHref, canExport, student }: 
         },
       },
       { label: "Copiar texto da ficha", icon: <Copy className="size-5" />, disabled: !hasWork, onSelect: () => void copyText(p) },
-      { label: "Imprimir ou salvar em PDF", icon: <Printer className="size-5" />, disabled: !hasWork, onSelect: () => router.push(`${basePath}/${p.id}?imprimir=1`) },
+      { label: "Imprimir ou salvar em PDF", icon: <Printer className="size-5" />, disabled: !hasWork, onSelect: () => router.push(hrefFicha(p.id, { imprimir: 1 })) },
       ...(templates ? [{ label: "Aplicar a um aluno", icon: <Send className="size-5" />, hint: "Cria uma cópia na ficha do aluno.", onSelect: () => void openAssign(p) }] : []),
       ...(isCoach && student
         ? [
@@ -207,7 +210,7 @@ export function ProgramList({ ownerId, basePath, newHref, canExport, student }: 
           const count = p.days.reduce((n, d) => n + d.exercises.length, 0);
           return (
             <li key={p.id} className="rounded-[8px] border border-rule bg-paper">
-              <Link href={`${basePath}/${p.id}`} className="block px-4 pb-2 pt-3.5">
+              <Link href={hrefFicha(p.id)} className="block px-4 pb-2 pt-3.5">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="min-w-0 break-words text-lg font-bold leading-snug">{p.name}</span>
                   {p.active && !templates ? (
@@ -234,7 +237,7 @@ export function ProgramList({ ownerId, basePath, newHref, canExport, student }: 
                 </span>
               </Link>
               <div className="flex items-center gap-2 px-3 pb-3 pt-1">
-                <LinkButton href={`${basePath}/${p.id}`} size="sm" variant="secondary" icon={<Pencil className="size-4" />}>
+                <LinkButton href={hrefFicha(p.id)} size="sm" variant="secondary" icon={<Pencil className="size-4" />}>
                   Abrir
                 </LinkButton>
                 {templates ? (

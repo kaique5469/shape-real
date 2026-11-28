@@ -8,6 +8,7 @@ import { useApp } from "@/lib/app-context";
 import { waLink } from "@/lib/domain/format";
 import { track } from "@/lib/analytics";
 import { SOLO_TESTER_ID } from "@/lib/domain/ficha-context";
+import { hrefAluno } from "@/lib/rotas";
 
 const TOPICS = ["Montar ficha", "IA", "Treino do aluno", "Dieta", "Evolução", "Visual", "Outro"] as const;
 
@@ -15,7 +16,7 @@ const TOPICS = ["Montar ficha", "IA", "Treino do aluno", "Dieta", "Evolução", 
 export function TesterStrip() {
   const [open, setOpen] = useState(false);
   return (
-    <div data-surface="dark" className="no-print flex items-center justify-between gap-3 bg-iron px-4 py-1.5 text-chalk">
+    <div data-surface="dark" className="no-print flex items-center justify-between gap-3 bg-iron px-safe py-1.5 text-chalk">
       <p className="min-w-0 truncate text-[0.8125rem]">
         <span className="font-bold text-plate-yellow">Versão de teste</span>
         <span className="text-chalk/70"> · dados salvos só neste aparelho</span>
@@ -79,7 +80,7 @@ export function FeedbackDialog({ open, onClose }: { open: boolean; onClose: () =
             </div>
           </fieldset>
           <Field label="Conte o que aconteceu">
-            <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={1500} autoFocus placeholder="Ex.: fui montar a ficha da minha aluna e não achei “cadeira adutora”…" />
+            <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} maxLength={1500} autoFocus data-autofocus placeholder="Ex.: fui montar a ficha da minha aluna e não achei “cadeira adutora”…" />
           </Field>
           <div className="flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={onClose}>
@@ -115,12 +116,12 @@ export function ActingStrip() {
   const viewingId = user.id;
   const solo = user.id === SOLO_TESTER_ID;
   return (
-    <div className="no-print flex items-center justify-between gap-3 bg-plate-yellow px-4 py-1.5 text-iron">
+    <div className="no-print flex items-center justify-between gap-3 bg-plate-yellow px-safe py-1.5 text-iron">
       <p className="min-w-0 truncate text-[0.8125rem] font-semibold">{solo ? "Modo aluno sem personal" : `Vendo como ${user.name.trim().split(/\s+/)[0]}`}</p>
       <button
         onClick={async () => {
           const back = await returnToOwner();
-          router.push(back?.role === "coach" && !solo ? `/alunos/${viewingId}` : "/alunos");
+          router.push(back?.role === "coach" && !solo ? hrefAluno(viewingId) : "/alunos");
         }}
         className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[6px] bg-iron px-3 pointer-coarse:h-11 text-[0.8125rem] font-bold text-chalk hover:bg-iron-2"
       >

@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { CircleAlert, Trash2 } from "lucide-react";
-import { Alert, Button, Dialog, Field, Input, Select, Textarea, cx } from "@/components/ui";
+import { Alert, Button, Dialog, Field, Input, Select, Textarea, cx, enterVaiPara } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/generator";
 import { maskPhone } from "@/lib/domain/format";
@@ -247,6 +247,11 @@ export function StudentForm({
     onClose();
   }
 
+  /** Enter no Nome (o "Ir" do iPhone) não cria o aluno sem o WhatsApp: leva ao campo do WhatsApp (RM-18). */
+  const irParaWhatsapp = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    enterVaiPara(e, formRef.current?.querySelector<HTMLInputElement>('[data-field="phone"]'));
+  };
+
   // Cadastro rápido e formulário completo moram no mesmo diálogo: trocar de um para o outro não fecha e reabre a janela.
   const formRapido = rapido ? (
     <form ref={formRef} onSubmit={submit} noValidate className="space-y-5">
@@ -259,6 +264,10 @@ export function StudentForm({
           placeholder="Nome e sobrenome"
           required
           autoFocus
+          data-autofocus
+          autoCapitalize="words"
+          enterKeyHint="next"
+          onKeyDown={irParaWhatsapp}
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? nomeId : undefined}
         />
@@ -269,6 +278,7 @@ export function StudentForm({
           value={f.phone}
           onChange={(e) => set("phone", maskPhone(e.target.value))}
           inputMode="tel"
+          enterKeyHint="done"
           autoComplete="off"
           placeholder="Ex.: (11) 91234-5678"
           aria-invalid={errors.phone ? true : undefined}
@@ -324,7 +334,20 @@ export function StudentForm({
           <form ref={formRef} onSubmit={submit} noValidate className="space-y-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
               <Field label="Nome" error={errors.name} noteId={fNomeId}>
-                <Input data-field="name" value={f.name} onChange={(e) => set("name", e.target.value)} autoComplete="off" placeholder="Nome e sobrenome" required autoFocus={!student} {...inval("name", fNomeId)} />
+                <Input
+                  data-field="name"
+                  value={f.name}
+                  onChange={(e) => set("name", e.target.value)}
+                  autoComplete="off"
+                  placeholder="Nome e sobrenome"
+                  required
+                  autoFocus={!student}
+                  data-autofocus={!student || undefined}
+                  autoCapitalize="words"
+                  enterKeyHint="next"
+                  onKeyDown={irParaWhatsapp}
+                  {...inval("name", fNomeId)}
+                />
               </Field>
               <Field label="WhatsApp" hint="Opcional. Abre a conversa ao enviar ficha e dieta." error={errors.phone} noteId={fTelId}>
                 <Input

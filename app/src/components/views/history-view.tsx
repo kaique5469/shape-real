@@ -4,14 +4,15 @@ import { useMemo, useState } from "react";
 import { ChevronDown, Download, Info, Trash2 } from "lucide-react";
 import { DeliveryLine, StatusRegion } from "@/components/delivery-status";
 import { RecordMark } from "@/components/record-mark";
-import { SendToCoach } from "@/components/transfer-share";
+import { SendToCoach } from "@/components/send-to-coach";
 import { Alert, Button, Dialog, Empty, LinkButton, Skeleton, cx } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { fmtNum, useLoad } from "@/lib/hooks";
 import { completedSets, volumeDaSessao, weekStart } from "@/lib/domain/progression";
 import { completudeLinha, duracaoDoTreino, duracaoTexto } from "@/lib/domain/session-time";
 import { sessionDeliveryText, type SessionDelivery } from "@/lib/domain/delivery";
-import { downloadText, sessionsToCsv } from "@/lib/domain/export";
+import { downloadText } from "@/lib/domain/export";
+import { sessionsToCsv } from "@/lib/domain/export-csv";
 import { track } from "@/lib/analytics";
 import type { Session } from "@/lib/domain/types";
 

@@ -4,7 +4,7 @@ import { SYSTEMS, suggestSystem } from "./systems";
 import { avoidedByLimitations, estimateDayMinutes, generateProgram, type GenerateInput } from "./generator";
 import { assumedReps, bestSet, detectPRs, e1rm, sessionVolume, suggestNext, weekStart, weeklyVolume, weekStreak } from "./progression";
 import { platesFor } from "./plates";
-import { programToCsv, sessionsToCsv } from "./export";
+import { programToCsv, sessionsToCsv } from "./export-csv";
 import type { ExerciseLog, Session } from "./types";
 
 const owner = { ownerId: "u1", createdBy: "u1" };

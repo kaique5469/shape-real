@@ -26,7 +26,8 @@ export function DietDemo() {
     <div className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
       <label className="block">
         <span className="mb-2 block text-sm font-semibold">Escreva o que você comeu, do seu jeito</span>
-        <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} className="min-h-40 text-[0.9375rem]" />
+        {/* 16 px (text-base do Textarea): abaixo disso o Safari do iPhone amplia a tela ao tocar no campo (RM-17). */}
+        <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} className="min-h-40" />
       </label>
       <div className="rounded-[8px] border border-rule bg-paper">
         <div className="grid grid-cols-4 divide-x divide-rule border-b border-rule">

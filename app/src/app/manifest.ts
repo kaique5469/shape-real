@@ -6,7 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Shape Real",
     short_name: "Shape Real",
     description: "Ficha de treino, registro de cargas, evolução e dieta. Para personal trainers, alunos e quem treina sozinho.",
-    start_url: "/hoje",
+    // M-B, RM-09: o /inicio decide o destino (personal → /alunos). O id continua "/": mudar o id criaria outro app instalado.
+    start_url: "/inicio",
     scope: "/",
     display: "standalone",
     orientation: "portrait",

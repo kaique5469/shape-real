@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { ListChecks, PenLine, RefreshCw, Sparkles, Wand2 } from "lucide-react";
 import { LiberacaoDialog } from "@/components/anamnese/liberacao-dialog";
 import { PortaDialog } from "@/components/anamnese/porta-dialog";
@@ -21,6 +21,7 @@ import { DAY_KEYS, getSystem } from "@/lib/domain/systems";
 import { alertas as alertasDe, comOverride } from "@/lib/domain/triagem";
 import { evProgramGeneratedExtra } from "@/lib/anamnese-events";
 import { reportError, track } from "@/lib/analytics";
+import { useStickyBarScrollPadding } from "@/lib/hooks";
 import type { Profile, Program } from "@/lib/domain/types";
 
 const clampDays = (d: number | undefined) => Math.min(6, Math.max(2, d ?? 3));
@@ -354,12 +355,13 @@ export function ProgramGenerator({
             <FichaDay key={d.key} day={d} />
           ))}
         </div>
-        {error ? <Alert tone="error">{error}</Alert> : null}
-        <div className="sticky bottom-nav-safe z-10 flex justify-end lg:bottom-4">
-          <Button size="lg" onClick={save} loading={busy === "save"} disabled={busy === "generate"} className="shadow-lift">
-            {isCoach ? `Salvar ficha de ${who ?? "aluno"}` : template ? "Salvar modelo" : "Salvar e ativar ficha"}
-          </Button>
-        </div>
+        <BarraFixa erro={error}>
+          <div className="flex justify-end">
+            <Button size="lg" onClick={save} loading={busy === "save"} disabled={busy === "generate"} className="shadow-lift">
+              {isCoach ? `Salvar ficha de ${who ?? "aluno"}` : template ? "Salvar modelo" : "Salvar e ativar ficha"}
+            </Button>
+          </div>
+        </BarraFixa>
         {dialogos}
       </div>
     );
@@ -422,11 +424,16 @@ export function ProgramGenerator({
       <Panel title="Sistema de divisão">
         <SystemChooser prefs={prefs} set={set} />
       </Panel>
-      {error ? <Alert tone="error">{error}</Alert> : null}
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <Button size="lg" onClick={() => tentarGerar()} icon={ai.enabled ? <Sparkles className="size-4" /> : <Wand2 className="size-4" />}>
-          {ai.enabled ? "Gerar ficha com IA" : comQuestionario ? "Gerar ficha com estas respostas" : "Gerar ficha"}
-        </Button>
+      {/* RM-07: o botão principal fica numa barra fixa acima do menu (antes ficava a 3,6–6,3 telas de rolagem), com o erro
+          dentro dela. "Montar do zero" e a frase seguem no fluxo, logo depois. */}
+      <BarraFixa erro={error} fundo>
+        <div className="flex flex-col sm:flex-row sm:justify-end">
+          <Button size="lg" onClick={() => tentarGerar()} icon={ai.enabled ? <Sparkles className="size-4" /> : <Wand2 className="size-4" />} className="lg:shadow-lift">
+            {ai.enabled ? "Gerar ficha com IA" : comQuestionario ? "Gerar ficha com estas respostas" : "Gerar ficha"}
+          </Button>
+        </div>
+      </BarraFixa>
+      <div className="flex flex-col sm:flex-row">
         <Button size="lg" variant="secondary" onClick={() => setBlankOpen(true)} icon={<PenLine className="size-4" />}>
           Montar do zero
         </Button>
@@ -467,6 +474,33 @@ export function ProgramGenerator({
         </div>
       </Dialog>
       {dialogos}
+    </div>
+  );
+}
+
+/**
+ * Barra fixa acima do menu de baixo (RM-07): o botão principal sempre à mão e o erro (`role="alert"` do Alert) dentro
+ * dela, acima do botão: com o botão fixo, um aviso no fim da página ficaria fora da tela, longe do toque que o causou.
+ * Montada só enquanto aparece: o `scroll-padding-bottom` da página desconta a barra e o menu (o foco do teclado nunca
+ * para atrás deles) e volta ao padrão ao desmontar. `fundo`: faixa opaca de ponta a ponta no celular, para as opções que
+ * rolam por baixo não aparecerem nem receberem o toque; no computador (sem menu de baixo) só o botão flutua.
+ */
+export function BarraFixa({ erro, fundo = false, children }: { erro: string | null; fundo?: boolean; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useStickyBarScrollPadding(ref, true);
+  return (
+    <div
+      ref={ref}
+      data-barra-fixa
+      className={cx("sticky bottom-nav-safe z-10 space-y-2 lg:bottom-4", fundo && "-mx-4 border-t border-rule bg-chalk px-4 py-3 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0")}
+    >
+      {erro ? (
+        // Fundo opaco: a barra flutua sobre o formulário.
+        <div className="rounded-[var(--radius-ficha)] bg-paper shadow-lift">
+          <Alert tone="error">{erro}</Alert>
+        </div>
+      ) : null}
+      {children}
     </div>
   );
 }

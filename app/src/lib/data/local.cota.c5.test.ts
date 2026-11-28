@@ -137,7 +137,7 @@ describe("C5: 'Apague o que não usa mais' é uma saída de verdade", () => {
   it("as ações existem nas telas: Excluir treino (Histórico de quem treina), Remover aluno, Excluir ficha", () => {
     expect(fonte("components/views/history-view.tsx")).toContain("Excluir treino");
     expect(fonte("app/(painel)/historico/page.tsx")).toMatch(/<HistoryView[\s\S]*?editable/);
-    expect(fonte("app/(painel)/alunos/[id]/page.tsx")).toContain('"Remover aluno"');
+    expect(fonte("components/aluno/aluno-pagina.tsx")).toContain('"Remover aluno"');
     expect(fonte("components/program/program-list.tsx")).toContain('"Excluir ficha"');
   });
 });

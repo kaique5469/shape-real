@@ -1,3 +1,5 @@
+import { customFoodById, customFoods, customFoodsVersion, registerCustomFoods } from "./custom-registry";
+
 /**
  * Base de alimentos comuns no Brasil. Valores por 100 g do alimento pronto para consumo.
  * Fonte principal: TACO 4ª ed. (NEPA/UNICAMP). O que a TACO não traz (tilápia, whey, pizza,
@@ -300,31 +302,22 @@ export const ALCOHOL_IDS: ReadonlySet<string> = new Set(["cerveja", "vinho", "de
 
 const BY_ID = new Map(FOODS.map((f) => [f.id, f]));
 
-/** Alimentos criados pelo usuário; registrados em memória ao entrar (ver app-context). */
-let CUSTOM_FOODS: Food[] = [];
-let CUSTOM_BY_ID = new Map<string, Food>();
-let version = 0;
-
-export function registerCustomFoods(list: Food[]): void {
-  CUSTOM_FOODS = list;
-  CUSTOM_BY_ID = new Map(list.map((f) => [f.id, f]));
-  version++;
-}
-
-export function customFoods(): Food[] {
-  return CUSTOM_FOODS;
-}
+/**
+ * Alimentos criados pelo usuário: registrados em memória ao entrar, em custom-registry.ts (M-B, RM-10.5; ver app-context).
+ * Reexportados para nenhum importador mudar.
+ */
+export { customFoods, registerCustomFoods };
 
 /** Todos os alimentos (personalizados primeiro). */
 export function allFoods(): Food[] {
-  return [...CUSTOM_FOODS, ...FOODS];
+  return [...customFoods(), ...FOODS];
 }
 
 /** Muda sempre que o registro de personalizados muda (para invalidar índices derivados). */
 export function foodsVersion(): number {
-  return version;
+  return customFoodsVersion();
 }
 
 export function getFood(id: string): Food | undefined {
-  return BY_ID.get(id) ?? CUSTOM_BY_ID.get(id);
+  return BY_ID.get(id) ?? customFoodById(id);
 }

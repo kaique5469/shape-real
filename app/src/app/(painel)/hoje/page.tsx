@@ -12,7 +12,7 @@ import { RecordMark } from "@/components/record-mark";
 import { DeliveryLine } from "@/components/delivery-status";
 import { SendToCoach, usePendingWorkouts } from "@/components/send-to-coach";
 import { TargetsList } from "@/components/views/diet-read";
-import { estimateDayMinutes } from "@/lib/domain/generator";
+import { estimateDayMinutes } from "@/lib/domain/duracao";
 import { Alert, Button, Empty, LinkButton, Panel, Segmented, Skeleton, cx } from "@/components/ui";
 import { track } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
@@ -38,11 +38,12 @@ import {
 import { lembreteDeCopia, type DeliveryIcon } from "@/lib/domain/delivery";
 import { weekStart, weekStreak } from "@/lib/domain/progression";
 import { parciaisNaSemana, textoParciais } from "@/lib/domain/session-time";
-import { targetsForProfile } from "@/lib/domain/nutrition-base";
+import { targetsForProfile } from "@/lib/domain/metas-nutricao";
 import { firstName, programValidity } from "@/lib/domain/format";
 import { useAI } from "@/lib/ai/client";
 import { validityIcon, validityTone } from "@/lib/ui/tone";
 import { draftProgressText, readDraftInfo, type DraftInfo } from "@/lib/workout-draft";
+import { hrefTreino } from "@/lib/rotas";
 
 const WEEK = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
 
@@ -187,20 +188,8 @@ function Hoje() {
         </h1>
       </header>
 
-      {params.get("nova") ? (
-        <Alert tone="done">
-          <strong>Sua ficha está pronta.</strong> No primeiro treino, escolha cargas em que sobrem 2 repetições — a partir daí o app sugere quando subir.
-        </Alert>
-      ) : null}
-      {params.get("ficha") ? (
-        <Alert tone="done">
-          {/* Com o treino de hoje já registrado (R3-8), "Começar treino" fica recolhido no card: o aviso diz onde está
-              (correção da revisão). */}
-          <strong>Ficha salva neste celular.</strong>{" "}
-          {hojeReg && program && day?.exercises.length ? "O próximo treino já é desta ficha: veja em “Ver o próximo treino”." : "Toque em “Começar treino” quando chegar na academia."} No fim,
-          o app monta a mensagem para você mandar o treino a {user!.remoteCoach?.name.split(" ")[0] ?? "seu personal"}.
-        </Alert>
-      ) : null}
+      {/* Os avisos de ?nova e ?ficha ficam logo DEPOIS do cartão principal (M-B, RM-06): antes dele, empurravam o
+          "Começar treino" para trás do menu na primeira chegada (320×568, 360×612, 375×548). ?dieta e ?personal ficam aqui. */}
       {params.get("dieta") ? (
         <Alert tone="done">
           <strong>Dieta salva neste celular.</strong>{" "}
@@ -338,7 +327,7 @@ function Hoje() {
             <Alert tone="info">
               O treino {day.key} ainda não tem exercícios.{" "}
               {fromCoach ? "Seu personal ainda está montando esta parte da ficha." : (
-                <Link href={`/treinos/${program.id}`} className="font-semibold underline">
+                <Link href={hrefTreino(program.id)} className="font-semibold underline">
                   Adicionar exercícios
                 </Link>
               )}
@@ -382,6 +371,23 @@ function Hoje() {
           }
         />
       )}
+
+      {/* Logo depois do cartão principal (Próximo treino, o de "registrado hoje" ou o estado sem ficha): o botão de
+          começar fica acima da dobra e o aviso continua à vista, na sequência (RM-06). */}
+      {params.get("nova") ? (
+        <Alert tone="done">
+          <strong>Sua ficha está pronta.</strong> No primeiro treino, escolha cargas em que sobrem 2 repetições — a partir daí o app sugere quando subir.
+        </Alert>
+      ) : null}
+      {params.get("ficha") ? (
+        <Alert tone="done">
+          {/* Com o treino de hoje já registrado (R3-8), "Começar treino" fica recolhido no card: o aviso diz onde está
+              (correção da revisão). */}
+          <strong>Ficha salva neste celular.</strong>{" "}
+          {hojeReg && program && day?.exercises.length ? "O próximo treino já é desta ficha: veja em “Ver o próximo treino”." : "Toque em “Começar treino” quando chegar na academia."} No fim,
+          o app monta a mensagem para você mandar o treino a {user!.remoteCoach?.name.split(" ")[0] ?? "seu personal"}.
+        </Alert>
+      ) : null}
 
       {pending.length || sentNow ? (
         // Sem pendentes (logo depois do envio), a faixa some mas o mesmo nó continua montado ("contents", sem caixa

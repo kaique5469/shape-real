@@ -200,8 +200,9 @@ export default function AbrirPage() {
       ? `Ao atualizar ou criar o perfil, você autoriza guardar neste celular os dados de treino e saúde deste link, enviados por ${packet.coach.name}.`
       : `Ao ${updating ? "atualizar" : "salvar"}, você autoriza guardar neste celular seus dados de treino e saúde enviados por ${packet.coach.name}.`
     : "";
-  /** Telas novas da rodada 3 (escolha, "Ver como"): começam do topo, sem pular quando o texto cresce. */
-  const topo = Boolean(packet && mode === "local" && ((returnTo && user) || tela));
+  /** Telas da rodada 3 (escolha, "Ver como"): só o conteúdo do link na lista (o "como usar" vem depois de salvar). Desde a
+   *  M-B (RM-16) todas as telas do /abrir começam do topo; esta marca não mexe mais no alinhamento. */
+  const soConteudo = Boolean(packet && mode === "local" && ((returnTo && user) || tela));
 
   const avisos =
     fichaNotice || dietNoticeText ? (
@@ -216,11 +217,34 @@ export default function AbrirPage() {
       <Link href="/" aria-label="Shape Real" className="inline-flex min-h-11 items-center">
         <Logo />
       </Link>
-      <main className={cx("flex flex-1 flex-col py-8", topo ? "justify-start" : "justify-center")}>
+      {/* M-B, RM-16: sempre do topo. Centralizado, o esqueleto pequeno era trocado por um conteúdo 2,4 vezes mais alto e
+          tudo pulava (CLS 0,127); e cada estado (novo, mesmo, escolha, personal, "Ver como") tem uma altura. */}
+      <main className="flex flex-1 flex-col justify-start py-8">
         {state === "lendo" || !ready ? (
-          <div className="space-y-3" aria-busy="true">
-            <Skeleton className="h-10 w-3/4" />
-            <Skeleton className="h-40" />
+          // Mesma estrutura do estado principal: "Enviado por", título em 2 linhas, a lista de 3 itens e o botão.
+          // `key` distinto do conteúdo: sem ele o React reaproveitava os nós do esqueleto (a lista virava o "Enviado por") e o
+          // navegador contava como deslocamento (CLS 0,054 na integração da M-B). Com a troca inteira, nada se desloca.
+          <div key="esqueleto" className="space-y-5" aria-busy="true" data-esqueleto="abrir">
+            <div>
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="mt-1 h-8 w-11/12" />
+              <Skeleton className="mt-1.5 h-8 w-2/3" />
+            </div>
+            <div className="rounded-[var(--radius-ficha)] border border-rule bg-paper">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className={cx("flex items-start gap-3 px-4 py-3", i > 0 && "border-t border-rule")}>
+                  <Skeleton className="mt-0.5 size-5 shrink-0" />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Skeleton className="h-5 w-1/2" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="space-y-3">
+              <Skeleton className="h-10" />
+              <Skeleton className="h-14" />
+            </div>
           </div>
         ) : state === "invalido" || state === "atualize" || !packet ? (
           <div className="space-y-4">
@@ -233,7 +257,7 @@ export default function AbrirPage() {
             </LinkButton>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div key="conteudo" className="space-y-5">
             {/* iPhone sem perfil: o card só orienta quem já tem o app instalado (lá, "Colar aqui"). O caminho principal continua
                 embaixo, igual ao do Android: texto de autorização logo acima de "Salvar no meu celular". */}
             {showAppCard ? <ColarNoAppCard /> : null}
@@ -265,7 +289,7 @@ export default function AbrirPage() {
                 </li>
               ) : null}
               {/* Nas telas de escolha, só o conteúdo do link (o "como usar" vem depois de salvar). */}
-              {topo ? null : (
+              {soConteudo ? null : (
                 <li className="flex items-start gap-3 px-4 py-3">
                   <CalendarCheck className="mt-0.5 size-5 shrink-0" aria-hidden />
                   <span className="min-w-0 text-sm">

@@ -1,20 +1,20 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type MouseEvent, type ReactNode } from "react";
 import { ChevronDown, MessageCircle, Pencil, Printer } from "lucide-react";
-import { ConferirDiferencas } from "@/components/anamnese/conferir-diferencas";
 import { CopyButton } from "@/components/copy-button";
 import { DeuCerto } from "@/components/anamnese/deu-certo";
 import { Pergunta } from "@/components/anamnese/pergunta";
-import { ResumoAluno } from "@/components/anamnese/resumo-aluno";
 import { isIosBrowser } from "@/components/pwa";
 import { Alert, Button, LinkButton, cx } from "@/components/ui";
 import { reportError, track } from "@/lib/analytics";
 import { evAnamneseOpened, evAnamneseSent, evPartDone, evSendConfirmed } from "@/lib/anamnese-events";
 import { useApp } from "@/lib/app-context";
-import { useStickyBarScrollPadding } from "@/lib/hooks";
+import { useStickyBarScrollPadding } from "@/lib/barra-fixa";
+import { DataError } from "@/lib/data/repository";
 import {
   FAIXA_MENOR_12,
   PARQ_INTRO,
@@ -38,7 +38,6 @@ import {
   secoesDoQuestionario,
   type Pergunta as PerguntaDef,
 } from "@/lib/domain/anamnese";
-import { applyAnamnese, conflicts, diffLimitacoes, limitacoesPedemConferencia } from "@/lib/domain/anamnese-ficha";
 import type { Anamnese, DiffLimitacoes, Diferenca, Escolhas, SecaoId } from "@/lib/domain/anamnese-types";
 import { coachSignature } from "@/lib/domain/cref";
 import { waLink } from "@/lib/domain/format";
@@ -76,8 +75,48 @@ import {
   textoDoNumero,
   textoFalta,
 } from "@/lib/questionario-flow";
-import { CONFERIR_TEXTO, escolhasIniciais } from "@/lib/questionario-receber";
+import { carregarJunto, carregarResumoDoJunto } from "@/lib/precarga";
+import { hrefAluno } from "@/lib/rotas";
 import { packData } from "@/lib/share-link";
+
+// ---- Modo junto sob demanda (M-B, RM-12) --------------------------------------------------------------------------------
+// O "junto" é do personal; o aluno do link nunca usa o que vem daqui. Aplicar ao cadastro, comparar, "Conferir antes de
+// salvar" e o resumo do fim chegam no toque em salvar (os carregadores são os da pré-carga, que o pwa.tsx roda para o
+// personal na primeira visita com rede).
+
+/** Sem rede e sem os módulos do junto no aparelho: o rascunho fica, e o texto diz o que fazer. */
+export const TEXTO_JUNTO_SEM_REDE = "Suas respostas estão guardadas neste rascunho. Para concluir sem internet, abra Alunos uma vez com internet.";
+
+type ModulosDoJunto = Awaited<ReturnType<typeof carregarJunto>>;
+
+/** Módulos para salvar no junto; uma falha vira o DataError com o texto acima. `carregar` só muda nos testes. */
+export async function modulosDoJunto(carregar: () => Promise<ModulosDoJunto> = carregarJunto): Promise<ModulosDoJunto> {
+  try {
+    return await carregar();
+  } catch {
+    throw new DataError(TEXTO_JUNTO_SEM_REDE, "network");
+  }
+}
+
+/** Aviso de falha ao salvar no junto: sem os módulos (sem rede) ou a gravação que falhou. */
+export function erroDoJunto(e: unknown): "semRede" | "salvar" {
+  return e instanceof DataError && e.message === TEXTO_JUNTO_SEM_REDE ? "semRede" : "salvar";
+}
+
+type PropsDoResumo = ComponentProps<Awaited<ReturnType<typeof carregarResumoDoJunto>>["ResumoAluno"]>;
+type PropsDoConferir = ComponentProps<ModulosDoJunto["conferir"]["ConferirDiferencas"]>;
+
+/** Fim do junto sem rede, sem o arquivo do resumo (pré-carga e rede faltando juntas): a tela segue, sem o resumo. */
+function ResumoSemRede({ student }: PropsDoResumo) {
+  return <p className="text-[0.9375rem] text-steel">{`Para ver o resumo das respostas, abra a página de ${student.name} com internet.`}</p>;
+}
+/** Não acontece na prática (salvar só chega aqui depois de carregar os módulos do junto); se acontecer, a verdade. */
+function ConferirSemRede(_: PropsDoConferir) {
+  return <Alert tone="error">{TEXTO_JUNTO_SEM_REDE}</Alert>;
+}
+
+const ResumoAluno = dynamic(() => carregarResumoDoJunto().then((m) => m.ResumoAluno, () => ResumoSemRede), { ssr: false });
+const ConferirDiferencas = dynamic(() => carregarJunto().then((m) => m.conferir.ConferirDiferencas, () => ConferirSemRede), { ssr: false });
 
 /**
  * Questionário no celular (spec §4 e §5.2 a §5.4; track D): boas-vindas, uma parte por tela, rascunho a cada resposta,
@@ -101,6 +140,8 @@ type Tela =
   | { t: "fimJunto" };
 
 interface Conferencia {
+  /** `CONFERIR_TEXTO.titulo`, lido do módulo do junto já carregado. */
+  titulo: string;
   an: Anamnese;
   atual: Profile;
   difs: Diferenca[];
@@ -187,7 +228,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
   const deuCertoAberto = useRef(false);
   const [conferencia, setConferencia] = useState<Conferencia | null>(null);
   const [salvando, setSalvando] = useState(false);
-  const [erroSalvar, setErroSalvar] = useState(false);
+  const [erroSalvar, setErroSalvar] = useState<"semRede" | "salvar" | null>(null);
   const [salvo, setSalvo] = useState<Profile | null>(null);
   const [verRespostas, setVerRespostas] = useState(false);
   const [abertas, setAbertas] = useState<Set<SecaoId>>(new Set());
@@ -611,10 +652,10 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
   };
 
   // ---- Junto: salvar ----------------------------------------------------------------------------------------------------
-  const gravarJunto = async (atual: Profile, an: Anamnese, escolhas: Escolhas) => {
+  const gravarJunto = async (m: ModulosDoJunto, atual: Profile, an: Anamnese, escolhas: Escolhas) => {
     const r = rRef.current;
     const agora = new Date().toISOString();
-    const salvoAgora = await repo.saveProfile(applyAnamnese(atual, an, escolhas, agora));
+    const salvoAgora = await repo.saveProfile(m.ficha.applyAnamnese(atual, an, escolhas, agora));
     cancelarGravacao();
     apagarRascunho(chave);
     if (eventos && r) {
@@ -628,7 +669,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
     rRef.current = null;
     if (navigator.onLine) {
       // O resumo fica no lugar do questionário: o voltar leva para onde o personal estava antes de começar.
-      recolherHistorico(`/alunos/${encodeURIComponent(atual.id)}?aba=resumo&questionario=novo`);
+      recolherHistorico(hrefAluno(atual.id, { aba: "resumo", questionario: "novo" }));
       return;
     }
     setSalvo(salvoAgora);
@@ -655,30 +696,33 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
       }
     }
     setSalvando(true);
-    setErroSalvar(false);
+    setErroSalvar(null);
     try {
       if (pendente.current !== null) gravarJa(r);
+      // Antes de qualquer gravação: sem os módulos (sem rede), o rascunho fica como está.
+      const m = await modulosDoJunto();
       const agora = new Date().toISOString();
       const atual = (await repo.getProfile(aluno.id)) ?? aluno;
       // Rodada do junto salva pela metade: completar substitui a mesma (mesmo id), não vira "anterior".
       idJunto.current ??= idDaRodadaIncompleta(atual) ?? uid();
       const an = montarAnamnese({ rascunho: r, modo: "junto", id: idJunto.current, ctx: ctxBase, agora, salvarIncompleto: incompleto });
-      const difs = conflicts(atual, an, hoje);
-      const lim = diffLimitacoes(atual, an, hoje);
+      const difs = m.ficha.conflicts(atual, an, hoje);
+      const lim = m.ficha.diffLimitacoes(atual, an, hoje);
       // Limitação que só entra num campo vazio é preenchida sem perguntar (spec §8.2).
-      const limTela = limitacoesPedemConferencia(atual, lim) ? lim : undefined;
+      const limTela = m.ficha.limitacoesPedemConferencia(atual, lim) ? lim : undefined;
       if (difs.length || limTela) {
-        setConferencia({ an, atual, difs, ...(limTela ? { lim: limTela } : {}), escolhas: escolhasIniciais(difs, limTela) });
+        setConferencia({ titulo: m.receber.CONFERIR_TEXTO.titulo, an, atual, difs, ...(limTela ? { lim: limTela } : {}), escolhas: m.receber.escolhasIniciais(difs, limTela) });
         setTela({ t: "conferir" });
         empilhar("enviar");
         window.scrollTo({ top: 0 });
         focarTitulo.current = true;
         return;
       }
-      await gravarJunto(atual, an, {});
-    } catch {
-      setErroSalvar(true);
-      reportError(new Error("junto_nao_salvo"), "questionario:junto");
+      await gravarJunto(m, atual, an, {});
+    } catch (e) {
+      const erro = erroDoJunto(e);
+      setErroSalvar(erro);
+      if (erro === "salvar") reportError(new Error("junto_nao_salvo"), "questionario:junto");
     } finally {
       setSalvando(false);
     }
@@ -687,12 +731,13 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
   const salvarConferido = async () => {
     if (!conferencia) return;
     setSalvando(true);
-    setErroSalvar(false);
+    setErroSalvar(null);
     try {
-      await gravarJunto(conferencia.atual, conferencia.an, conferencia.escolhas);
-    } catch {
-      setErroSalvar(true);
-      reportError(new Error("junto_nao_salvo"), "questionario:junto");
+      await gravarJunto(await modulosDoJunto(), conferencia.atual, conferencia.an, conferencia.escolhas);
+    } catch (e) {
+      const erro = erroDoJunto(e);
+      setErroSalvar(erro);
+      if (erro === "salvar") reportError(new Error("junto_nao_salvo"), "questionario:junto");
     } finally {
       setSalvando(false);
     }
@@ -701,7 +746,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
   const salvarDepois = () => {
     const r = rRef.current;
     if (r) gravarJa(r);
-    router.push(navigator.onLine && aluno ? `/alunos/${encodeURIComponent(aluno.id)}` : "/alunos");
+    router.push(navigator.onLine && aluno ? hrefAluno(aluno.id) : "/alunos");
   };
 
   // ---- Peças de tela ----------------------------------------------------------------------------------------------------
@@ -902,7 +947,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
           {QTEXTO.juntoSalvo(aluno.name)}
         </h1>
         {online ? (
-          <LinkButton href={`/alunos/${encodeURIComponent(aluno.id)}?aba=resumo&questionario=novo`} size="lg" className="w-full">
+          <LinkButton href={hrefAluno(aluno.id, { aba: "resumo", questionario: "novo" })} size="lg" className="w-full">
             {QTEXTO.abrirPagina(aluno.name)}
           </LinkButton>
         ) : null}
@@ -916,12 +961,12 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
       <div>
         {cabecalhoJunto}
         <h1 ref={titulo} tabIndex={-1} className="plate-type mb-4 text-[1.5rem] leading-tight break-words outline-none">
-          {CONFERIR_TEXTO.titulo}
+          {conferencia.titulo}
         </h1>
         <ConferirDiferencas diferencas={conferencia.difs} limitacoes={conferencia.lim} value={conferencia.escolhas} aluno={aluno.name} onChange={(v) => setConferencia({ ...conferencia, escolhas: v })} />
         {erroSalvar ? (
           <Alert tone="error" className="mt-4">
-            {QTEXTO.erroSalvar}
+            {erroSalvar === "semRede" ? TEXTO_JUNTO_SEM_REDE : QTEXTO.erroSalvar}
           </Alert>
         ) : null}
         {barra(
@@ -1093,7 +1138,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
                 </div>
               ) : null}
             </div>
-            {erroSalvar ? <Alert tone="error">{QTEXTO.erroSalvar}</Alert> : null}
+            {erroSalvar ? <Alert tone="error">{erroSalvar === "semRede" ? TEXTO_JUNTO_SEM_REDE : QTEXTO.erroSalvar}</Alert> : null}
           </div>
           {impressao}
           {barra(
