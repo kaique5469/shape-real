@@ -1697,3 +1697,22 @@ treino na conta.". No C1, conferir que as séries não feitas ficam vazias ao ma
 analytics.apagar.test.ts (5), conta-apagar.c4.test.ts (4) e local.cota.c5.test.ts (6). Alterados: session-flow.test.ts
 (`summaryHeadline` com `parcial`), local.foto.test.ts (texto da cota) e site.r3-9.test.ts (data da política). Nenhum
 teste apagado ou afrouxado. `npx tsc --noEmit` limpo; `npx vitest run` com 111 arquivos e 2.418 testes.
+
+## Registro de releases
+
+Uma linha por publicação em produção, inclusive rollback (formato do checklist de release da rodada 3). O deployment vai
+pelo id da Vercel (projeto `shape-real-app`); a lista de deployments do projeto mostra o commit de cada um.
+
+```
+2026-11-27 21:19 (UTC) · commit 50b5d58 · deployment dpl_Gnt8ZchMaKwgdFTTj4JYpb7VWw9v · alias https://shape-real-app.vercel.app · /api/versao conferido: não (o endpoint não existe na M-A: 404) · Claude Code, pela integração da Vercel do projeto · alvo de rollback da rodada 3
+2026-11-28 16:07 (UTC) · commit cb53a90 · deployment dpl_HKDfE9UaLQrsC1z4hCEBo7FFfCQY · alias https://shape-real-app.vercel.app · /api/versao conferido: sim · Claude Code, pela integração da Vercel do projeto
+```
+
+Conferência do release cb53a90 (28/11, 16:08–16:30 UTC, MEDIDO no endereço público, medição de uso abortada):
+- `/api/versao`: 200, exatamente `{"sha":"cb53a90","at":"2026-11-28T16:08:03.311Z","protocolo":1,"copia":2}`, com
+  `cache-control: no-store`.
+- `sw.js` publicado com o mesmo sha256 do `public/sw.js` do commit (544b089b…), `VERSION = "v5"`.
+- Rodapé da Conta: "Versão cb53a90 · 28/11 · links v1". Política com "Atualizado em 28/11/2026" e a frase do código
+  aleatório; nenhum "anônim" na Conta nem na política.
+- Rollback: promover o dpl_Gnt8ZchMaKwgdFTTj4JYpb7VWw9v (M-A). Depois dele, `/api/versao` volta a 404. Riscos e
+  passos em `rodada3/checklist-release.md`, item 4.
