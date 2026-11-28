@@ -1576,3 +1576,124 @@ pasta `rodada3/qa/build-ma` pode ser apagada quando o rollback não precisar mai
 **Erratas do nosso handoff.** As 26 correções que procedem (14 inteiras e 12 em parte) estão em
 `rodada3/errata-handoff.md`, no formato onde estava, o que dizia e o que passa a valer. O documento do handoff não foi
 editado.
+
+## 2026-11-28 — Caronas do estudo 3 antes de publicar a rodada 3 (C1–C5)
+
+**Fonte e base.** `estudo3/adendo-estudo3.md`, seção "r3_correcao — Caronas opcionais" (C1 a C5), e os itens que ela
+cita: R4-01 (a), R4-02 parte 2, R4-04 (a), R4-05 e R4-06 (a) com o reset do id (b), do qual a frase nova da política
+depende. Evidência: `estudo3/triagem.md`, Bugs 1, 3, 4, 11, 12, 13 e 17. Base: HEAD `5f46dce` (rodada 3 fechada);
+produção continua em `50b5d58`. Duas trilhas (A-sessao: C1 e C3; B-textos: C2, C4 e C5), três revisões (código e
+testes; textos, saúde e privacidade; navegador a 360 px) e esta correção. Escopo fechado: TRANSFER_VERSION 1, nenhum
+campo novo no link, nenhum evento novo, ALLOWED_PROPS igual, nenhuma página nova, nenhum import estático novo em
+/abrir, /questionario, /receber, /entrar, app-context.tsx ou pwa.tsx. Sem commit, push nem deploy.
+
+**C1 (R4-01 a): "Senti dor" marcado agora suspende a sugestão de carga.**
+- Linha acima das séries, em exercício por repetições: "Subir para 42,5 kg: você fechou 12 reps em todas as séries."
+  (e qualquer texto de carga: aumentar, manter, reduzir, retorno, faixa nova, primeira vez) → "Sem sugestão de carga
+  hoje: você marcou dor neste exercício." Função pura `linhaDaSugestao` (session-flow.ts). A dor da última vez fica com
+  o texto da R3-7. Desmarcar volta ao texto de antes. O aviso "Dor marcada neste exercício…" continua embaixo.
+- Complemento da revisão (as três revisões, médio): as séries não feitas continuavam com a carga do aumento (42,5)
+  ao lado de "Sem sugestão…", e um toque no ✓ gravava 42,5 e comemorava recorde no exercício com dor. Segui a R3-7
+  ("campo de carga vazio") e o "Não fazer" da rodada 3 ("carga pré-preenchida com dor"). `marcarDorNoRascunho`
+  (workout-draft.ts), chamado pelo "Senti dor" do treino, grava a marca e esvazia as séries não feitas que ainda têm a
+  carga pré-preenchida (`initialLoad`, a mesma do início do treino). Desmarcar devolve essa carga às séries não feitas
+  que continuam vazias. Série feita, carga digitada diferente e a sugestão do rascunho nunca mudam. Limites: uma carga
+  digitada igual à pré-preenchida não se distingue dela e também fica vazia; uma série esvaziada à mão antes de marcar
+  volta preenchida ao desmarcar. `marcarDor` sozinho, usado no resumo com o treino salvo, continua sem tocar nas séries.
+- Medição: `carga_sugerida_editada` não é calculado para exercício com "Senti dor" marcado, como já acontecia com a
+  dor da última vez (o tipo "dor" fica fora). Sem isso, o "editada" passaria a acompanhar a dor (dado de saúde
+  derivado) e contaria como edição o que o app fez. A trilha A não condicionava o evento; o motivo mudou com o
+  esvaziamento das séries. Nenhum evento nem propriedade nova.
+- Desvio: o R4-01 pedia o PAIN_SUGGESTION_TEXT inteiro. Ficou o começo dele, sem "da última vez" (seria falso) e sem
+  "Se a dor aparecer, pare…", porque a R3 travou "sem orientação nova" no momento de marcar. Fica para a revisão
+  profissional se esse momento também deve dizer "pare este exercício e fale com…".
+
+**C3 (R4-05): resumo parcial não diz "concluído".** `summaryHeadline` ganha `parcial` (obrigatório) =
+`completude(cur).parcial`, a mesma regra do Hoje: abaixo de 50% das séries planejadas e nunca sem `plannedSets`.
+- Parcial, local: "Treino concluído · salvo neste aparelho" → "Treino registrado (parcial) · salvo neste aparelho"
+  ("celular" com personal de link). Nuvem e "Ver como aluno": "Treino concluído" → "Treino registrado (parcial)".
+- Título: "Treino na conta." → "Parte do treino na conta." (`summaryTitle`). "Dia de recorde." vence.
+- 12 de 24 continua "Treino concluído". Sem botão "Continuar" (Não fazer).
+- Leitura do aceite "nuvem e Ver como aluno mantêm a regra atual": continuam sem "salvo neste", mas não dizem
+  "concluído" num parcial, o que contradiria o "1 de 24 séries" da mesma tela.
+
+**C2 (R4-04 a): sem "ainda não registrou" no modo local.**
+- Página do aluno real: "{primeiro} ainda não registrou treino. Toque em “Ver como aluno” para registrar um e ver como
+  fica." → "Nenhum treino recebido de {primeiro} ainda. Os treinos aparecem aqui quando você abrir o link que
+  {primeiro} mandar."
+- Aluno de exemplo (`ehExemplo`): → "Nenhum treino de {primeiro} ainda. Toque em “Ver como aluno” para registrar um e
+  ver como fica." A dica de "Ver como aluno" fica só para ele: um treino de teste no aluno real contaria como recebido.
+- Histórico do personal: "Este aluno ainda não registrou treinos." → "Nenhum treino recebido deste aluno ainda."; no
+  aluno de exemplo, "Nenhum treino deste aluno ainda.".
+- Nuvem e Histórico de quem treina: iguais. `evolution-view.tsx` não mudou: o ramo `!editable` nunca aparece.
+- Desvios (revisões, baixos): o texto da spec ("Quando {primeiro} mandar pelo WhatsApp, os treinos aparecem aqui.")
+  prometia que os treinos aparecem sozinhos; no modo local eles entram quando o personal abre o link, e o aluno pode
+  mandar por qualquer app. O Histórico do aluno de exemplo dizia "recebido", e ele nunca manda treino. Os dois textos
+  novos ocupam 3 linhas a 360 px, como antes, de "Ana" a "Maria Eduarda" (medido).
+
+**C4 (R4-06 a+b): medição pseudônima, dita assim.**
+- Política: "…e, sem conta, os registros são anônimos." → "…e, sem conta, os registros não levam seu nome, e-mail ou
+  telefone; usam um código aleatório deste navegador, que muda quando você apaga os dados do app." A frase do IP não
+  mudou. Data "Atualizado em 27/11/2026" → "28/11/2026", porque a página mudou de conteúdo (Termos continuam 27/11).
+- Conta, "Ambiente de teste" e "Versão beta" (as três revisões, médio: o app se contradizia logo acima do botão de
+  apagar): "Para melhorar o app, registramos de forma anônima quais telas e recursos são usados e os erros que
+  acontecem." → "Para melhorar o app, registramos quais telas e recursos são usados e os erros que acontecem, com um
+  código aleatório deste navegador." A frase seguinte ficou igual. Ocupa 5 linhas a 360 px (eram 4). Um teste falha se
+  aparecer "anônim" em src/app fora de "aba anônima".
+- Reset do id de medição (R4-06 b): `wipeDevice`, usado por "Apagar dados deste aparelho" e por "Apagar tudo e
+  recomeçar", chama `resetIdentity({ aparelho: true })` depois do wipe e antes do recarregamento. Com o SDK carregado,
+  `reset(true)`: o `reset()` do posthog-js 1.453.2 troca o distinct_id e mantém o `$device_id`, que vai em todo evento.
+  Sempre, mesmo sem SDK ou sem token, as chaves `ph_*` e `__ph_opt_in_out_*` saem do localStorage e do sessionStorage
+  na hora, porque o reset da fila em memória se perderia no recarregamento. A saída da conta na nuvem continua com
+  `reset()`. Medido na revisão no navegador (build local, /ingest respondido na máquina): distinct_id e `$device_id`
+  novos com o SDK carregado, com o toque a 314 ms (sem SDK) e no "Apagar tudo e recomeçar" do /testar. Com o SDK
+  carregado, a página antiga regrava `ph_*_posthog` ao sair, já com o código novo.
+- Desvio: o aceite dizia `reset()` uma vez; ficou `reset(true)` por causa do `$device_id`. Efeito na medição: quem
+  recomeça o teste passa a contar como código novo; o `workspace_reset` ainda sai com o código antigo.
+
+**C5 (R4-02 parte 2): texto de cota que aponta uma saída que existe.**
+- TEXTO_COTA_LOCAL: "Não coube neste aparelho. Nada foi alterado. Libere espaço e tente de novo." → "Acabou o espaço
+  do app no navegador (fotos e memória do celular não contam). Nada foi alterado. Apague o que não usa mais."
+- A trilha B escreveu "(não é a memória do celular)". A revisão de textos acrescentou as fotos (baixo, barato, perda
+  irreversível): elas ficam no IndexedDB, fora desta cota, e fora da cópia de segurança; apagar uma não libera nada e
+  ela não volta.
+- A saída é genérica porque o texto é um só para personal e aluno: o personal não exclui treino recebido e o aluno não
+  tem alunos. Excluir treino e remover aluno liberam o espaço (teste com teto de armazenamento).
+- 4 linhas no Alert (270 e 262 px) e 5 no diálogo de restaurar (236 px), medidos com a Archivo. Com as três partes
+  não cabe em 2. Sem "tente de novo": em /receber o botão de registrar continua lá; no restaurar, tentar de novo é
+  restaurar o mesmo arquivo. O texto citado na entrada de 27/11 ("Texto único de cota no modo local") fica como
+  histórico; vale este.
+
+**Achados da revisão que não mudaram nada, com motivo.**
+- `write()` mostra o texto de cota para qualquer falha de gravação, inclusive armazenamento bloqueado. Já existia;
+  trocar exige um texto genérico novo e mexe em quem reconhece o DataError "limit" (`comFotoDoArmazenamento`,
+  transfer-client). Vai para a R4-02 ou R4-03.
+- Restaurar a cópia num aparelho vazio com cota menor: "Apague o que não usa mais" não tem o que apagar. O texto antigo
+  tinha o mesmo problema. Vai para a R4-02 (medidor) e o M3-2 (teto real).
+- Na nuvem, "Treino registrado (parcial)" diz "registrado" com a sessão talvez só na fila offline. Impacto zero com a
+  nuvem desligada; entra nos textos do gate da nuvem (G3-8).
+- "usam um código aleatório" é o texto exato do R4-06 (a); a alternativa "ficam ligados a" não muda o sentido. Fica.
+- Comentários com "anônimo" em app-context.tsx e questionario-base.ts usam o vocabulário do PostHog, não são texto de
+  tela; app-context fica sem mexer nesta carona. O comentário de backup-restore.tsx com o texto antigo da cota foi
+  atualizado.
+- A pendência da trilha B sobre hoje/page.tsx ("Seu personal ainda não enviou a ficha") é falso positivo: é o ramo da
+  nuvem; o modo local já diz "Nenhuma ficha de {personal} neste celular ainda".
+- engine.test.ts estourou 5 s em rodadas da revisão (máquina carregada; já acontecia em 23/11). Nesta correção a suíte
+  passou inteira no tempo padrão.
+- O avanço automático que fecha em cerca de 600 ms um exercício aberto à mão depois do ✓ da última série é anterior às
+  caronas. Vai para a rodada 4.
+
+**Fica para a rodada 4.** R4-01 (b), o link "Falar com {primeiro}"; R4-02 partes 1 e 3, medidor e avisos de espaço;
+R4-04 (b), `registradoPor`; R4-06 (c) `app_build` e `acompanhado`, (d) `treinos_send_confirmed` e (e) faixas de dias. E
+a revisão profissional do momento de marcar dor.
+
+**Para o QA (fora do app).** Roteiros com texto antigo, a ajustar antes de rodar: `rodada3/e2e/estudo2.js:816`;
+`rodada3/revisao/identidade/restaurar.js:44` e `:137`, `cota.js:26`, `cota-links.js:19` e `:36` (regex nova:
+`/Acabou o espaço do app no navegador .*Nada foi alterado/`); `integ/smoke.js:215-217` e `s4/verify.js:71` e `:122` (o
+treino de 1 série agora diz "Treino registrado (parcial) · …"). No QA-12 do estudo2.js, conferir também "Parte do
+treino na conta.". No C1, conferir que as séries não feitas ficam vazias ao marcar "Senti dor" e voltam ao desmarcar.
+
+**Testes.** Novos: session-flow.caronas.test.ts (30), history-view.c2.test.ts (8), privacidade.c4.test.ts (4),
+analytics.apagar.test.ts (5), conta-apagar.c4.test.ts (4) e local.cota.c5.test.ts (6). Alterados: session-flow.test.ts
+(`summaryHeadline` com `parcial`), local.foto.test.ts (texto da cota) e site.r3-9.test.ts (data da política). Nenhum
+teste apagado ou afrouxado. `npx tsc --noEmit` limpo; `npx vitest run` com 111 arquivos e 2.418 testes.
