@@ -20,7 +20,6 @@ import {
   firstOfWeek,
   firstRecordSet,
   fmtMark,
-  isPainSuggestion,
   lastPerformance,
   priorSets,
   recordFlags,
@@ -56,6 +55,7 @@ import {
   exerciseWork,
   isLinkDissolved,
   lastSetHint,
+  linhaDaSugestao,
   linkGroups,
   linkLabel,
   marcarDor,
@@ -70,6 +70,7 @@ import {
   scrollDeltaToReveal,
   sessaoParaSalvar,
   summaryHeadline,
+  summaryTitle,
   swapCopy,
   swapOrigin,
   type VerticalBand,
@@ -86,6 +87,7 @@ import {
   draftHref,
   draftKey,
   draftProgressText,
+  marcarDorNoRascunho,
   marcarRetomado,
   parseDraft,
   restDelayBand,
@@ -972,7 +974,7 @@ function Sessao() {
             onDone={(i) => toggleDone(log, i)}
             onAddSet={() => update(log.uid, (l) => ({ ...l, sets: [...l.sets, { loadKg: l.sets[l.sets.length - 1]?.loadKg ?? null, reps: null, done: false }] }))}
             onNotes={(notes) => update(log.uid, (l) => ({ ...l, notes }))}
-            onPain={(on) => setDraft((d) => (d ? { ...d, session: marcarDor(d.session, log.uid, on) } : d))}
+            onPain={(on) => setDraft((d) => (d ? marcarDorNoRascunho(d, log.uid, on) : d))}
           />
         ))}
 
@@ -1316,6 +1318,9 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last, recordAt,
       ? rawTechnique.replace("com o próximo", "com o anterior").replace("com os próximos", "com os anteriores").replace("(antagonista)", "(com o anterior)")
       : rawTechnique;
   const nextPending = log.sets.findIndex((s) => !s.done);
+  // Linha acima das séries (C1, R4-01 a): com "Senti dor" marcado agora, nenhum texto de carga; desmarcar volta ao de antes.
+  // As séries não feitas com a carga pré-preenchida ficam vazias no mesmo toque (marcarDorNoRascunho, no onPain).
+  const linha = linhaDaSugestao(suggestion, { dorAgora: pain, unit });
   const fmtSet = (s: SetLog) => (unit === "reps" ? (s.loadKg ? `${fmtNum(s.loadKg)}×${s.reps}` : `${s.reps}`) : `${s.loadKg ? `${fmtNum(s.loadKg)} kg · ` : ""}${s.reps} ${UNIT_LABEL[unit].short}`);
   // Nota da troca bloqueada: aparece no toque e some quando o exercício fecha ou a troca volta a valer.
   const [blockedNote, setBlockedNote] = useState(false);
@@ -1367,16 +1372,11 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last, recordAt,
           <div className="space-y-1 text-sm">
             <p className="num text-steel">Última vez: {last && completedSets(last).length ? completedSets(last).map(fmtSet).join(" · ") : "primeiro registro"}</p>
             {/* Sugestão de aumento em preto com a seta de alta: o troféu fica só para o recorde, depois que acontece. Dor
-                marcada da última vez (R3-7): o aviso sem sugestão de carga aparece em qualquer unidade, com o ícone. */}
-            {suggestion && isPainSuggestion(suggestion) ? (
+                marcada da última vez (R3-7) ou agora (C1): o aviso sem sugestão de carga, com o ícone de informação. */}
+            {linha ? (
               <p className="flex items-start gap-1.5 font-semibold text-iron">
-                <Info className="mt-0.5 size-4 shrink-0 text-info-ink" aria-hidden />
-                {suggestion.text}
-              </p>
-            ) : suggestion && unit === "reps" ? (
-              <p className="flex items-start gap-1.5 font-semibold text-iron">
-                {suggestion.kind === "aumentar" ? <TrendingUp className="mt-0.5 size-4 shrink-0" aria-hidden /> : null}
-                {suggestion.text}
+                {linha.icone === "dor" ? <Info className="mt-0.5 size-4 shrink-0 text-info-ink" aria-hidden /> : linha.icone === "alta" ? <TrendingUp className="mt-0.5 size-4 shrink-0" aria-hidden /> : null}
+                {linha.texto}
               </p>
             ) : null}
           </div>
@@ -1793,8 +1793,9 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
     <div data-surface="dark" className="min-h-dvh bg-iron text-chalk">
       {/* R3-20 (correção da revisão): marco principal do resumo; o data-surface escuro fica no wrapper de fora. */}
       <main className="mx-auto max-w-xl px-5 pt-6">
-        <p className="text-sm font-semibold text-chalk/70">{summaryHeadline({ mode, hasCoach: Boolean(coach), viewingAsStudent: Boolean(returnTo) })}</p>
-        <h1 className="plate-type mt-1 text-[2rem] leading-tight">{session.prs.length ? "Dia de recorde." : "Treino na conta."}</h1>
+        {/* Parcial (C3, R4-05) pela mesma regra do Hoje (`completude`): "registrado (parcial)", nunca "concluído". */}
+        <p className="text-sm font-semibold text-chalk/70">{summaryHeadline({ mode, hasCoach: Boolean(coach), viewingAsStudent: Boolean(returnTo), parcial: comp.parcial })}</p>
+        <h1 className="plate-type mt-1 text-[2rem] leading-tight">{summaryTitle({ recorde: session.prs.length > 0, parcial: comp.parcial })}</h1>
         <dl className="mt-5 grid grid-cols-3 divide-x divide-white/15 border-y border-white/15 py-3 text-center">
           <div className="px-1">
             {/* Sem minutos para mostrar (treino de segundos, rascunho antigo longo): traço, nunca um número inventado. */}

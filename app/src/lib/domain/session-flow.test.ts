@@ -376,20 +376,29 @@ describe("acceptTyped (limite de 999, U8a)", () => {
 
 // ───────────────────────── U2a e U5a: fim do treino ─────────────────────────
 
-describe("summaryHeadline (U2a: 'salvo' só com evidência)", () => {
-  it("aluno com personal de link, modo local → celular", () =>
-    expect(summaryHeadline({ mode: "local", hasCoach: true, viewingAsStudent: false })).toBe("Treino concluído · salvo neste celular"));
-  it("sem personal, modo local → aparelho", () =>
-    expect(summaryHeadline({ mode: "local", hasCoach: false, viewingAsStudent: false })).toBe("Treino concluído · salvo neste aparelho"));
-  it("nuvem: nada de 'neste aparelho'", () => {
-    expect(summaryHeadline({ mode: "supabase", hasCoach: false, viewingAsStudent: false })).toBe("Treino concluído");
-    expect(summaryHeadline({ mode: "supabase", hasCoach: true, viewingAsStudent: false })).toBe("Treino concluído");
+describe("summaryHeadline (U2a: 'salvo' só com evidência; C3: parcial não é 'concluído')", () => {
+  it("aluno com personal de link, modo local → celular", () => {
+    expect(summaryHeadline({ mode: "local", hasCoach: true, viewingAsStudent: false, parcial: false })).toBe("Treino concluído · salvo neste celular");
+    expect(summaryHeadline({ mode: "local", hasCoach: true, viewingAsStudent: false, parcial: true })).toBe("Treino registrado (parcial) · salvo neste celular");
   });
-  it("'Ver como aluno' fica como era", () => expect(summaryHeadline({ mode: "local", hasCoach: false, viewingAsStudent: true })).toBe("Treino concluído"));
+  it("sem personal, modo local → aparelho", () => {
+    expect(summaryHeadline({ mode: "local", hasCoach: false, viewingAsStudent: false, parcial: false })).toBe("Treino concluído · salvo neste aparelho");
+    expect(summaryHeadline({ mode: "local", hasCoach: false, viewingAsStudent: false, parcial: true })).toBe("Treino registrado (parcial) · salvo neste aparelho");
+  });
+  it("nuvem: nada de 'neste aparelho'", () => {
+    expect(summaryHeadline({ mode: "supabase", hasCoach: false, viewingAsStudent: false, parcial: false })).toBe("Treino concluído");
+    expect(summaryHeadline({ mode: "supabase", hasCoach: true, viewingAsStudent: false, parcial: false })).toBe("Treino concluído");
+    expect(summaryHeadline({ mode: "supabase", hasCoach: true, viewingAsStudent: false, parcial: true })).toBe("Treino registrado (parcial)");
+  });
+  it("'Ver como aluno' fica como era (sem 'concluído' quando parcial)", () => {
+    expect(summaryHeadline({ mode: "local", hasCoach: false, viewingAsStudent: true, parcial: false })).toBe("Treino concluído");
+    expect(summaryHeadline({ mode: "local", hasCoach: false, viewingAsStudent: true, parcial: true })).toBe("Treino registrado (parcial)");
+  });
   it("nunca afirma envio", () => {
     for (const mode of ["local", "supabase"] as const)
       for (const hasCoach of [true, false])
-        for (const viewingAsStudent of [true, false]) expect(summaryHeadline({ mode, hasCoach, viewingAsStudent })).not.toMatch(/enviad|aberto|chegou|recebid|conferid/i);
+        for (const viewingAsStudent of [true, false])
+          for (const parcial of [true, false]) expect(summaryHeadline({ mode, hasCoach, viewingAsStudent, parcial })).not.toMatch(/enviad|aberto|chegou|recebid|conferid/i);
   });
 });
 

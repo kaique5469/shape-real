@@ -5,7 +5,7 @@ import { uid } from "@/lib/domain/ids";
 import { isPainSuggestion, lastPerformance, suggestFromHistory, type LoadSuggestion, type SuggestionKind } from "@/lib/domain/progression";
 import { restFromDraft, type RestTimer } from "@/lib/domain/rest";
 import { setCounts } from "@/lib/domain/session-checks";
-import { assignLinks } from "@/lib/domain/session-flow";
+import { assignLinks, marcarDor } from "@/lib/domain/session-flow";
 import { iniciarTempo, tempoFromDraft, type TempoAtivo } from "@/lib/domain/session-time";
 
 /**
@@ -269,6 +269,34 @@ export function swapInDraft(draft: WorkoutDraft, targetUid: string, pick: Pick<E
   };
 }
 
+/**
+ * "Senti dor" tocado no treino em andamento (carona C1 do estudo 3, com o complemento da revisão das caronas): grava a
+ * marca (`marcarDor`) e, num exercício por repetições com sugestão de carga, as séries ainda não feitas que continuam
+ * com a carga pré-preenchida (`initialLoad`, a mesma do início do treino) ficam vazias. É a regra da dor da última vez
+ * (R3-7: "campo de carga vazio") e do "Não fazer" da rodada 3 ("carga pré-preenchida com dor"); a linha de cima já diz
+ * "Sem sugestão de carga hoje" (`linhaDaSugestao`). Desmarcar devolve a carga pré-preenchida às séries não feitas que
+ * continuam vazias. Série feita e carga diferente da pré-preenchida (digitada) nunca mudam, e a sugestão do rascunho
+ * também não. Uma carga digitada igual à pré-preenchida não se distingue dela e também fica vazia.
+ * Dor da última vez (as séries já começam vazias), exercício por tempo ou cardio: só a marca.
+ */
+export function marcarDorNoRascunho(draft: WorkoutDraft, logUid: string, pain: boolean): WorkoutDraft {
+  const session = marcarDor(draft.session, logUid, pain);
+  if (session === draft.session) return draft;
+  const log = session.exercises.find((e) => e.uid === logUid);
+  const sug = draft.suggestions[logUid];
+  const unit = log ? (log.unit ?? unitOf(log.exerciseId)) : null;
+  const pre = log && sug && !isPainSuggestion(sug) && unit === "reps" ? initialLoad(unit, getExercise(log.exerciseId)?.implement, sug, log.planned?.loadKg) : null;
+  if (!log || pre === null) return { ...draft, session };
+  let mudou = false;
+  const sets = log.sets.map((s) => {
+    if (s.done || (pain ? s.loadKg !== pre : s.loadKg !== null)) return s;
+    mudou = true;
+    return { ...s, loadKg: pain ? null : pre };
+  });
+  if (!mudou) return { ...draft, session };
+  return { ...draft, session: { ...session, exercises: session.exercises.map((e) => (e.uid === logUid ? { ...e, sets } : e)) } };
+}
+
 /** Grava o rascunho com o descanso atual (null = sem descanso). Nunca lança (modo privado, cota cheia). */
 export function saveDraft(userId: string, draft: WorkoutDraft, rest: RestTimer | null): void {
   try {
@@ -365,9 +393,12 @@ const TIPOS: ReadonlySet<string> = new Set<SuggestionTipo>(["aumentar", "manter"
 /**
  * A carga pré-preenchida pela sugestão foi mudada nas séries feitas? Só para sugestões com carga (aumentar, manter,
  * reduzir, retorno) e exercícios com série feita; senão null. Nada de valores de carga sai daqui, só o tipo e o sim/não.
+ * Com "Senti dor" marcado no exercício, null: a sugestão foi retirada (`marcarDorNoRascunho` esvazia a carga
+ * pré-preenchida), como já acontece com a dor da última vez (tipo "dor", fora de TIPOS). Sem isso, o "editada" passaria
+ * a acompanhar a dor (dado de saúde derivado) e contaria como edição o que o app fez.
  */
-export function suggestionEdit(log: Pick<ExerciseLog, "sets">, suggestion: Pick<LoadSuggestion, "kind" | "loadKg"> | undefined): { tipo: SuggestionTipo; editada: boolean } | null {
-  if (!suggestion || suggestion.loadKg === null || !TIPOS.has(suggestion.kind)) return null;
+export function suggestionEdit(log: Pick<ExerciseLog, "sets" | "pain">, suggestion: Pick<LoadSuggestion, "kind" | "loadKg"> | undefined): { tipo: SuggestionTipo; editada: boolean } | null {
+  if (log.pain === true || !suggestion || suggestion.loadKg === null || !TIPOS.has(suggestion.kind)) return null;
   const done = log.sets.filter((s) => s.done && (s.reps ?? 0) > 0);
   if (!done.length) return null;
   return { tipo: suggestion.kind as SuggestionTipo, editada: done.some((s) => (s.loadKg ?? null) !== suggestion.loadKg) };

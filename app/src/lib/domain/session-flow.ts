@@ -10,14 +10,16 @@
  *    (carga feita copiada para a ficha sem virar edição);
  *  - rodada 3 (R3-4, R3-7): `sessaoParaSalvar` (o que vai para o histórico no "Finalizar": séries planejadas antes do
  *    filtro, minutos ativos, volume pela convenção única), `ficaNoTreino` e `resumoParaGuardar` (o que fica no treino
- *    salvo), `marcarDor` ("Senti dor" num exercício) e os textos `PAIN_MARKED_NOTE` e `painSummaryNote`.
+ *    salvo), `marcarDor` ("Senti dor" num exercício) e os textos `PAIN_MARKED_NOTE` e `painSummaryNote`;
+ *  - caronas do estudo 3: `linhaDaSugestao` (C1: "Senti dor" marcado agora tira o texto de carga) e o "parcial" de
+ *    `summaryHeadline` e `summaryTitle` (C3: resumo parcial não diz "concluído").
  */
 
-import { completedSets, volumeDaSessao } from "./progression";
+import { completedSets, isPainSuggestion, volumeDaSessao, type LoadSuggestion } from "./progression";
 import { shouldStartRest, type SetRef } from "./rest";
 import { setRowState } from "./session-checks";
 import { minutosAtivosAoFinalizar, type TempoAtivo } from "./session-time";
-import type { ExerciseLog, Program, Session, Technique } from "./types";
+import type { ExerciseLog, Program, Session, Technique, Unit } from "./types";
 
 /** Faixa vertical em px no referencial da viewport (o `top`/`bottom` de `getBoundingClientRect()`). */
 export interface VerticalBand {
@@ -295,10 +297,19 @@ export function acceptTyped(prev: number | null, typed: number | null, max: numb
  * Linha de cima do resumo do treino (U2 §3.1 e §3.5 aluno-1). "Salvo" tem evidência: o resumo só abre depois que
  * `saveSession` terminou. Só no modo local (na nuvem não é "neste aparelho"). Aluno com personal de link:
  * "celular", o vocabulário de /abrir e do Hoje; sem personal: "aparelho". "Ver como aluno" fica como era (U2 §3.7).
+ * `parcial` (C3, R4-05) = `completude(sessão).parcial`, a mesma regra do Hoje ("ficou parcial"): abaixo da metade das
+ * séries planejadas, e nunca sem `plannedSets`. Parcial diz "registrado (parcial)", nunca "concluído", em todos os modos.
  */
-export function summaryHeadline(ctx: { mode: "local" | "supabase"; hasCoach: boolean; viewingAsStudent: boolean }): string {
-  if (ctx.mode !== "local" || ctx.viewingAsStudent) return "Treino concluído";
-  return `Treino concluído · salvo neste ${ctx.hasCoach ? "celular" : "aparelho"}`;
+export function summaryHeadline(ctx: { mode: "local" | "supabase"; hasCoach: boolean; viewingAsStudent: boolean; parcial: boolean }): string {
+  const head = ctx.parcial ? "Treino registrado (parcial)" : "Treino concluído";
+  if (ctx.mode !== "local" || ctx.viewingAsStudent) return head;
+  return `${head} · salvo neste ${ctx.hasCoach ? "celular" : "aparelho"}`;
+}
+
+/** Título do resumo: "Dia de recorde." vence; parcial (a mesma regra de `summaryHeadline`) é "Parte do treino na conta.". */
+export function summaryTitle(ctx: { recorde: boolean; parcial: boolean }): string {
+  if (ctx.recorde) return "Dia de recorde.";
+  return ctx.parcial ? "Parte do treino na conta." : "Treino na conta.";
 }
 
 /**
@@ -364,8 +375,41 @@ export function resumoParaGuardar<S extends Pick<Session, "exercises">>(s: S): S
   return s.exercises.every(ficaNoTreino) ? s : { ...s, exercises: s.exercises.filter(ficaNoTreino) };
 }
 
-/** Depois de tocar "Senti dor" na sessão: o que muda (só a próxima sugestão), sem culpa nem orientação nova. */
+/**
+ * Depois de tocar "Senti dor" na sessão: o que muda na próxima vez, sem culpa nem orientação nova. O treino de agora
+ * fica com a linha de cima sem texto de carga (`linhaDaSugestao`, C1).
+ */
 export const PAIN_MARKED_NOTE = "Dor marcada neste exercício. Na próxima vez, ele começa sem sugestão de carga.";
+
+/**
+ * No lugar da sugestão de carga, com "Senti dor" marcado AGORA (C1, R4-01 a). É o começo do `PAIN_SUGGESTION_TEXT`
+ * sem "da última vez" (seria falso) e sem orientação nova, como o `PAIN_MARKED_NOTE`, que continua embaixo.
+ */
+export const PAIN_NOW_SUGGESTION_TEXT = "Sem sugestão de carga hoje: você marcou dor neste exercício.";
+
+/** A linha acima das séries: o texto e o ícone ("dor" = informação, "alta" = seta do aumento). */
+export interface LinhaDaSugestao {
+  texto: string;
+  icone: "dor" | "alta" | null;
+}
+
+/**
+ * A linha da sugestão no bloco do exercício (sessao/page.tsx), ou null quando não há linha:
+ *  - dor da última vez (R3-7): o texto dela, em qualquer unidade, marcada ou não agora (continua verdadeiro);
+ *  - sugestão de carga fora de exercício por repetições: nenhuma linha (como sempre);
+ *  - "Senti dor" marcado agora (`dorAgora`): nenhum texto de carga (aumentar, manter, reduzir, retorno, faixa nova,
+ *    primeira vez), só `PAIN_NOW_SUGGESTION_TEXT`. A sugestão do rascunho não muda: desmarcar volta ao texto de antes.
+ *    As séries não feitas com a carga pré-preenchida ficam vazias junto (`marcarDorNoRascunho`, workout-draft.ts), para
+ *    a tela não dizer "sem sugestão" ao lado da carga sugerida; carga digitada e série feita não mudam;
+ *  - senão: o texto da sugestão, com a seta só no aumento.
+ */
+export function linhaDaSugestao(sug: LoadSuggestion | null | undefined, ctx: { dorAgora: boolean; unit: Unit }): LinhaDaSugestao | null {
+  if (!sug) return null;
+  if (isPainSuggestion(sug)) return { texto: sug.text, icone: "dor" };
+  if (ctx.unit !== "reps") return null;
+  if (ctx.dorAgora) return { texto: PAIN_NOW_SUGGESTION_TEXT, icone: "dor" };
+  return { texto: sug.text, icone: sug.kind === "aumentar" ? "alta" : null };
+}
 
 /**
  * O mesmo no resumo final, para os exercícios marcados e, com personal, a linha "Dor marcada" que vai na mensagem de
