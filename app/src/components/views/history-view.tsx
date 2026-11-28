@@ -29,12 +29,36 @@ export interface HistoryDelivery {
   onResent(): void;
 }
 
+/**
+ * Aluno sem treino no aparelho do personal (carona C2, R4-04 a). No modo local, o aparelho do personal só sabe o que
+ * chegou por link (e o que ele mesmo registrou em "Ver como aluno"): não dá para afirmar que o aluno não treinou. A dica
+ * de "Ver como aluno" só para o aluno de exemplo (`ehExemplo`): treino de teste no histórico de um aluno real contaria
+ * como recebido. Na nuvem, os treinos registrados no app aparecem aqui, então o texto de antes vale.
+ * Revisão das caronas: os treinos não aparecem sozinhos no modo local; entram quando o personal abre o link que o aluno
+ * mandou (por WhatsApp ou qualquer app), por isso o texto diz isso em vez de "Quando {primeiro} mandar pelo WhatsApp".
+ */
+export function textoSemTreinoDoAluno({ mode, primeiro, exemplo }: { mode: "local" | "supabase"; primeiro: string; exemplo: boolean }): string {
+  if (mode !== "local") return `${primeiro} ainda não registrou treino. Os treinos aparecem aqui assim que forem registrados no app.`;
+  if (exemplo) return `Nenhum treino de ${primeiro} ainda. Toque em “Ver como aluno” para registrar um e ver como fica.`;
+  return `Nenhum treino recebido de ${primeiro} ainda. Os treinos aparecem aqui quando você abrir o link que ${primeiro} mandar.`;
+}
+
+/**
+ * Histórico vazio do aluno visto pelo personal (`editable` falso), pela mesma regra de `textoSemTreinoDoAluno`: aluno de
+ * exemplo nunca manda treino, então sem "recebido".
+ */
+export function textoHistoricoVazioDoAluno(mode: "local" | "supabase", exemplo = false): string {
+  if (mode !== "local") return "Este aluno ainda não registrou treinos.";
+  return exemplo ? "Nenhum treino deste aluno ainda." : "Nenhum treino recebido deste aluno ainda.";
+}
+
 export function HistoryView({
   userId,
   editable,
   canExport,
   delivery,
   onDeleted,
+  exemplo = false,
 }: {
   userId: string;
   editable: boolean;
@@ -42,8 +66,10 @@ export function HistoryView({
   delivery?: HistoryDelivery;
   /** Depois de excluir um treino (quem chama atualiza o que depende da lista, ex.: os pendentes de envio). */
   onDeleted?: () => void;
+  /** Aluno de exemplo (`ehExemplo`) no aparelho do personal: o histórico vazio não fala em "recebido". */
+  exemplo?: boolean;
 }) {
-  const { repo } = useApp();
+  const { repo, mode } = useApp();
   const { data, loading, error, reload } = useLoad(() => repo.listSessions(userId), [userId, repo]);
   const [open, setOpen] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Session | null>(null);
@@ -63,7 +89,7 @@ export function HistoryView({
     return (
       <Empty
         title="Nenhum treino registrado"
-        body={editable ? "Quando você finalizar um treino, ele aparece aqui com cada série, carga e repetição." : "Este aluno ainda não registrou treinos."}
+        body={editable ? "Quando você finalizar um treino, ele aparece aqui com cada série, carga e repetição." : textoHistoricoVazioDoAluno(mode, exemplo)}
         action={editable ? <LinkButton href="/hoje">Ir para o treino de hoje</LinkButton> : undefined}
       />
     );

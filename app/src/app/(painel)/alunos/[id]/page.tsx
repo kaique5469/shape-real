@@ -15,7 +15,7 @@ import { DietView } from "@/components/views/diet-view";
 import { EvolutionView } from "@/components/views/evolution-view";
 import { ReportView } from "@/components/views/report-view";
 import { SendToStudent } from "@/components/transfer-share";
-import { HistoryView } from "@/components/views/history-view";
+import { HistoryView, textoSemTreinoDoAluno } from "@/components/views/history-view";
 import { ActionSheet, Alert, Badge, Button, Dialog, IconButton, LinkButton, Panel, Segmented, Skeleton, cx } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { fmtDate, fmtNum, relativeDay, useLoad } from "@/lib/hooks";
@@ -291,7 +291,7 @@ function Aluno({ id }: { id: string }) {
       ) : null}
       {tab === "dieta" ? <DietView owner={student} mode="coach" onDeliveryChange={() => setDeliveryTick((n) => n + 1)} /> : null}
       {tab === "evolucao" ? <EvolutionView userId={id} editable byCoach student={student} onStudentChange={setData} /> : null}
-      {tab === "historico" ? <HistoryView userId={id} editable={false} canExport /> : null}
+      {tab === "historico" ? <HistoryView userId={id} editable={false} canExport exemplo={exemplo} /> : null}
       {tab === "relatorio" ? <ReportView subject={student} byCoach /> : null}
 
       <ActionSheet
@@ -601,9 +601,8 @@ function SummaryPanels({ student, data, onTab, onEdit }: { student: Profile; dat
               </button>
             </div>
           ) : (
-            <p className="text-sm text-steel">
-              {first} ainda não registrou treino.{mode === "local" ? " Toque em “Ver como aluno” para registrar um e ver como fica." : " Os treinos aparecem aqui assim que forem registrados no app."}
-            </p>
+            // C2 (R4-04 a): no modo local, só o que chegou por link; a dica de "Ver como aluno" só para o aluno de exemplo.
+            <p className="text-sm text-steel">{textoSemTreinoDoAluno({ mode, primeiro: first, exemplo: ehExemplo(student) })}</p>
           )}
         </Panel>
 
