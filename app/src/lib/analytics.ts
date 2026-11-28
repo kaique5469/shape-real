@@ -476,9 +476,39 @@ export function identify(userId: string, props: { role?: string } = {}) {
   safely((p) => p.identify(userId, props), "estado");
 }
 
-/** Saída de uma conta identificada: os próximos eventos voltam a ser anônimos. */
-export function resetIdentity() {
-  safely((p) => p.reset(), "estado");
+/**
+ * Onde o posthog-js guarda a identidade e o estado da medição neste navegador (persistence "localStorage", a de
+ * posthog-init.ts desde o primeiro init): `ph_<token>_posthog` (distinct_id e `$device_id`) no localStorage; na aba,
+ * `ph_<token>_window_id` e afins no sessionStorage; o consentimento em `__ph_opt_in_out_<token>`. Sem cookie.
+ */
+const PREFIXOS_DO_POSTHOG = ["ph_", "__ph_opt_in_out_"];
+
+function apagarIdentidadeGuardada() {
+  for (const qual of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const area = globalThis[qual];
+      const chaves: string[] = [];
+      for (let i = 0; i < area.length; i++) {
+        const k = area.key(i);
+        if (k !== null && PREFIXOS_DO_POSTHOG.some((p) => k.startsWith(p))) chaves.push(k);
+      }
+      for (const k of chaves) area.removeItem(k);
+    } catch {
+      /* armazenamento bloqueado: nada guardado */
+    }
+  }
+}
+
+/**
+ * Saída de uma conta identificada: os próximos eventos saem com um código aleatório novo, sem a conta.
+ * `{ aparelho: true }` ("Apagar dados deste aparelho", carona C4 / R4-06 b): o código aleatório da medição também muda,
+ * como diz a política. `reset(true)` troca o `$device_id` junto (o `reset()` sem argumento o mantém, e ele vai em todo
+ * evento). Sem o SDK (chega ~3 s depois do load), o reset fica na fila em memória, que o recarregamento perde: as chaves
+ * do posthog-js saem do armazenamento na hora e o próximo init nasce com um código novo. Nunca importa o posthog-js.
+ */
+export function resetIdentity({ aparelho = false }: { aparelho?: boolean } = {}) {
+  safely((p) => (aparelho ? p.reset(true) : p.reset()), "estado");
+  if (aparelho && typeof window !== "undefined") apagarIdentidadeGuardada();
 }
 
 /** Contexto que acompanha todos os eventos seguintes (modo do app, papel, visão do personal como aluno). */

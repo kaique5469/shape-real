@@ -120,8 +120,8 @@ describe("Política de privacidade em três blocos (R3-9 item 1)", () => {
     expect(privTexto).not.toMatch(/@[a-z0-9-]+\.[a-z]{2,}|CNPJ|\(\d{2}\)\s?\d{4,5}-\d{4}/i);
   });
 
-  it("data de atualização nova", () => {
-    expect(privTexto).toContain("Atualizado em 27/11/2026");
+  it("data de atualização nova (28/11: a frase de medição mudou nas caronas do estudo 3, C4)", () => {
+    expect(privTexto).toContain("Atualizado em 28/11/2026");
   });
 });
 

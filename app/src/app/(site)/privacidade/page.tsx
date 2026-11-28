@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Privacidade", alternates: { canonica
  */
 export default function Privacidade() {
   return (
-    <LegalPage title="Política de privacidade" updated="27/11/2026">
+    <LegalPage title="Política de privacidade" updated="28/11/2026">
       <p>Esta política explica quais dados o Shape Real trata, para quê e quais são seus direitos pela LGPD (Lei 13.709/2018).</p>
       <p>Revise este texto com seu assessor jurídico antes da publicação comercial.</p>
 
@@ -97,7 +97,8 @@ export default function Privacidade() {
       <h2>Medição de uso e erros</h2>
       <p>
         Usamos o PostHog (operador com servidores nos Estados Unidos) para contar o uso das telas e registrar erros. A gravação de tela fica desligada, o texto dos
-        elementos clicados não é coletado e, sem conta, os registros são anônimos. No modo de teste sem cadastro, alunos, fichas, treinos, medidas e dietas ficam
+        elementos clicados não é coletado e, sem conta, os registros não levam seu nome, e-mail ou telefone; usam um código aleatório deste navegador, que muda
+        quando você apaga os dados do app. No modo de teste sem cadastro, alunos, fichas, treinos, medidas e dietas ficam
         guardados apenas no seu aparelho.
       </p>
 

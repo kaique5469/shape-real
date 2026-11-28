@@ -10,7 +10,7 @@ import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/generator";
 import { SYSTEMS } from "@/lib/domain/systems";
 import { PLANS, brl } from "@/lib/domain/plans";
 import { downloadText, programsToCsv, sessionsToCsv } from "@/lib/domain/export";
-import { reportError, track } from "@/lib/analytics";
+import { reportError, resetIdentity, track } from "@/lib/analytics";
 import { InstallCard } from "@/components/pwa";
 import { BackupReminder, backupDoneText } from "@/components/backup-reminder";
 import { RestoreBackupButton } from "@/components/backup-restore";
@@ -31,7 +31,11 @@ import { rodapeVersao, versaoDoBuild } from "@/lib/versao";
 /** Descrição do "Sair" no modo local (R3-1). */
 const SAIR_ID = "sair-local-explica";
 
-/** Apaga tudo o que o app guarda neste aparelho (dados, registro de envio, rascunho do treino, sessão local). */
+/**
+ * Apaga tudo o que o app guarda neste aparelho (dados, registro de envio, rascunho do treino, sessão local) e troca o
+ * código aleatório da medição (carona C4, R4-06 b: "muda quando você apaga os dados do app", na política). Quem chama
+ * recarrega a página logo depois; o código novo vale mesmo com o PostHog ainda não carregado (analytics.ts).
+ */
 async function wipeDevice() {
   await localRepo.wipe();
   try {
@@ -40,6 +44,7 @@ async function wipeDevice() {
       .filter((k) => k === "sr:return" || k === "sr:session" || k.startsWith("sr:hoje-retomar:"))
       .forEach((k) => localStorage.removeItem(k));
   } catch {}
+  resetIdentity({ aparelho: true });
 }
 
 export default function ContaPage() {
@@ -403,7 +408,7 @@ export default function ContaPage() {
             <ul className="space-y-1.5 text-[0.9375rem]">
               <li>Todos os recursos estão liberados, sem limite de alunos, fichas ou fotos.</li>
               <li>Alunos, fichas, treinos, medidas e dietas ficam só neste aparelho e neste navegador.</li>
-              <li>Para melhorar o app, registramos de forma anônima quais telas e recursos são usados e os erros que acontecem. Nomes, medidas e o que você digita não são enviados.</li>
+              <li>Para melhorar o app, registramos quais telas e recursos são usados e os erros que acontecem, com um código aleatório deste navegador. Nomes, medidas e o que você digita não são enviados.</li>
               <li>Achou algo estranho ou sentiu falta de alguma coisa? Use “Dar feedback” na faixa do topo.</li>
             </ul>
             {!viewingAsStudent ? (
@@ -419,7 +424,7 @@ export default function ContaPage() {
             <ul className="space-y-1.5 text-[0.9375rem]">
               <li>O Shape Real está em beta: tudo liberado e gratuito, sem limite de alunos, fichas ou fotos.</li>
               <li>Sem cadastro, os dados ficam neste aparelho. Faça a cópia de segurança de vez em quando e use “Restaurar cópia” para levar tudo a outro celular.</li>
-              <li>Para melhorar o app, registramos de forma anônima quais telas e recursos são usados e os erros que acontecem. Nomes, medidas e o que você digita não são enviados.</li>
+              <li>Para melhorar o app, registramos quais telas e recursos são usados e os erros que acontecem, com um código aleatório deste navegador. Nomes, medidas e o que você digita não são enviados.</li>
             </ul>
             <Button variant="secondary" className="mt-4" icon={<MessageSquareText className="size-4" />} onClick={() => setFeedback(true)}>
               Dar feedback
