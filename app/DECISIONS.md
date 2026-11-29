@@ -2143,3 +2143,11 @@ Conferência do release 148293e (29/11, a partir das 13:58 UTC, MEDIDO no endere
   passou no QA final (r3-2 6/6 e rollback 6/6); um aparelho que abriu a M-B guarda as cascas novas no cache, e as rotas
   antigas `/alunos/<id>` e `/treinos/<id>` continuam existindo nos dois builds.
 
+- Roteiros ao vivo (cópias da M-B, guarda de medição): tester3 7/7, questionario 27/27, beta 9/9 (kit e cópia), tester
+  10/10, tester2 7/7, pwa 4/4, leitor-de-tela 18/18, restaurar-dois-contextos 15/15, leitor nas telas novas 34/34, CORE
+  18/18 no cache do SW, caronas C1–C5 9/9 (58 /ingest lidos aqui, nenhum termo proibido), 0 erros de página. PostHog
+  ~3,0 s depois do load; 0 chaves ph_ em /questionario#d=. Rodapé da Conta: "Versão 148293e · 29/11 · links v1".
+- LCP ao vivo, R3 (cb53a90) × M-B (148293e), intercalado no mesmo horário (3 rodadas × 3, mediana de 9; Android médio
+  emulado): /abrir 2.708 → 2.352 ms (−13%); /questionario 3.080 → 2.352 (−24%); /receber 2.944 → 2.528 (−14%); /entrar
+  2.352 → 2.240 (−5%; primeira pintura 2,26 → 0,70 s); / 916 → 904 (−1%); /testar até a lista do personal 3.760 → 3.940
+  (+4,8%, dentro do teto de +10%; primeira pintura 2,1 → 0,7 s; é o exemplo baixado sob demanda, "Peso 3" acima).
