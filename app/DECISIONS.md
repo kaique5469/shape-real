@@ -1750,6 +1750,8 @@ intercalados base/M-B nos tempos; ESTIMADO = conta ou leitura de código; HIPÓT
   Regra: posthog e supabase em nenhuma rota; /entrar e /questionario do aluno sem generator, foods, demo e exercises;
   /entrar sem zod; /questionario só com zod/mini; /abrir sem generator, foods e demo; /receber sem foods e demo; / e
   /testar sem generator e demo; /testar também sem exercises e foods. Conferida nos marcadores do build final (tabela).
+  Ela substitui também o aceite literal do RM-10.5 no re-escopo ("/ sem foods"): a página inicial fica com `foods` e
+  o leitor da demonstração da dieta, que é o que ela mostra; o corte vale para /testar, /entrar e /abrir (QA final, D1).
 - **Metas de peso da M-B, com a conta** (spec → M-B): / 200 → 205 (+2,7 do leitor da demonstração da dieta, R3);
   /entrar 170 → 180 (+6,5 da R3: perfis e plano de restauração); /abrir 200 → 215 (a variante da spec mais exercises e
   progression que o transfer.ts exige, ~+15 ESTIMADO); /questionario 220 → 228; /receber 260 → 263; /testar 165 → 168
@@ -1898,7 +1900,8 @@ intercalados base/M-B nos tempos; ESTIMADO = conta ou leitura de código; HIPÓT
 
 - **Guarda v3** (`M/mb/kit/guarda.js`): o servidor da M-B do 1º build desta integração (18:46–19:57, antes da retomada)
   registrou 4 "Failed to proxy …/e?retry_count=1", isto é, 4 pedidos /ingest que escaparam da guarda v2 (nada saiu da
-  máquina: o DNS externo não resolve e o proxy de diagnóstico recusa tudo). Hipótese: a fila de reenvio do PostHog
+  máquina: o DNS externo não resolve. O proxy de diagnóstico não fica no caminho do servidor, porque o rewrite do Next
+  ignora HTTPS_PROXY e resolve o DNS direto; o detector que vale é o "Failed to proxy" no log do servidor; QA final, D3). Hipótese: a fila de reenvio do PostHog
   enviada no pagehide, com a página fechando e o pedido interceptado liberado quando o alvo some. A v3 põe o bloqueio por
   CDP em toda página antes de fechar página, contexto ou navegador, e guarda também popups. Depois dela, 0 pedido /ingest
   chegou a qualquer servidor (logs com hora em `M/m-verif/server-mb-retomada.log` e `server-mb-base-retomada.log`).
