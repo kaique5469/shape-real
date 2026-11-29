@@ -2122,6 +2122,7 @@ pelo id da Vercel (projeto `shape-real-app`); a lista de deployments do projeto 
 ```
 2026-11-27 21:19 (UTC) · commit 50b5d58 · deployment dpl_Gnt8ZchMaKwgdFTTj4JYpb7VWw9v · alias https://shape-real-app.vercel.app · /api/versao conferido: não (o endpoint não existe na M-A: 404) · Claude Code, pela integração da Vercel do projeto · alvo de rollback da rodada 3
 2026-11-28 16:07 (UTC) · commit cb53a90 · deployment dpl_HKDfE9UaLQrsC1z4hCEBo7FFfCQY · alias https://shape-real-app.vercel.app · /api/versao conferido: sim · Claude Code, pela integração da Vercel do projeto
+2026-11-29 13:57 (UTC) · commit 148293e · deployment dpl_F4gGwwtjXyy2k187A2PL1oJ1uiK5 · alias https://shape-real-app.vercel.app · /api/versao conferido: sim · Claude Code, pela integração da Vercel do projeto · alvo de rollback: dpl_HKDfE9UaLQrsC1z4hCEBo7FFfCQY (cb53a90)
 ```
 
 Conferência do release cb53a90 (28/11, 16:08–16:30 UTC, MEDIDO no endereço público, medição de uso abortada):
@@ -2132,3 +2133,13 @@ Conferência do release cb53a90 (28/11, 16:08–16:30 UTC, MEDIDO no endereço p
   aleatório; nenhum "anônim" na Conta nem na política.
 - Rollback: promover o dpl_Gnt8ZchMaKwgdFTTj4JYpb7VWw9v (M-A). Depois dele, `/api/versao` volta a 404. Riscos e
   passos em `rodada3/checklist-release.md`, item 4.
+
+Conferência do release 148293e (29/11, a partir das 13:58 UTC, MEDIDO no endereço público, medição de uso abortada):
+- `/api/versao`: 200, exatamente `{"sha":"148293e","at":"2026-11-29T13:57:40.353Z","protocolo":1,"copia":2}`, com
+  `cache-control: no-store`.
+- `sw.js` publicado com o mesmo sha256 do commit (cd315535…), `VERSION = "v5"`.
+- `/inicio`, `/alunos/ver`, `/treinos/ver` e `/fonts/archivo-ptbr-v1.woff2` respondem 200; o manifest abre em `/inicio`.
+- Rollback: promover o dpl_HKDfE9UaLQrsC1z4hCEBo7FFfCQY (cb53a90). O cenário de deploy e de volta (cb53a90 → M-B → cb53a90)
+  passou no QA final (r3-2 6/6 e rollback 6/6); um aparelho que abriu a M-B guarda as cascas novas no cache, e as rotas
+  antigas `/alunos/<id>` e `/treinos/<id>` continuam existindo nos dois builds.
+
