@@ -119,3 +119,17 @@ describe("telas movidas: o que mudou de propósito", () => {
     for (const f of ["aluno-pagina.tsx", "nova-ficha-aluno.tsx", "editar-ficha-aluno.tsx", "ficha-propria.tsx"]) expect(ler(f), f).not.toMatch(/location\.pathname|`\/alunos\/|`\/treinos\//);
   });
 });
+
+describe("revisão da M-B: casca do aluno sem id", () => {
+  it("AlunoPagina sem id mostra o 'não encontrado' de sempre, sem montar a página (antes caía na tela de erro)", () => {
+    const f = readFileSync(path.resolve(__dirname, "aluno-pagina.tsx"), "utf8");
+    expect(f).toMatch(/export function AlunoPagina\(\{ id, modo \}[^)]*\) \{[\s\S]{0,400}?if \(!id\) return <AlunoNaoEncontrado \/>;/);
+    expect(f).toContain("Aluno não encontrado ou não vinculado a você.");
+    // O rascunho do junto nunca pede a chave com o id vazio.
+    expect(f).toContain("setRascunho(questionario && id ? lerRascunho(chaveRascunho({ studentId: id })) : null);");
+  });
+  it("/alunos/ver e /alunos/ver?id= passam o id vazio (a página decide)", () => {
+    expect(naCasca("", AlunoVerPage)).toBe('<i data-tela="aluno" data-id="" data-modo="casca"></i>');
+    expect(naCasca("id=", AlunoVerPage)).toBe('<i data-tela="aluno" data-id="" data-modo="casca"></i>');
+  });
+});

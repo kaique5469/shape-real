@@ -5,6 +5,7 @@ import { LocalRepository } from "@/lib/data/local";
 import type { SupabaseRepository } from "@/lib/data/supabase";
 import { cachedSelf, clearCloudCache, supabaseConfigured } from "@/lib/data/cloud-config";
 import { DataError, type Repository } from "@/lib/data/repository";
+import { semRedeAgora } from "@/lib/falha-de-carga";
 import { agendarNovaTentativa } from "@/lib/nova-tentativa";
 import { registerCustomExercises, registerCustomFoods } from "@/lib/domain/custom-registry";
 import { SOLO_TESTER_ID } from "@/lib/domain/ficha-context";
@@ -109,6 +110,8 @@ const SEM_CONEXAO = "Sem conexão. Verifique a internet e tente de novo.";
 type ExemploMod = typeof import("@/lib/data/demo");
 /** O /testar e o botão da demonstração mostram este texto (o `message` do DataError) quando o exemplo não baixa. */
 export const TEXTO_EXEMPLO_SEM_REDE = "O exemplo precisa de internet na primeira vez. Conecte e tente de novo.";
+/** O exemplo não baixou com a rede ligada (sinal que caiu, ou o app foi atualizado): o aviso vem com "Recarregar". */
+export const TEXTO_EXEMPLO_RECARREGAR = "Não deu para baixar o exemplo. Toque em Recarregar e tente de novo.";
 
 /**
  * Dados do exemplo (demonstração e modo teste), baixados só quando alguém pede (M-B, RM-10.5): o demo.ts traz o gerador
@@ -120,7 +123,7 @@ export async function carregarExemplo(importar: () => Promise<ExemploMod> = () =
   try {
     return await importar();
   } catch {
-    throw new DataError(TEXTO_EXEMPLO_SEM_REDE, "network");
+    throw new DataError(semRedeAgora() ? TEXTO_EXEMPLO_SEM_REDE : TEXTO_EXEMPLO_RECARREGAR, "network");
   }
 }
 

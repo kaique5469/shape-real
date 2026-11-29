@@ -23,7 +23,7 @@ import { SECAO_TITULO, comNomes } from "@/lib/domain/anamnese";
 import { TEXTO_COPIAS_ANTIGAS, avisoCadastroNovo, marcarVisto, rotuloFazerQuestionario, temRespostas, textoPelaMetade } from "@/lib/domain/anamnese-perfil";
 import { ehExemplo, type WorkStyle } from "@/lib/domain/anamnese-types";
 import { firstName, programValidity, waLink, waPhone } from "@/lib/domain/format";
-import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/generator";
+import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/rotulos";
 import { volumeDaSessao, weekStart } from "@/lib/domain/progression";
 import { weeklyGoal } from "@/lib/domain/attention";
 import { completudeLinha, duracaoDoTreino, duracaoTexto } from "@/lib/domain/session-time";
@@ -56,10 +56,25 @@ const EQUIPMENT_LABEL: Record<Equipment, string> = { academia: "Academia", home:
  * endereço ficam nele (nunca mudam de rota no meio da página); os links para outras telas seguem o rotas.ts.
  */
 export function AlunoPagina({ id, modo }: { id: string; modo: ModoDasRotas }) {
+  // Casca sem id (/alunos/ver, /alunos/ver?id=): o "não encontrado" de sempre, sem montar a página (o rascunho do junto
+  // pedia uma chave com o id vazio e a tela caía no erro genérico; correção da revisão da M-B).
+  if (!id) return <AlunoNaoEncontrado />;
   return (
     <Suspense fallback={<Skeleton className="h-96" />}>
       <Aluno id={id} modo={modo} />
     </Suspense>
+  );
+}
+
+/** Aluno que não existe neste aparelho (ou casca sem id). */
+function AlunoNaoEncontrado() {
+  return (
+    <div className="space-y-4">
+      <Alert tone="error">Aluno não encontrado ou não vinculado a você.</Alert>
+      <LinkButton href="/alunos" variant="secondary" icon={<ArrowLeft className="size-4" />}>
+        Voltar para alunos
+      </LinkButton>
+    </div>
   );
 }
 
@@ -138,19 +153,11 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
 
   // Rascunho do junto neste aparelho ("Questionário pela metade"), relido ao voltar para a aba.
   useEffect(() => {
-    setRascunho(questionario ? lerRascunho(chaveRascunho({ studentId: id })) : null);
+    setRascunho(questionario && id ? lerRascunho(chaveRascunho({ studentId: id })) : null);
   }, [questionario, id, tab]);
 
   if (loading) return <Skeleton className="h-96" />;
-  if (!student)
-    return (
-      <div className="space-y-4">
-        <Alert tone="error">Aluno não encontrado ou não vinculado a você.</Alert>
-        <LinkButton href="/alunos" variant="secondary" icon={<ArrowLeft className="size-4" />}>
-          Voltar para alunos
-        </LinkButton>
-      </div>
-    );
+  if (!student) return <AlunoNaoEncontrado />;
 
   const first = firstName(student.name);
   const managed = student.managedBy === user?.id;

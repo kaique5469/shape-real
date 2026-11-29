@@ -10,7 +10,7 @@ import { ActionSheet, Alert, Button, Dialog, Empty, Field, IconButton, Input, Pa
 import { DietRead, NotesRead, PlanVsTargets } from "@/components/views/diet-read";
 import { useApp } from "@/lib/app-context";
 import { OfflineError, aiAvailable, aiDietAnalyze, aiDietGenerate, useAI, type DietAnalysis } from "@/lib/ai/client";
-import { COACH_IDENTITY_HINT, needsCoachIdentity } from "@/lib/data/demo";
+import { COACH_IDENTITY_HINT, needsCoachIdentity } from "@/lib/data/demo-ids";
 import { avisoDieta, pesoParaIA } from "@/lib/domain/anamnese-perfil";
 import {
   MACRO_LABEL,

@@ -32,7 +32,9 @@ import type {
 import { curtoDe } from "./anamnese";
 import { GROUP_LABEL, normalize } from "./exercises";
 import { firstName } from "./format";
-import { GOAL_LABEL, LEVEL_LABEL, analyzeLimitations, type GenerateInput } from "./generator";
+import type { GenerateInput } from "./generator";
+import { analyzeLimitations } from "./limitacoes";
+import { GOAL_LABEL, LEVEL_LABEL } from "./rotulos";
 import { readAnamnese } from "./questionario-link";
 import { PROBLEMA_RESUMO } from "./resumo";
 import { getSystem, suggestSystem } from "./systems";

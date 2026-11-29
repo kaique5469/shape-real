@@ -141,3 +141,58 @@ describe("integração da M-B: o Hoje e a sessão sem o gerador (o toque em \"Sa
   });
 });
 
+
+describe("integração da M-B (retomada): a lista de alunos e o /receber sem o gerador", () => {
+  it("/alunos e /receber não levam generator.ts (rótulos, limitações e boas-vindas em módulos próprios)", () => {
+    for (const f of ["app/(painel)/alunos/page.tsx", "app/receber/page.tsx", "lib/domain/anamnese-ficha.ts", "components/student-form.tsx", "lib/domain/export-csv.ts"]) {
+      expect(tem(fecho(f), "lib/domain/generator.ts"), f).toBe(false);
+    }
+  });
+
+  it("rotulos.ts, boas-vindas.ts e limitacoes.ts são leves", () => {
+    expect(importsDeValor(path.join(SRC, "lib/domain/rotulos.ts"))).toEqual([]);
+    expect(importsDeValor(path.join(SRC, "lib/boas-vindas.ts"))).toEqual([]);
+    expect(importsDeValor(path.join(SRC, "lib/domain/limitacoes.ts"))).toEqual(["./texto"]);
+  });
+
+  it("generator.ts reexporta o que saiu (nenhum importador antigo quebra)", async () => {
+    const g = await import("./domain/generator");
+    const lim = await import("./domain/limitacoes");
+    const rot = await import("./domain/rotulos");
+    expect(g.analyzeLimitations).toBe(lim.analyzeLimitations);
+    expect(g.avoidedByLimitations).toBe(lim.avoidedByLimitations);
+    expect(g.GOAL_LABEL).toBe(rot.GOAL_LABEL);
+    expect(g.LEVEL_LABEL).toBe(rot.LEVEL_LABEL);
+    const e = await import("./entry-points");
+    const b = await import("./boas-vindas");
+    expect(e.welcomeRequested).toBe(b.welcomeRequested);
+  });
+});
+
+describe("correção da revisão da M-B: o exemplo (demo.ts) fora das telas do aluno e das cascas", () => {
+  it("editor de ficha, dieta, relatório, as cascas e as telas do aluno não levam demo.ts (a dica de CREF mora em demo-ids.ts)", () => {
+    for (const f of [
+      "components/program/program-editor.tsx",
+      "components/views/diet-view.tsx",
+      "components/views/report-view.tsx",
+      "components/aluno/aluno-pagina.tsx",
+      "app/(painel)/alunos/ver/page.tsx",
+      "app/(painel)/alunos/ver/ficha/page.tsx",
+      "app/(painel)/treinos/ver/page.tsx",
+      "app/(painel)/dieta/page.tsx",
+      "app/(painel)/evolucao/page.tsx",
+    ]) {
+      const g = fecho(f);
+      expect(tem(g, "lib/data/demo.ts"), `${f} (fecho: ${rel(g.arquivos).join(", ")})`).toBe(false);
+    }
+  });
+
+  it("demo-ids.ts só importa tipos; demo.ts reexporta os mesmos valores", async () => {
+    expect(importsDeValor(path.join(SRC, "lib/data/demo-ids.ts"))).toEqual([]);
+    const demo = await import("./data/demo");
+    const ids = await import("./data/demo-ids");
+    expect(demo.needsCoachIdentity).toBe(ids.needsCoachIdentity);
+    expect(demo.COACH_IDENTITY_HINT).toBe(ids.COACH_IDENTITY_HINT);
+    expect([demo.DEMO_ATHLETE_ID, demo.DEMO_COACH_ID, demo.TESTER_COACH_ID]).toEqual([ids.DEMO_ATHLETE_ID, ids.DEMO_COACH_ID, ids.TESTER_COACH_ID]);
+  });
+});

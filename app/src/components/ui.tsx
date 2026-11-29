@@ -345,9 +345,12 @@ export function devolverFoco(
   const ativo = doc.activeElement;
   const perdido = !ativo || ativo === doc.body || Boolean(dialogo && dialogo.contains(ativo));
   if (!perdido || ativo === anterior) return false;
-  const alvo = anterior as Element & { focus?: (o?: FocusOptions) => void };
+  const alvo = anterior as Element & { focus?: (o?: FocusOptions) => void; scrollIntoView?: (o?: ScrollIntoViewOptions) => void };
   if (typeof alvo.focus !== "function") return false;
   alvo.focus({ preventScroll: true });
+  // Quem abriu pode ter saído da tela enquanto o diálogo estava aberto (na sessão, "Adicionar exercício" desce com o
+  // exercício novo): rola só o necessário para ele aparecer (com o scroll-padding do menu); visível, não mexe.
+  if (typeof alvo.scrollIntoView === "function") alvo.scrollIntoView({ block: "nearest" });
   return true;
 }
 
@@ -391,12 +394,16 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
       }}
       onClick={(e) => e.target === ref.current && onClose()}
       className={cx(
-        "m-auto w-[calc(100%-1.5rem)] rounded-[10px] border border-rule bg-paper p-0 text-iron shadow-lift backdrop:bg-iron/45",
+        // Coluna com teto de altura (correção da revisão da M-B): com letra grande ou deitado, cabeçalho + corpo de 75dvh
+        // passavam do teto do <dialog> e ele rolava junto com o corpo (duas rolagens, o "Fechar" sumia). Agora o corpo
+        // ocupa o que sobra e só ele rola; no computador o teto continua ~75dvh + o cabeçalho. `open:flex`: com `flex`
+        // fixo, o diálogo fechado apareceria (a folha do navegador perde para a nossa).
+        "m-auto max-h-[min(calc(100dvh-1.5rem),calc(75dvh+4.5rem))] w-[calc(100%-1.5rem)] flex-col rounded-[10px] border border-rule bg-paper p-0 text-iron shadow-lift backdrop:bg-iron/45 open:flex",
         wide ? "max-w-2xl" : "max-w-lg",
       )}
     >
       {/* Fechar com 44×44 px que nunca encolhe com título longo; py-3 e -mr-2 mantêm a altura e o alinhamento do cabeçalho. */}
-      <div className="flex items-center justify-between gap-3 border-b border-rule px-5 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rule px-5 py-3">
         <h2 id={titleId} className="min-w-0 text-lg font-bold">
           {title}
         </h2>
@@ -404,7 +411,9 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
           <X className="size-5" />
         </button>
       </div>
-      <div className="max-h-[75dvh] overflow-y-auto overscroll-contain p-5">{children}</div>
+      {/* `relative`: elemento absoluto do conteúdo (sr-only, ícones) fica preso ao corpo; sem isso ele transbordava o
+          próprio <dialog> (com letra a 131%, o diálogo rolava 96 px além do corpo, MEDIDO). */}
+      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">{children}</div>
     </dialog>
   );
 }

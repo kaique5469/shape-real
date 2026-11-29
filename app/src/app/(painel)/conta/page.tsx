@@ -6,7 +6,7 @@ import { Check, DatabaseBackup, FileSpreadsheet, IdCard, LogOut, MessageSquareTe
 import { Alert, Badge, Button, Dialog, Field, Input, PageHeader, Panel, Segmented, Select, Textarea } from "@/components/ui";
 import { useApp, localRepo } from "@/lib/app-context";
 import { ACTIVITY_LABEL } from "@/lib/domain/nutrition-base";
-import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/generator";
+import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/rotulos";
 import { SYSTEMS } from "@/lib/domain/systems";
 import { PLANS, brl } from "@/lib/domain/plans";
 import { downloadText } from "@/lib/domain/export";

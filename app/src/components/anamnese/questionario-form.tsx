@@ -76,31 +76,56 @@ import {
   textoFalta,
 } from "@/lib/questionario-flow";
 import { carregarJunto, carregarResumoDoJunto } from "@/lib/precarga";
+import { semRedeAgora } from "@/lib/falha-de-carga";
+import { telaAbreAgora } from "@/lib/tela-abre-agora";
+import { BotaoRecarregar } from "@/components/recarregar";
 import { hrefAluno } from "@/lib/rotas";
 import { packData } from "@/lib/share-link";
 
 // ---- Modo junto sob demanda (M-B, RM-12) --------------------------------------------------------------------------------
 // O "junto" é do personal; o aluno do link nunca usa o que vem daqui. Aplicar ao cadastro, comparar, "Conferir antes de
-// salvar" e o resumo do fim chegam no toque em salvar (os carregadores são os da pré-carga, que o pwa.tsx roda para o
-// personal na primeira visita com rede).
+// salvar" e o resumo do fim são pedidos ao abrir o junto com rede (em ocioso; correção da revisão da M-B) e pela
+// pré-carga do personal (pwa.tsx); o toque em salvar usa os mesmos carregadores.
 
-/** Sem rede e sem os módulos do junto no aparelho: o rascunho fica, e o texto diz o que fazer. */
-export const TEXTO_JUNTO_SEM_REDE = "Suas respostas estão guardadas neste rascunho. Para concluir sem internet, abra Alunos uma vez com internet.";
+/**
+ * Sem rede e sem os módulos do junto no aparelho: o rascunho fica, e o texto diz o que fazer. Correção da revisão da M-B:
+ * o texto anterior mandava abrir Alunos com internet, e isso não bastava (a pré-carga só roda no gatilho do aquecimento).
+ */
+export const TEXTO_JUNTO_SEM_REDE = "Suas respostas estão guardadas neste rascunho. Toque em salvar de novo quando a internet voltar.";
+/** Com a rede ligada e os módulos sem chegar (sinal que caiu, ou o app foi atualizado): o aviso vem com "Recarregar". */
+export const TEXTO_JUNTO_RECARREGAR = "Suas respostas estão guardadas neste rascunho. Toque em Recarregar e salve de novo.";
 
 type ModulosDoJunto = Awaited<ReturnType<typeof carregarJunto>>;
 
-/** Módulos para salvar no junto; uma falha vira o DataError com o texto acima. `carregar` só muda nos testes. */
+/** Módulos para salvar no junto; uma falha vira o DataError com um dos textos acima. `carregar` só muda nos testes. */
 export async function modulosDoJunto(carregar: () => Promise<ModulosDoJunto> = carregarJunto): Promise<ModulosDoJunto> {
   try {
     return await carregar();
   } catch {
-    throw new DataError(TEXTO_JUNTO_SEM_REDE, "network");
+    throw new DataError(semRedeAgora() ? TEXTO_JUNTO_SEM_REDE : TEXTO_JUNTO_RECARREGAR, "network");
   }
 }
 
-/** Aviso de falha ao salvar no junto: sem os módulos (sem rede) ou a gravação que falhou. */
-export function erroDoJunto(e: unknown): "semRede" | "salvar" {
-  return e instanceof DataError && e.message === TEXTO_JUNTO_SEM_REDE ? "semRede" : "salvar";
+export type ErroDoJunto = "semRede" | "recarregar" | "salvar";
+
+/** Aviso de falha ao salvar no junto: sem os módulos (sem rede, ou com rede e falha) ou a gravação que falhou. */
+export function erroDoJunto(e: unknown): ErroDoJunto {
+  if (!(e instanceof DataError)) return "salvar";
+  return e.message === TEXTO_JUNTO_SEM_REDE ? "semRede" : e.message === TEXTO_JUNTO_RECARREGAR ? "recarregar" : "salvar";
+}
+
+/** O aviso de cada falha do junto, com "Recarregar" quando é o caso. */
+function AvisoDoJunto({ erro, className }: { erro: ErroDoJunto; className?: string }) {
+  return (
+    <Alert tone="error" className={className}>
+      {erro === "semRede" ? TEXTO_JUNTO_SEM_REDE : erro === "recarregar" ? TEXTO_JUNTO_RECARREGAR : QTEXTO.erroSalvar}
+      {erro === "recarregar" ? (
+        <div>
+          <BotaoRecarregar />
+        </div>
+      ) : null}
+    </Alert>
+  );
 }
 
 type PropsDoResumo = ComponentProps<Awaited<ReturnType<typeof carregarResumoDoJunto>>["ResumoAluno"]>;
@@ -196,6 +221,23 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
   );
   const eventos = pedido ? eventosLigados({ id: pedido.student.ref }) : eventosLigados(aluno!);
 
+  // Junto (correção da revisão da M-B): os módulos de salvar começam a baixar ao abrir, com rede, em ocioso. O personal que
+  // acabou de criar o perfil (a pré-carga do aquecimento já tinha rodado sem papel) e perde o sinal no meio do
+  // preenchimento salva mesmo assim: o módulo carregado nesta página não precisa de rede de novo.
+  useEffect(() => {
+    if (modo !== "junto" || semRedeAgora()) return;
+    const pedir = () => {
+      void carregarJunto().catch(() => {});
+      void carregarResumoDoJunto().catch(() => {});
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const h = window.requestIdleCallback(pedir, { timeout: 3_000 });
+      return () => window.cancelIdleCallback?.(h);
+    }
+    const t = window.setTimeout(pedir, 1_000);
+    return () => window.clearTimeout(t);
+  }, [modo]);
+
   // ---- Estado inicial (só no navegador: a página monta este componente depois de ler o endereço) -------------------
   // Junto sem rascunho, com a rodada atual salva pela metade ("Salvar o que já tem"): continua dela, com as respostas.
   const [inicial] = useState(() => ({
@@ -228,7 +270,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
   const deuCertoAberto = useRef(false);
   const [conferencia, setConferencia] = useState<Conferencia | null>(null);
   const [salvando, setSalvando] = useState(false);
-  const [erroSalvar, setErroSalvar] = useState<"semRede" | "salvar" | null>(null);
+  const [erroSalvar, setErroSalvar] = useState<ErroDoJunto | null>(null);
   const [salvo, setSalvo] = useState<Profile | null>(null);
   const [verRespostas, setVerRespostas] = useState(false);
   const [abertas, setAbertas] = useState<Set<SecaoId>>(new Set());
@@ -667,9 +709,11 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
       );
     }
     rRef.current = null;
-    if (navigator.onLine) {
-      // O resumo fica no lugar do questionário: o voltar leva para onde o personal estava antes de começar.
-      recolherHistorico(hrefAluno(atual.id, { aba: "resumo", questionario: "novo" }));
+    const resumo = hrefAluno(atual.id, { aba: "resumo", questionario: "novo" });
+    // Com rede, ou sem rede com a página do aluno guardada (a casca do RM-13): o resumo fica no lugar do questionário, e
+    // o voltar leva para onde o personal estava antes de começar.
+    if (await telaAbreAgora(resumo)) {
+      recolherHistorico(resumo);
       return;
     }
     setSalvo(salvoAgora);
@@ -743,10 +787,11 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
     }
   };
 
-  const salvarDepois = () => {
+  const salvarDepois = async () => {
     const r = rRef.current;
     if (r) gravarJa(r);
-    router.push(navigator.onLine && aluno ? hrefAluno(aluno.id) : "/alunos");
+    const pagina = aluno ? hrefAluno(aluno.id) : null;
+    router.push(pagina && (await telaAbreAgora(pagina)) ? pagina : "/alunos");
   };
 
   // ---- Peças de tela ----------------------------------------------------------------------------------------------------
@@ -964,11 +1009,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
           {conferencia.titulo}
         </h1>
         <ConferirDiferencas diferencas={conferencia.difs} limitacoes={conferencia.lim} value={conferencia.escolhas} aluno={aluno.name} onChange={(v) => setConferencia({ ...conferencia, escolhas: v })} />
-        {erroSalvar ? (
-          <Alert tone="error" className="mt-4">
-            {erroSalvar === "semRede" ? TEXTO_JUNTO_SEM_REDE : QTEXTO.erroSalvar}
-          </Alert>
-        ) : null}
+        {erroSalvar ? <AvisoDoJunto erro={erroSalvar} className="mt-4" /> : null}
         {barra(
           <div className="grid gap-2">
             <Button size="lg" className="w-full" loading={salvando} onClick={() => void salvarConferido()}>
@@ -1138,7 +1179,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
                 </div>
               ) : null}
             </div>
-            {erroSalvar ? <Alert tone="error">{erroSalvar === "semRede" ? TEXTO_JUNTO_SEM_REDE : QTEXTO.erroSalvar}</Alert> : null}
+            {erroSalvar ? <AvisoDoJunto erro={erroSalvar} /> : null}
           </div>
           {impressao}
           {barra(

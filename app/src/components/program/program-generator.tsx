@@ -357,11 +357,12 @@ export function ProgramGenerator({
         </div>
         <BarraFixa erro={error}>
           <div className="flex justify-end">
-            <Button size="lg" onClick={save} loading={busy === "save"} disabled={busy === "generate"} className="shadow-lift">
+            <Button size="lg" onClick={save} loading={busy === "save"} disabled={busy === "generate"} className="shadow-lift [@media(max-height:30rem)]:h-11">
               {isCoach ? `Salvar ficha de ${who ?? "aluno"}` : template ? "Salvar modelo" : "Salvar e ativar ficha"}
             </Button>
           </div>
         </BarraFixa>
+        <EspacoDaBarra />
         {dialogos}
       </div>
     );
@@ -428,7 +429,7 @@ export function ProgramGenerator({
           dentro dela. "Montar do zero" e a frase seguem no fluxo, logo depois. */}
       <BarraFixa erro={error} fundo>
         <div className="flex flex-col sm:flex-row sm:justify-end">
-          <Button size="lg" onClick={() => tentarGerar()} icon={ai.enabled ? <Sparkles className="size-4" /> : <Wand2 className="size-4" />} className="lg:shadow-lift">
+          <Button size="lg" onClick={() => tentarGerar()} icon={ai.enabled ? <Sparkles className="size-4" /> : <Wand2 className="size-4" />} className="lg:shadow-lift [@media(max-height:30rem)]:h-11">
             {ai.enabled ? "Gerar ficha com IA" : comQuestionario ? "Gerar ficha com estas respostas" : "Gerar ficha"}
           </Button>
         </div>
@@ -443,6 +444,7 @@ export function ProgramGenerator({
           ? `“Gerar ficha com estas respostas” monta uma base pelo questionário e pelo cadastro${who ? ` de ${who}` : ""} para você revisar. “Montar do zero” abre o editor em branco.`
           : `“Gerar ficha” monta uma base completa pelo perfil ${who ? `de ${who}` : "informado"} para você revisar. “Montar do zero” abre o editor em branco.`}
       </p>
+      <EspacoDaBarra />
 
       <Dialog open={blankOpen} onClose={() => setBlankOpen(false)} title="Montar do zero">
         <div className="space-y-5">
@@ -482,8 +484,16 @@ export function ProgramGenerator({
  * Barra fixa acima do menu de baixo (RM-07): o botão principal sempre à mão e o erro (`role="alert"` do Alert) dentro
  * dela, acima do botão: com o botão fixo, um aviso no fim da página ficaria fora da tela, longe do toque que o causou.
  * Montada só enquanto aparece: o `scroll-padding-bottom` da página desconta a barra e o menu (o foco do teclado nunca
- * para atrás deles) e volta ao padrão ao desmontar. `fundo`: faixa opaca de ponta a ponta no celular, para as opções que
- * rolam por baixo não aparecerem nem receberem o toque; no computador (sem menu de baixo) só o botão flutua.
+ * para atrás deles) e volta ao padrão ao desmontar.
+ *
+ * Correção da revisão da M-B: abaixo de lg a barra é `fixed` na janela, de ponta a ponta. Com `sticky` ela não subia além
+ * do topo do próprio bloco (que começa depois do título da página): deitado e a 320 px com letra a 131% o botão nascia
+ * atrás do menu (MEDIDO). Quem usa põe `<EspacoDaBarra />` no fim do fluxo, para o último conteúdo sair de baixo dela.
+ * Com pouca altura (celular deitado) a barra fica mais baixa. `fundo`: faixa opaca (que recebe o toque, para as opções
+ * que rolam por baixo não serem tocadas por engano), prolongada até o menu (a barra fica a 5rem do pé e o menu tem
+ * ~4,2rem: sem o prolongamento, sobrava uma fresta onde as opções apareciam e recebiam o toque). Sem `fundo`, e no
+ * computador (lg, sem menu de baixo, barra `sticky` transparente), só o botão e o erro recebem o toque: a faixa
+ * transparente engolia o clique nas opções que apareciam através dela.
  */
 export function BarraFixa({ erro, fundo = false, children }: { erro: string | null; fundo?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -492,17 +502,30 @@ export function BarraFixa({ erro, fundo = false, children }: { erro: string | nu
     <div
       ref={ref}
       data-barra-fixa
-      className={cx("sticky bottom-nav-safe z-10 space-y-2 lg:bottom-4", fundo && "-mx-4 border-t border-rule bg-chalk px-4 py-3 lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0")}
+      className={cx(
+        // max-lg:my-0: a margem do space-y do formulário somava 20 px ao `bottom` da barra presa (fresta de 33 px).
+        "fixed inset-x-0 bottom-nav-safe z-10 px-safe max-lg:my-0 lg:sticky lg:inset-x-auto lg:bottom-4 lg:px-0 [&_button]:pointer-events-auto",
+        fundo
+          ? "border-t border-rule bg-chalk py-3 after:pointer-events-auto after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-chalk lg:pointer-events-none lg:border-0 lg:bg-transparent lg:py-0 lg:after:hidden [@media(max-height:30rem)]:py-1.5"
+          : "pointer-events-none",
+      )}
     >
-      {erro ? (
-        // Fundo opaco: a barra flutua sobre o formulário.
-        <div className="rounded-[var(--radius-ficha)] bg-paper shadow-lift">
-          <Alert tone="error">{erro}</Alert>
-        </div>
-      ) : null}
-      {children}
+      <div className="mx-auto max-w-5xl space-y-2 lg:max-w-none">
+        {erro ? (
+          // Fundo opaco: a barra flutua sobre o formulário.
+          <div className="pointer-events-auto rounded-[var(--radius-ficha)] bg-paper shadow-lift">
+            <Alert tone="error">{erro}</Alert>
+          </div>
+        ) : null}
+        {children}
+      </div>
     </div>
   );
+}
+
+/** Espaço no fim do fluxo, do tamanho da barra (só abaixo de lg, onde ela é `fixed`): o último conteúdo sai de baixo dela. */
+export function EspacoDaBarra() {
+  return <div aria-hidden className="h-[5.5rem] lg:hidden [@media(max-height:30rem)]:h-16" />;
 }
 
 /** Uma linha por motivo, com "Veio de: {pergunta} → {resposta}" em letra pequena. */

@@ -1,6 +1,6 @@
 import type { Program, Session } from "./types";
 import { UNIT_LABEL, unitOf } from "./exercises";
-import { TECHNIQUE_LABEL } from "./generator";
+import { TECHNIQUE_LABEL } from "./tecnicas";
 import { completedSets, isAssisted, volumeElegivel } from "./progression";
 
 /**

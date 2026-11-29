@@ -12,7 +12,7 @@ import { ProgramShare, shareNames } from "@/components/program/program-share";
 import { ActionSheet, Alert, Button, Dialog, Field, IconButton, Input, Panel, Select, Skeleton, Textarea, cx } from "@/components/ui";
 import { reportError, track } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
-import { COACH_IDENTITY_HINT, needsCoachIdentity } from "@/lib/data/demo";
+import { COACH_IDENTITY_HINT, needsCoachIdentity } from "@/lib/data/demo-ids";
 import { avaliacaoPendente } from "@/lib/domain/anamnese-ficha";
 import { prepStatusText, type DeliveryIcon, type PrepVia } from "@/lib/domain/delivery";
 import { GROUP_LABEL, getExercise, unitOf } from "@/lib/domain/exercises";

@@ -1,7 +1,7 @@
 "use client";
 
 import { GROUP_LABEL } from "@/lib/domain/exercises";
-import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/generator";
+import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/rotulos";
 import { SYSTEMS, suggestSystem } from "@/lib/domain/systems";
 import type { Equipment, Goal, Level, MuscleGroup, SystemId } from "@/lib/domain/types";
 import { Field, Segmented, Textarea, cx } from "./ui";

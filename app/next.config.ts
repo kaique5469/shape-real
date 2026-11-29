@@ -21,6 +21,12 @@ const BUILD_AT = process.env.NEXT_PUBLIC_BUILD_AT;
 
 const config: NextConfig = {
   reactStrictMode: true,
+  // Correção da revisão da M-B: com o padrão (200.000 bytes), o Turbopack fundia os módulos grandes que
+  // saíram da raiz (tabelas de alimentos e de exercícios, work-style) dentro dos arquivos de cada tela: a tabela de
+  // alimentos ia em 6–7 arquivos, e o aquecimento das 18 telas somava 845 KB gzip. Com 35.000 (bytes de código sem
+  // minificar), módulo maior que isso não é fundido: cada tabela vem num arquivo só (MEDIDO: aquecimento 775 KB, o peso
+  // de cada rota igual a ±1 KB). Experimental no Next 16.4.6; 20.000 e 30.000 passavam da meta do /testar e do /abrir.
+  experimental: { turbopackChunking: { maxMergeChunkSize: 35000 } },
   poweredByHeader: false,
   env: { NEXT_PUBLIC_BUILD_SHA: BUILD_SHA, NEXT_PUBLIC_BUILD_AT: BUILD_AT },
   async headers() {

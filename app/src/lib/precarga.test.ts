@@ -8,6 +8,7 @@ import type { AmbienteDaPrecarga, Papel } from "./precarga";
 
 vi.mock("@/lib/transfer-client", () => ({ marca: "transfer-client" }));
 vi.mock("@/lib/domain/restauracao", () => ({ marca: "restauracao" }));
+vi.mock("@/lib/domain/transfer", () => ({ marca: "transfer" }));
 vi.mock("@/lib/domain/anamnese-ficha", () => ({ marca: "anamnese-ficha" }));
 vi.mock("@/lib/questionario-receber", () => ({ marca: "questionario-receber" }));
 vi.mock("@/components/anamnese/conferir-diferencas", () => ({ marca: "conferir-diferencas" }));
@@ -44,11 +45,11 @@ function ambiente(over: Partial<AmbienteDaPrecarga> = {}) {
 const esperar = () => new Promise((r) => setTimeout(r, 0));
 
 describe("o que cada papel pré-carrega", () => {
-  it("todo papel (visitante incluído): a restauração; personal: também os módulos do junto", async () => {
+  it("todo papel (visitante incluído): a restauração e a validação do colar; personal: também os módulos do junto", async () => {
     const p = await carregar();
-    expect(p.modulosDoPapel(null)).toEqual([p.carregarRestauracao]);
-    expect(p.modulosDoPapel("aluno")).toEqual([p.carregarRestauracao]);
-    expect(p.modulosDoPapel("personal")).toEqual([p.carregarRestauracao, p.carregarJunto, p.carregarResumoDoJunto]);
+    expect(p.modulosDoPapel(null)).toEqual([p.carregarRestauracao, p.carregarValidacaoDoColado]);
+    expect(p.modulosDoPapel("aluno")).toEqual([p.carregarRestauracao, p.carregarValidacaoDoColado]);
+    expect(p.modulosDoPapel("personal")).toEqual([p.carregarRestauracao, p.carregarValidacaoDoColado, p.carregarJunto, p.carregarResumoDoJunto]);
   });
 
   it("os carregadores pedem os módulos certos (os mesmos que backup-restore e questionario-form usam)", async () => {
@@ -58,6 +59,7 @@ describe("o que cada papel pré-carrega", () => {
     const j = await p.carregarJunto();
     expect([j.ficha, j.receber, j.conferir].map((m) => (m as unknown as { marca: string }).marca)).toEqual(["anamnese-ficha", "questionario-receber", "conferir-diferencas"]);
     expect(((await p.carregarResumoDoJunto()) as unknown as { marca: string }).marca).toBe("resumo-aluno");
+    expect(((await p.carregarValidacaoDoColado()) as unknown as { marca: string }).marca).toBe("transfer");
   });
 });
 
@@ -83,6 +85,26 @@ describe("precarregar", () => {
     p.precarregar("aluno", a);
     expect(a.ociosos).toBe(1);
     expect(a.pedidos).toEqual(["personal"]);
+  });
+
+  it("revisão da M-B: quem chegou sem perfil e virou personal no mesmo carregamento recebe os módulos do junto, uma vez", async () => {
+    const p = await carregar();
+    const restaurar = vi.fn(async () => undefined);
+    const junto = vi.fn(async () => undefined);
+    const resumo = vi.fn(async () => undefined);
+    const a = ambiente({ modulos: (papel: Papel) => (papel === "personal" ? [restaurar, junto, resumo] : [restaurar]) });
+    expect(p.precargaCompleta()).toBe(false);
+    p.precarregar(null, a);
+    p.precarregar("aluno", a);
+    expect(a.ociosos).toBe(1);
+    p.precarregar("personal", a);
+    p.precarregar("personal", a);
+    p.precarregar(null, a);
+    await esperar();
+    expect(a.ociosos).toBe(2);
+    expect(p.precargaCompleta()).toBe(true);
+    // A restauração não é pedida de novo; o junto e o resumo, uma vez.
+    expect([restaurar.mock.calls.length, junto.mock.calls.length, resumo.mock.calls.length]).toEqual([1, 1, 1]);
   });
 
   it("nunca com economia de dados, em 2g/slow-2g ou sem rede (e uma chamada depois, com rede boa, ainda pode)", async () => {

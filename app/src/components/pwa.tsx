@@ -20,7 +20,7 @@ import {
   type FaseAquecimento,
 } from "@/lib/aquecimento";
 import { promptShowsAgain } from "@/lib/domain/export";
-import { papelDosPerfis, precarregar } from "@/lib/precarga";
+import { papelDosPerfis, precargaCompleta, precarregar } from "@/lib/precarga";
 import { perfisDoAparelho } from "@/lib/questionario-base";
 
 /**
@@ -183,7 +183,15 @@ function iniciarServiceWorker(aoNavegar: { current: (() => void) | null }): () =
         // do SW apaga primeiro os arquivos de import(). As outras (sem rede, economia de dados, 2g, aluno só no
         // questionário) valem para as duas.
         const bloqueioDaPrecarga = bloqueio === "aquecido-ha-pouco" ? bloqueioDoAquecimento({ ...situacao, ultimoAquecimento: 0 }) : bloqueio;
-        if (!bloqueioDaPrecarga) quandoControlada(sw, () => precarregar(papelDoAparelho()));
+        if (!bloqueioDaPrecarga) {
+          quandoControlada(sw, () => precarregar(papelDoAparelho()));
+          // Correção da revisão da M-B: quem chegou sem perfil (página inicial, /entrar) e vira personal nesta mesma
+          // página (onboarding, primeiro aluno) recebe os módulos do junto na navegação seguinte. Só enquanto o personal
+          // não foi pré-carregado (o papel é lido do armazenamento a cada navegação até lá).
+          aoNavegar.current = () => {
+            if (vivo && !precargaCompleta()) precarregar(papelDoAparelho());
+          };
+        }
       });
     });
 

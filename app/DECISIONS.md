@@ -1698,6 +1698,419 @@ analytics.apagar.test.ts (5), conta-apagar.c4.test.ts (4) e local.cota.c5.test.t
 (`summaryHeadline` com `parcial`), local.foto.test.ts (texto da cota) e site.r3-9.test.ts (data da política). Nenhum
 teste apagado ou afrouxado. `npx tsc --noEmit` limpo; `npx vitest run` com 111 arquivos e 2.418 testes.
 
+## 2026-11-28 — Rodada M, fase M-B: o celular na academia e o aparelho do personal
+
+Itens RM-06 a RM-25 da spec da Rodada M (fase M-B), re-escopados sobre o cb53a90 (`M/mb/escopo.md`), com os acréscimos
+da rodada 3 ("Vai para M-B" de 27/11 e "Para a M-B" de 28/11) e das caronas (M3-1 a M3-3). Feito numa Fundação, em
+quatro trilhas (B1 peso sob demanda, B2 personal e base visual, B3 aluno na academia e primeiro acesso, B4 navegação,
+rotas e SW) e na costura da integração. Nenhuma dependência nova; a API do analytics.ts não mudou; nenhum evento nem
+propriedade nova (o conjunto de `track(` e de `reportError(` é o mesmo do cb53a90, conferido arquivo a arquivo).
+TRANSFER_VERSION 1, BACKUP_VERSION 2 e VERSION "v5" do SW mantidos. Sem commit nem deploy nesta entrada.
+
+Convenção: MEDIDO = número de script citado, com a base (cb53a90, build `zV0UGuVWJ-4pcnR8BP6p_`, porta 3570) e a M-B
+depois da correção da revisão adversarial (build final `esqKrI819unGzq_G4kSDK`, porta 3571; os tempos em pares foram
+medidos no `II7t6R1TvNEK70X5phCK2`, o mesmo código menos duas classes de CSS, com o peso de cada rota idêntico) no mesmo computador, Android médio emulado (CPU 4×, 1,6 Mbps, 150 ms) e pares
+intercalados base/M-B nos tempos; ESTIMADO = conta ou leitura de código; HIPÓTESE = precisa de aparelho real. M = a pasta
+`mobile` do scratchpad da sessão (kit `M/m-verif`, cópias em `M/mb/verif` e `M/mb/e2e-mb`, todas com a guarda
+`M/mb/kit/guarda.js`).
+
+### O que mudou
+
+- **Peso sob demanda (Fundação + B1 + integração).** Saíram da raiz de todas as telas a tabela de exercícios, o gerador,
+  a tabela de alimentos e o exemplo: `format.ts` sem import (o `fmtScheme` foi para `format-scheme.ts`), `completedSets`
+  em `sets.ts` e `weekStart` em `ids.ts` (RM-10.2), o CSV fora do `export.ts` (RM-10.3), `normalize` em `texto.ts`
+  (RM-10.4b) e `GROUP_LABEL` em `grupos.ts`; o registro dos exercícios e alimentos próprios em `custom-registry.ts` e o
+  exemplo por `import()` (RM-10.5); colar link e restaurar cópia sob demanda (RM-11a); o modo junto do personal no
+  questionário sob demanda, com pré-carga (RM-12); zod/mini no `transfer.ts` e no `questionario-link.ts` (RM-11b); a
+  sessão, o Histórico e o history-view importam de `send-to-coach` (RM-21).
+- **Personal (B2).** "Gerar ficha" numa barra fixa com o erro dentro dela (RM-07); Enter no Nome vai ao WhatsApp
+  (RM-18); diálogo com rolagem contida, foco no campo marcado e foco de volta a quem abriu (RM-15); boas-vindas com
+  coluna de texto larga (RM-23 E4); Select denso no editor (RM-22).
+- **Base visual (B2).** Alvos de 44 px na página inicial e campo da demonstração com 16 px (RM-17); animações paradas com
+  movimento reduzido (RM-14); a fonte Archivo instanciada (latin de 51,1 KB no lugar do arquivo de 88 KB; RM-24).
+- **Aluno na academia e primeiro acesso (B3).** "Começar treino" antes dos avisos no Hoje (RM-06); barra de descanso numa
+  linha em retrato (RM-20); "102,5" inteiro com letra grande (RM-19); /entrar e /testar com texto no HTML do servidor
+  (RM-08); /abrir sempre do topo (RM-16); logo do /entrar com 44 px (RM-17).
+- **Navegação, rotas e SW (B4).** O app instalado abre por `/inicio` (RM-09); área segura nas laterais (RM-25); as telas
+  por id passam a cascas estáticas que abrem sem sinal (`/alunos/ver?id=`, `/alunos/ver/ficha?id=&pid=`,
+  `/treinos/ver?id=`; RM-13); nome do aluno sem palavra partida a 320 px (RM-23 E5).
+
+### Decisões e desvios (com o motivo)
+
+- **RM-26 fica fora.** A condição da spec ("M-A estável ≥ 1 semana") não vale: a M-A está no ar desde 27/11. O /hoje já
+  passa a meta (r3-qa2: 1,01 s no Android médio + SW contra 1,3 s; 0,69 s no sinal fraco contra 1,6 s), e cada deploy
+  reaqueceria todos os aparelhos durante o beta. Reavaliar depois do piloto.
+- **E2-a11y-orientacao fica fora (custo contra o WCAG 1.3.4).** Tirar o `orientation` do manifest só vale no Android (o
+  iOS ignora e já gira o app instalado). O custo é concreto: deitado no banco, o celular gira sem querer e a sessão fica em
+  paisagem com ~142 px úteis no descanso (MEDIDO: rodapé de 146 px em 740×360, igual na base e na M-B). No navegador a
+  paisagem já funciona. O WCAG 1.3.4 pede que o conteúdo não fique preso a uma orientação; o app instalado no Android
+  fica, por decisão de uso. Reabrir com o passo 9 do roteiro do dono (tablet, em pé e deitado).
+- **Regra de grafo da M-B** (substitui a da spec §2.1, que a rodada 3 tornou inalcançável): o `transfer.ts` usa
+  `volumeDaSessao` e o relógio do treino (R3-6 B, R3-4), então /abrir e /receber ficam com a tabela de exercícios.
+  Regra: posthog e supabase em nenhuma rota; /entrar e /questionario do aluno sem generator, foods, demo e exercises;
+  /entrar sem zod; /questionario só com zod/mini; /abrir sem generator, foods e demo; /receber sem foods e demo; / e
+  /testar sem generator e demo; /testar também sem exercises e foods. Conferida nos marcadores do build final (tabela).
+- **Metas de peso da M-B, com a conta** (spec → M-B): / 200 → 205 (+2,7 do leitor da demonstração da dieta, R3);
+  /entrar 170 → 180 (+6,5 da R3: perfis e plano de restauração); /abrir 200 → 215 (a variante da spec mais exercises e
+  progression que o transfer.ts exige, ~+15 ESTIMADO); /questionario 220 → 228; /receber 260 → 263; /testar 165 → 168
+  (a variante da spec aplicada a hoje); /hoje 265 → 275 (+8,6 dos cards R3-8 e R3-3); /sessao 250 → 262; /alunos 300 →
+  307 (+7,0 do lembrete de cópia, R3). Todas fecharam no build final; nenhuma rota precisa de explicação de excesso.
+- **RM-10.4 (sent-keys) caiu; entrou o RM-10.4b.** O `export.ts` já só importava tipos. O `normalize` (texto.ts) e o
+  `GROUP_LABEL` (grupos.ts) saíram de exercises.ts: o Turbopack não poda exportação dentro do módulo, e a página inicial
+  levava a tabela inteira por eles (o seletor de sistemas e a demonstração da dieta). exercises.ts reexporta os dois.
+  O `fmtScheme` foi para format-scheme.ts sem reexportação no format.ts (reexportar traria exercises de volta à raiz).
+- **Módulos leves tirados do motor na integração (desvios, fora de qualquer trilha), todos com reexportação no módulo de
+  origem, sem mudar uma linha de regra:**
+  - `volume.ts` (`isAssisted`, `volumeElegivel`, `volumeDaSessao`, de progression.ts): o transfer.ts e o /receber importam
+    dele e de sets.ts. Com o progression inteiro, /abrir e /receber ficavam acima da meta (MEDIDO no 1º build: 216,5 e
+    266,8 KB).
+  - `duracao.ts`, `tecnicas.ts` e `metas-nutricao.ts` (duração do treino, rótulo das técnicas, metas e totais da dieta, de
+    generator.ts e nutrition-base.ts): com o corte da raiz, o toque em "Salvar no meu celular" passou a baixar o gerador
+    na hora, porque o Hoje e a sessão o levavam só por esses itens (MEDIDO no 2º build: conversão 1,17 s contra 1,04 na
+    base, +12%). Com eles, /hoje 274,8 → 262,8 KB e /sessao 260,9 → 248,0 KB.
+  - `rotulos.ts` (`GOAL_LABEL`, `LEVEL_LABEL`), `limitacoes.ts` (as regras de limitação e `analyzeLimitations`, de
+    generator.ts) e `boas-vindas.ts` (`welcomeRequested`, de entry-points.ts): a lista de alunos e o /receber levavam o
+    gerador inteiro só por rótulos, pelas regras de limitação do questionário do personal (anamnese-ficha.ts) e pelo
+    parâmetro de boas-vindas. MEDIDO no 3º → 4º build: /alunos 307,8 → 300,6 KB (estava 0,8 KB acima da meta) e /receber
+    262,6 → 255,9 KB. As impressões digitais do gerador (generator.test.ts) não mudaram.
+  - `perfis-neste-aparelho.ts` (costura do RM-11a): `perfisNesteAparelho`, `criadoresNesteAparelho` e `PerfilDeEntrada`
+    saíram de link-client.ts, que importa o transfer.ts de forma estática; o link-client reexporta. Sem isso o /entrar
+    continuava com zod, progression e exercises.
+  - `barra-fixa.ts` (B1): o hook da barra fixa sem o hooks.ts; o hooks.ts reexporta (dedupe da costura).
+  - `lib/data/demo-ids.ts` (correção da revisão): os ids e a dica de nome e CREF do personal de exemplo, sem import de
+    valor; demo.ts reexporta. O editor de ficha, a dieta e o relatório levavam o exemplo inteiro (gerador, tabelas) só
+    pela dica, às telas do aluno e às cascas do CORE.
+- **/testar com o exemplo antecipado (integração).** O exemplo sob demanda (RM-10.5) custou tempo no caminho do personal
+  que testa: /testar até a lista do /alunos pronta ficou 7–12% mais lento que a base (MEDIDO nos builds 3 e 4, pares
+  intercalados), no limite da guarda de 10%. O /testar passou a chamar `carregarExemplo()` quando o arquivo da página
+  roda (junto com a hidratação), pelo mesmo `import()` do app-context; a falha antecipada é engolida e quem mostra a
+  mensagem honesta continua sendo o startTester. MEDIDO depois da correção: −2% e +4% contra a base (pares intercalados),
+  dentro da guarda. Limite da medida de peso (achado 3 da lente de peso): os 167,3 KB do /testar são só os scripts do
+  HTML; o exemplo (~45 KB) começa a baixar logo depois, e por bytes o /testar efetivo fica perto da base (211,7 KB). O
+  static-size não conta `import()` disparado ao avaliar o módulo.
+- **rotas.ts.** Todo link por id passa por ele (o grep de `/alunos/${` e `/treinos/${` em src só acha rotas.ts). Sempre
+  `encodeURIComponent` (os links que não codificavam passam a codificar; os ids do app não mudam). `Busca` aceita
+  `URLSearchParams` para limpar o endereço sem mudar o resto. `ProgramList.basePath` virou `hrefFicha`. Dois modos,
+  `MODO_DAS_ROTAS = "casca"`: a regra de corte do RM-13 é trocar para "caminho" (e a linha do rotas.test que fixa o modo).
+- **/inicio e as cascas não são página nova.** O /inicio é a porta do app instalado: só decide o destino
+  (`destinoInicial`), nunca aparece (só o esqueleto, sem texto), sai do histórico por `location.replace`, tem noindex e
+  está no disallow do robots.txt. As cascas são as mesmas telas do aluno, da ficha e do modelo num endereço sem o id no
+  caminho; as rotas `[id]` continuam como invólucros (links, histórico e roteiros antigos abrem: MEDIDO).
+- **start_url `/inicio` com o `id` "/" mantido** (mudar o id criaria outro app instalado). O WebAPK atualiza o start_url
+  com atraso e o iOS nunca: por isso a primeira decisão do painel depois de um carregamento completo também é
+  `location.replace` (o SW serve a tela certa da cópia). A flag de módulo é consumida na primeira decisão com `ready`,
+  haja desvio ou não: senão o "voltar ao painel" depois do "ver como aluno" viraria recarga. A troca de visão dentro do
+  app continua com os 900 ms.
+- **VERSION "v5" mantida com o CORE de 18 telas** (+ `/inicio`, `/alunos/ver`, `/alunos/ver/ficha`, `/treinos/ver`; o
+  `/hoje` continua o primeiro). O formato dos caches não mudou. O aparelho com as 14 de antes acha telas faltando e
+  baixa as 18 uma vez no próximo aquecimento (teste do aquecimento e cenário de deploy abaixo). Correção da revisão: no
+  `activate`, faltando tela do CORE, o SW apaga a marca do aquecimento, e o app deixa de travar 6 h (o próximo gatilho
+  aquece); casca sem cópia e sem rede vai (302) para a cópia do endereço antigo (`/alunos/<id>`, `/alunos/<id>/ficha/<pid>`,
+  `/treinos/<id>`) quando o aparelho tem; o `/inicio` sem cópia e sem rede responde 302 para o `/hoje` guardado. Fica
+  uma vez por aparelho, só neste deploy: a primeira abertura do `/inicio` com sinal fraco, antes de qualquer aquecimento,
+  espera a rede (MEDIDO, 3 s por pedido: 6,6 s contra 3,4 s abrindo em /hoje; depois, 1,0 s).
+- **Pré-carga e trim do SW (B1).** A restauração e a validação do "Colar aqui" (todo papel, visitante incluído: é quem
+  restaura num celular novo) e o modo junto do personal são pedidos depois do aquecimento, em ocioso, nunca sem rede, com
+  economia de dados ou em 2g, uma vez por papel em cada carregamento (ignora só a trava das 6 h; correção da revisão:
+  antes era uma vez por carregamento, e quem chegava sem perfil e virava personal na mesma página nunca recebia o junto;
+  o pwa.tsx confere o papel a cada navegação até o personal ser pré-carregado). O modo junto também pede os seus módulos
+  ao abrir, com rede, em ocioso. Os chunks de `import()` entram em sr-assets pelo `asset()` e são
+  os primeiros que o trim apaga (nenhum HTML de sr-pages os cita); a pré-carga os refaz a cada abertura com rede. Risco
+  aceito: entre um trim e a próxima abertura com rede, restaurar ou concluir o modo junto sem sinal cai na mensagem
+  honesta. Todos os `import()` desses módulos moram em precarga.ts, para a pré-carga e o uso pedirem os mesmos arquivos
+  (MEDIDO: depois da visita, restaurar sem rede chega ao painel com 0 script falhando).
+- **Mensagens honestas sem rede (texto do app):** demonstração e /testar ("O exemplo precisa de internet na primeira
+  vez. Conecte e tente de novo."; no /testar, "Tentar de novo" tenta na própria tela, porque recarregar sem rede abriria
+  a página offline do SW, sem o botão); restaurar ("Para restaurar sem internet, abra esta tela uma vez com internet.");
+  modo junto ("Suas respostas estão guardadas neste rascunho. Toque em salvar de novo quando a internet voltar."; o texto
+  anterior, "abra Alunos uma vez com internet", não se cumpria). Só `navigator.onLine === false` é "sem rede"
+  (falha-de-carga.ts): com a rede ligada (sinal que caiu, ou deploy novo com a cópia antiga da tela), o aviso pede para
+  recarregar e vem com o botão "Recarregar" ("Não deu para baixar o exemplo. Toque em Recarregar e tente de novo.",
+  "Não deu para carregar esta parte do app. Toque em Recarregar e tente de novo.", "Suas respostas estão guardadas neste
+  rascunho. Toque em Recarregar e salve de novo."). Recusado: recarregar sozinho (perderia a tela e esconderia o motivo). O caso "sem rede" deixou de chamar `reportError` em restaurar e no junto (menos ruído, nenhum evento novo).
+- **zod/mini (RM-11b):** conversão à mão; equivalência MEDIDA contra cópias clássicas fora do app (transfer: 45.000
+  mutações de 15 bases; questionario-link: ~40.500 casos; 0 divergências). As mensagens do zod nunca aparecem na tela.
+- **Fonte instanciada (RM-24): uma família, sem preload.** Duas faces "Archivo Variable" com descritores iguais (peso
+  400–800, largura 100–118%); a latin (`/fonts/archivo-ptbr-v1.woff2`, 51,1 KB, cópia do arquivo instanciado já
+  conferido) vem por último e vale na sobreposição; a latin-ext do fontsource só baixa sob demanda (e no aquecimento).
+  unicode-range = o cmap real do arquivo. Nome com versão (-v1) e `Cache-Control: public, max-age=31536000, immutable`
+  em `/fonts/*` (next.config.ts; o Next serve public/ com max-age=0; conferido por curl). Correção da revisão: a
+  latin-ext (84 KB) saiu do aquecimento do SW; entra no cache quando uma tela a usa (`asset()` e "guardar-esta"). Risco
+  aceito: sem rede, num aparelho que nunca mostrou Ł, ő, ș…, esses caracteres saem na fonte do sistema. Risco aceito: acentos
+  combinantes em texto decomposto (NFD) caem na fonte do sistema; os teclados do iPhone e do Android produzem texto
+  composto. `@fontsource-variable/archivo` continua no package.json (origem da latin-ext; o visual.mb.test lê o wdth.css).
+- **Diálogo (RM-15):** `data-autofocus` marca o campo que recebe o foco (o `autoFocus` do React foca com o diálogo ainda
+  fechado e não escreve o atributo); o foco de volta só age quando ficou perdido (o Chromium já devolve sozinho);
+  coluna com teto `min(100dvh − 1,5rem, 75dvh + 4,5rem)` e só o corpo rolando, com `overscroll-contain` e `relative`
+  (correção da revisão: com letra grande ou deitado, cabeçalho + corpo de 75dvh passavam do teto e o diálogo rolava junto;
+  e um elemento absoluto do conteúdo transbordava o próprio diálogo), sem travar o html; `open:flex` (com `flex` fixo, o
+  diálogo fechado apareceria). O foco de volta rola só o necessário se quem abriu saiu da tela. Marcados: Nome do aluno
+  (os dois formulários), busca e nome no seletor de exercícios (menos na sessão: lá o foco fica no "Fechar", para o
+  teclado não cobrir a lista na troca de aparelho; correção da revisão) e de alimentos, feedback do tester e, na
+  integração, os minutos ativos da sessão. Filtros de grupo do seletor com 44 px no toque.
+- **RM-07:** barra com fundo opaco no celular e só o botão no computador; o erro do formulário e o de salvar a prévia
+  ficam dentro da barra, acima do botão (com o botão fixo, um aviso no fim da página ficaria fora da tela); o
+  scroll-padding acompanha a barra. Correção da revisão: abaixo de lg a barra é `fixed` na janela, de ponta a ponta, com
+  `<EspacoDaBarra />` no fim do fluxo (com `sticky` ela não subia além do topo do próprio bloco, e deitado ou a 320 px com
+  131% o botão nascia atrás do menu); `max-lg:my-0` (a margem do formulário somava 20 px ao `bottom`); a faixa se prolonga
+  por baixo do menu (sem a fresta onde as opções apareciam); com pouca altura a barra e o botão ficam mais baixos; no
+  computador a faixa transparente não recebe o clique (`pointer-events`), só o botão e o aviso.
+- **RM-20 a 320 px:** o ícone sai abaixo de sm e "Descanso" e "Depois: Série…" ficam só para o leitor de tela; com
+  `flex-wrap` e `grow`, onde não cabe (277 px, raiz 131%) os botões descem para a segunda linha em vez de vazar.
+- **RM-08:** no /entrar a moldura vai pronta no HTML e o miolo fica no Suspense com um esqueleto sem controle nenhum; no
+  beta sem nuvem o esqueleto repetia o título, o texto e o aviso reais (até a correção, abaixo). O conteúdo aparece no FCP (~0,7 s), mas o LCP
+  continua no fim da hidratação: o formulário troca o esqueleto por nós novos, e o aviso do formulário, já com a
+  Archivo, tem área 5% maior que o do esqueleto pintado com a fonte reserva (MEDIDO pela sonda
+  `M/mb/e2e-mb/lcp-probe-entrar.js`: 20.445 no FCP, 21.504 aos ~2,1 s). Não há o que cortar no JS do /entrar (164 KB
+  são a raiz comum a todas as telas). Caminho para a rodada seguinte: o formulário sem Suspense (ler `?modo` e `?perfil`
+  num efeito, como o /testar), para o HTML do servidor já ser o formulário; fica fora agora porque mexe no cadastro
+  (digitação antes da hidratação). "Formulário pronto" é a medida de uso (load.js, rota entrar). Correção da revisão: o
+  esqueleto não afirma título (só o aviso do beta como texto), porque "Comece agora" era errado para quem volta depois de
+  "Sair" e para quem tem sessão aberta; no beta local o formulário só monta com os "Perfis neste aparelho" já lidos (antes
+  a lista entrava por cima e empurrava o formulário, CLS 0,27); o `<main>` começa do topo abaixo de sm.
+- **RM-16:** sempre `justify-start`, sem `sm:justify-center`. Correção da integração: esqueleto e conteúdo com `key`
+  diferentes. Sem isso o React reaproveitava os nós do esqueleto e o navegador contava como deslocamento (MEDIDO no 1º
+  build: CLS 0,0549 em todos os estados).
+- **RM-22:** prop `dense` no Select (o `cx` só concatena e o px-3 do componente ganhava do px-2); grade com no máximo 3
+  colunas e `col-span-full`. **RM-23 E4:** consulta de container de 20rem sobre o conteúdo do item (a 24rem o botão
+  desceria também em 390 e 412). **RM-25:** o menu de baixo usa `env()` puro e não `px-safe`, para o retrato ficar
+  idêntico. **RM-17:** `min-w-11` nos links do rodapé; o espaço do FAQ foi compensado para manter a altura.
+- **Editor de ficha na casca (costura):** o aviso de uma vez (`enviada`, `salva`, `imprimir`) sai da URL sem apagar o
+  `?id=&pid=`; a guarda de "não salvo" compara caminho e busca (duas fichas dividem o caminho na casca).
+- **Prefetch (HIPÓTESE da B4 → MEDIDO):** /alunos com 20 alunos e sinal fraco dispara 3 prefetches de tela de aluno em
+  20 s (base: 2). Sem `prefetch={false}`.
+- **Medição de uso:** o id local do aluno (UUID aleatório, que já estava no caminho) passa para `?id=` no
+  `$current_url`; o `$pathname` vira `/alunos/ver`, menos detalhado. Nada de `?k=` nem `#`. Dois efeitos registrados na
+  revisão (sem evento nem propriedade nova): (1) o posthog-js manda $pageview só quando o caminho muda
+  (`capture_pageview: "history_change"`), então na casca trocar de ficha ou de aluno sem passar por outra tela não gera
+  $pageview (ex.: /alunos/ver/ficha?id=X&auto=1 → …&pid=P&enviada=1 perde a da ficha salva): funis de ficha contam
+  `program_generated`, `program_assigned` e `program_saved`, não $pageview (recusado ligar a busca no $pageview: daria
+  uma a cada troca de aba e a cada limpeza de parâmetro); (2) o desvio com recarga completa (/inicio e a primeira decisão
+  do painel) apaga a $pageview da página de abertura (ela não vive o load + 3 s): o contrato da M-A ("/hoje → /entrar dá
+  duas, na ordem") vira "uma $pageview por destino", e quem conta aberturas pelo ícone usa `$referrer` ∈ {`$direct`,
+  `/inicio`}.
+- **"Demonstração" com 36 px é falso positivo:** o tamanho sm é `h-9 pointer-coarse:h-11`; com toque (coarse) tem 44 px
+  (MEDIDO: alvos-home-entrar com coarse lista 0 alvos abaixo de 44 px no /entrar, fora o input de arquivo invisível).
+- **Itens que ficaram fora por decisão do re-escopo:** o leitor da dieta sob demanda na página inicial (gatilho: / acima
+  de 205 KB; ficou em 197,2 depois da correção) e a separação do lembrete de cópia no /alunos (as metas fecharam sem ela).
+
+### Kit de medição (fora do app)
+
+- **Guarda v3** (`M/mb/kit/guarda.js`): o servidor da M-B do 1º build desta integração (18:46–19:57, antes da retomada)
+  registrou 4 "Failed to proxy …/e?retry_count=1", isto é, 4 pedidos /ingest que escaparam da guarda v2 (nada saiu da
+  máquina: o DNS externo não resolve e o proxy de diagnóstico recusa tudo). Hipótese: a fila de reenvio do PostHog
+  enviada no pagehide, com a página fechando e o pedido interceptado liberado quando o alvo some. A v3 põe o bloqueio por
+  CDP em toda página antes de fechar página, contexto ou navegador, e guarda também popups. Depois dela, 0 pedido /ingest
+  chegou a qualquer servidor (logs com hora em `M/m-verif/server-mb-retomada.log` e `server-mb-base-retomada.log`).
+- **Cópias marcadas [M-B]** dos roteiros que leem `/alunos/<id>` (extrator que aceita `/alunos/ver?id=`), do cls.js com
+  os 4 estados do /abrir que faltavam (legado, solo, outro personal, "ver como"), do e2-grade, do e2-alt2 e do e9 (o e9
+  mede também o editor e o retrato), do verify-flows (servidor já no ar) e um cenário de deploy
+  (`M/mb/e2e-mb/estudo2-deploy-mb.car.js`: aparelho com o SW do cb53a90 e um treino em andamento recebe a M-B; e o
+  rollback). Os originais não foram tocados.
+- **Correção da revisão (kit, fora do app):** cópias novas em `M/mb/corretor` (driver, peso.sh, mb-markers-v3.js que lê as
+  22 telas, core.js e as cópias dos roteiros dos revisores); ajustes marcados, com o original salvo em `*.antes-corretor`,
+  em `M/mb/e2e-mb/pwa.js` e `kit/pwa.js` (CORE lido do sw.js), `kit/questionario.js` e `M/m-verif/junto-offline.js` (o
+  junto sem sinal pode terminar na página do aluno), `costura-sem-rede-mb.js` (marcador "demo-aluna-3", `navigator.onLine`
+  falso no caso A e o caso A2 com a rede ligada), `leitor-telas-novas-mb.js` (esqueleto do /entrar sem título) e
+  `estudo2-deploy-mb.car.js` (24 s na primeira reabertura: as recargas de 6,5 s nunca davam o gatilho do aquecimento).
+- **Execuções sobrepostas descartadas:** um agendador de pares extras disparou cedo no 4º build e rodou junto com o resto;
+  as saídas foram para `M/m-verif/out/sobrepostos-mb4/` e não entram em número nenhum. Tudo que vale foi medido em série.
+### Metas: base × M-B (MEDIDO depois da correção da revisão; tempos em pares intercalados, faixa das rodadas)
+
+Peso em KB gzip-6 antes do load (static-size.js, build final) e grafo (marcadores em todas as 22 telas pré-renderizadas,
+`M/mb/corretor/mb-markers-v3.js`, marcador do exemplo "demo-aluna-3"):
+
+| Rota | Base | M-B | Meta | Passou? |
+|---|---|---|---|---|
+| / | 223,2 | 197,2 | ≤ 205 | sim |
+| /entrar | 267,3 | 176,3 | ≤ 180 | sim |
+| /abrir | 260,4 | 212,6 | ≤ 215 | sim |
+| /questionario | 318,3 | 225,7 | ≤ 228 | sim |
+| /receber | 297,2 | 257,5 | ≤ 263 | sim |
+| /testar | 211,7 | 167,3 | ≤ 168 | sim (só o HTML; o exemplo baixa logo depois, ver /testar acima) |
+| /hoje | 290,7 | 261,7 | ≤ 275 | sim |
+| /sessao | 329,5 | 249,0 | ≤ 262 | sim |
+| /alunos | 323,5 | 299,9 | ≤ 307 | sim |
+| Regra de grafo | todas as rotas com exercícios, gerador, alimentos e exemplo; zod clássico em 7 | / alimentos e o leitor da dieta; /entrar, /testar e /inicio nada; /questionario só zod/mini; /abrir exercícios e zod/mini; /receber exercícios, questionário do personal e zod/mini; o exemplo em nenhuma das 22 telas (antes da correção: em /dieta, /evolucao e nas 3 cascas); nenhum posthog nem supabase | regra acima | sim |
+| Aquecimento (soma dos arquivos citados pelo CORE) | 643,7 (14 telas) | 648,4 nas mesmas 14; 775,5 nas 18 (antes da correção: 748,1 e 865,7) | não citado | — |
+
+Tempo (Android médio emulado; base 3570 × M-B; pares 1 e 2 no `II7t6R1TvNEK70X5phCK2`; o par 3, das metas que variaram
+mais de 10% entre rodadas, no build final):
+
+| Meta | Base | M-B | Alvo | Passou? |
+|---|---|---|---|---|
+| LCP /abrir | 2,43–2,48 s | 2,28–2,33 s (−6% nos dois pares) | ≤ 2,3 s | não, no limite (um par passa) |
+| LCP /questionario | 2,81–2,91 s | 2,33–2,35 s | ≤ 2,5 s | sim |
+| LCP /receber | 2,60–2,62 s | 2,42–2,49 s | ≤ 2,5 s | sim |
+| /entrar FCP · LCP | 2,28–2,31 · 2,28–2,31 s | 0,70–0,71 · 2,06–2,08 s | ≤ 1,2 · ≤ 2,0 s | FCP sim; LCP não (no limite) |
+| /testar FCP | 1,90–1,96 s | 0,69–0,70 s | ≤ 1,2 s | sim |
+| LCP / | 0,84–0,88 s | 0,89–0,93 s | ≤ 1,0 s | sim |
+| /testar até a lista do /alunos pronta | 3,59–3,63 s | 3,58–3,74 s (−2% e +4%) | ≤ base + 10% | sim |
+| Conversão /abrir → "Começar treino" (com SW) | 1,03–1,10 s (3 pares) | 0,85–0,95 s | ≤ base + 10% | sim |
+| Sinal fraco: série · menu · /hoje | 2,32–2,51 · 2,24–2,25 · 0,77–0,81 s | 2,33–2,39 · 2,20–2,25 · 0,72–0,73 s | ≤ base + 10% | sim |
+| Android médio + SW /hoje | 1,05–1,27 s (3 pares) | 1,00–1,25 s | ≤ base + 10% | sim |
+| INP da sessão (5 pares) | 96–152 ms | 104–144 ms | ≤ 200 ms | sim |
+| INP do questionário (5 pares) | 232–464 ms (mediana 248) | 144–352 ms (mediana 248) | ≤ 200 ms | não, já na base: o pior evento é quase sempre o "digita ano", que cai na carga do SDK de medição de uso (tarefa longa a load + 3,8 s, igual nas duas; sonda `inp-sonda-mb.js`) |
+| RM-09: /inicio como personal até a lista | — (404) | 0,86–0,98 s médio · 1,35–1,44 s sinal fraco | ≤ 1,5 · ≤ 4 s | sim |
+| RM-09: /hoje como personal até a lista | 1,75–1,78 médio · 3,88–4,06 s sinal fraco | 0,95–1,14 · 1,41–1,52 s | ≤ base − 1 s | sinal fraco sim; médio não (−0,6 a −0,8 s) |
+| RM-09: /hoje sem perfil até o /entrar pronto | 2,85–2,89 s | 1,86–1,93 s | ≤ 2,9 s | sim |
+| RM-13: aluno nunca aberto | sinal fraco 11,5–12,0 s; sem sinal não abre | 2,34–2,49 s; sem sinal abre (0,48–0,65 s) | ≤ 4 s; abre | sim |
+| RM-13: toque no aluno, Android médio | 0,59–0,67 s | 0,23–0,32 s | ≤ base | sim |
+| RM-13: m05 sem sinal (A tocado antes, B nunca aberto, C aberto por navegação completa) | só C abre; toque em B com sinal fraco 11,7–11,8 s | A, B e C abrem; B com sinal fraco 2,28 s | abre | sim |
+| Offline | 13/13; offline2 caso B falha; 14 de 14 do CORE | 13/13 + offline2 A, B e C; 18 de 18 do CORE (lista lida do cache) | 14/14; 18 de 18 | sim |
+| Questionário reabre sem sinal · junto sem sinal · colar sem sinal | sim · ok · ok | sim · ok (vai à página do aluno com as respostas gravadas) · ok | sim | sim |
+| CLS do /abrir (8 estados) | 0,091–0,235 | 0,0005 em todos | ≤ 0,05 | sim |
+| CLS /entrar e ?modo=criar (320, 360, 360 a 131%) | 0,006–0,055 | 0,0005–0,001 | ≤ 0,05 | sim |
+| CLS /entrar com "Perfis neste aparelho" | 0,23–0,27 | 0,0005–0,0009 | ≤ 0,05 (achado da revisão) | sim |
+
+Informativo (MEDIDO, sem meta): conversão sem SW 0,76–0,79 → 0,79–0,91 s (3 pares, +3% a +16%; sem o SW, o toque em
+"Salvar" baixa os arquivos do Hoje que antes vinham na raiz; abaixo da meta de 2,2 s). Bytes de verdade (antes da
+correção → depois; base): 1º acesso por /abrir em 30 s 1.272,5 → 1.081,4 KB (1.031,7); visitante da página inicial em
+30 s 1.346,2 → 1.132,2 KB (1.060,6), sem a latin-ext; /testar até a lista do /alunos 435,9 → 405,0 KB (373,2); /alunos →
+página do aluno 259,5 KB (269,9); /abrir até "Salvar" 256,9 KB (284,9); "Salvar" até o /hoje 365,8 KB (362,5);
+/hoje → /evolucao 14,9 KB (27,1). Prefetch de tela de aluno no /alunos com 20 alunos: 2 → 3.
+
+Ergonomia (MEDIDO, cópias em `M/mb/verif` e `M/mb/corretor/rev`, build final): RM-06 "Começar treino" inteiro em 320×568,
+360×612, 375×548, 277×569 e 360×740 com raiz 131%, aviso logo depois do cartão; com raiz 131% em alturas menores (botão a
+570–643 px): 0 px visível em 360×612 e 320×568 e 9 px em 360×667 (base: 0 px nos três; registrado abaixo). RM-07 botão
+inteiro no carregamento em 320, 360, 390 e 360 a 130% e, depois da correção, também em 667×375, 740×360, 844×390 com
+recorte e 320×568 a 131% (antes: 0 px nesses quatro); deitado sobram 91–121 px de conteúdo no carregamento e 147–162 px
+depois de rolar; erro de cota dentro da barra com role=alert; 0 controle tocável na fresta entre a faixa e o menu (antes:
+27 de 41 rolagens em 360×740); no computador e no tablet deitado nenhuma opção sob a faixa deixa de receber o clique.
+RM-14 1 valor por animação. RM-15 página de trás 400 → 400 (base 400 → 1418), foco no Nome e na busca do seletor do
+editor, foco de volta no Esc e no "Fechar"; o `<dialog>` não rola mais além do corpo em nenhum caso medido (base: 96 px a
+320×568 com 131%, 239 px em 740×360 com 131%, 12–19 px deitado); na troca de exercício da sessão o foco fica no "Fechar",
+como na base (cabem 7 itens sem teclado; base 8, porque os filtros cresceram para 44 px). RM-17 0 alvos < 44 px e 0 campos
+< 16 px em / e no /entrar (fora o input de arquivo invisível), sem rolagem horizontal a 320. RM-18 Enter no Nome não cria
+nem navega e leva ao WhatsApp nos dois formulários. RM-19 "102,5" inteiro em 360, 390 e 412 com raiz 112,5% e 131%; −/+
+em 360, 384 e 390. RM-20 rodapé no descanso 142 px em retrato (base 194), botões 52–53×44, 134–146 px úteis com teclado
+(base 82–94), paisagem 146; a 131% o relógio fica sozinho numa linha, rodapé de 249 px (base 254), 1 px útil com teclado
+(registrado abaixo). RM-22 0 cortes em 320, 360 e 390, 1 a 130% e em 277, 3 colunas em 360 e 412. RM-23 E4 coluna de
+210 px a 320 e 250 a 360 (base 97 e 137); E5 nome de 40 caracteres em 3 linhas a 320 sem palavra partida, 4 a 130%.
+RM-24 só `archivo-ptbr-v1.woff2` (51,1 KB) no primeiro acesso, sem preload, Ã Ç É na Archivo. RM-25 0 elementos sob o
+recorte de 47 px no /alunos e no editor (base 12 e 18), menu de baixo igual em retrato.
+
+Roteiros (MEDIDO, 3571, build final): kit e2e 60/63 nas cópias (beta 9/9, tester 9/10, tester2 4/7, tester3 7/7, pwa 4/4
+com o CORE lido do sw.js, questionario 27/27; as 4 falhas de tester e tester2 são as mesmas da base, de textos que a
+rodada 3 mudou de propósito); cópias da rodada 3 63/63 (beta, tester, tester2, pwa, leitor-de-tela 18/18,
+restaurar-dois-contextos; numa rodada o leitor-de-tela deu 17/18 por uma corrida do próprio roteiro no laço do −15s, e
+18/18 em duas repetições); caronas 9/9 cenários; estudo 2 das caronas 14 cenários PASS (r3-2 e o rollback pedem o build
+50b5d58 servido, como antes); leitor de tela nas telas novas 34/34; costura sem rede 21/21 (17 + 4 do caso novo com a
+rede ligada); verify-flows 6/6; cobertura do CORE 18/18. Cenário de deploy cb53a90 → M-B (aparelho aquecido pelo cb53a90
+com um treino em andamento): as 18 telas do CORE no cache já na primeira reabertura de 24 s depois do deploy (antes da
+correção: as 4 novas faltavam, pela trava de 6 h), rascunho intacto, o treino reabre com as 2 séries, nenhum chunk com
+404 (6/6); o rollback 6/6. Roteiros dos revisores nas cópias: f1 (transição), f2 (os 3 caminhos do personal novo), f3
+(deploy com 404), f5, gerar-alturas, gerar-fresta, fresta, barra-clique, cls-entrar, entrar-perfis-cls, troca-foco,
+casca-sem-id, erro-sem-rede-foco, aluno-scan e personal-scan (números acima e na correção da revisão).
+
+Privacidade (MEDIDO): o conjunto de `track(` e `reportError(` é o mesmo do cb53a90 (6 linhas mudadas, todas movidas ou
+com a condição trocada); priv.js nos dois builds: mesmas chaves por cenário (a única diferença, `anamnese_opened` só na
+base e `summary_viewed` só na M-B no p1, vem do Enter no Nome do RM-18), nenhum nome, WhatsApp, carga, "Senti dor",
+texto digitado, `#d=` ou `k=` nos corpos, 0 chave ph_ no questionário, nenhum host de fora. O id local do aluno aparece no
+`$current_url` nos dois (antes no caminho, agora em `?id=`). Kit: 5 pedidos /ingest chegaram ao servidor local da M-B às
+03:48:05, durante o roteiro questionario.js do kit e2e (POST /ingest/e?retry_count=1), apesar da guarda v3; nada saiu da
+máquina (o DNS externo não resolve: "getaddrinfo ENOTFOUND us.i.posthog.com"). HIPÓTESE: fila de reenvio do PostHog
+enviada com `keepalive` na troca de página, fora do route e do bloqueio por CDP. Nas outras execuções (todas as demais
+desta correção e as da integração), 0.
+
+### Correção da revisão adversarial (6 lentes)
+
+Cada achado foi conferido no código antes de mexer. Roteiros dos revisores rodados de novo a partir de cópias em
+`M/mb/corretor/rev` (os originais em `M/mb/rev` ficaram intocados).
+
+**Corrigidos**
+
+- **Offline 1 (média): depois do deploy, aluno guardado pelo endereço antigo deixava de abrir sem sinal.** No `activate`
+  do SW, faltando tela do CORE, a marca do aquecimento sai (o app deixa de travar 6 h); casca sem cópia e sem rede vai
+  (302) para a cópia do endereço antigo, se existir. MEDIDO (f1-transicao): aparelho aquecido no cb53a90 → M-B, sem
+  sinal, partida a frio, o aluno guardado como /alunos/<id> abre ("Beatriz Lima") e o nunca aberto também ("Juliana
+  Prado"); antes da correção, página offline nos dois. O 302 cobre o caso em que o aquecimento ainda não rodou (vitest).
+- **Offline 2 (média): personal novo não salvava sem sinal o questionário junto.** Módulos do junto pedidos ao abrir
+  (com rede, ocioso); pré-carga por papel; texto que se cumpre. MEDIDO (f2-precarga-papel): os 3 caminhos (página inicial
+  → /entrar 8 s; /entrar direto em menos e em mais de 20 s) salvam sem sinal e chegam à página do aluno com as respostas
+  gravadas (antes: o aviso de sem rede e 4 arquivos com 404 em dois deles; a base salvava nos três).
+- **Offline 3 (baixa): com rede, a falha de um `import()` dizia "precisa de internet".** Texto de recarregar com o botão
+  "Recarregar" (exemplo, restaurar, junto). MEDIDO (f3-deploy-import, emulação de deploy com 404 e HTML a 1,5 s): o aviso
+  certo, com o botão, com `navigator.onLine` verdadeiro. A emulação devolve 404 também depois de recarregar (o mesmo build
+  faz o papel dos dois), então o caminho do botão não dá para medir nela; ESTIMADO: no deploy de verdade, a resposta
+  atrasada da primeira tentativa já trocou a cópia da tela, e o "Recarregar" abre o build novo.
+- **Offline 4 (baixa): textos e caminhos sem sinal de antes do RM-13.** `telaAbreAgora(href)` (com rede sim; sem rede só
+  com a cópia do caminho em sr-pages) decide o fim do junto, o "Salvar depois" e o destino do cadastro. MEDIDO
+  (junto-offline do kit, ajustado): sem sinal, o junto vai à página do aluno com as respostas gravadas.
+- **Offline 5 (kit):** as cópias do pwa.js leem o CORE do sw.js (passam com 18 na M-B e 14 na base).
+- **Peso 1 (média): o que saiu da raiz voltava repetido em vários arquivos.** `experimental.turbopackChunking.
+  maxMergeChunkSize: 35000` no next.config.ts (padrão 200.000 bytes de código sem minificar). Testados 20.000, 30.000,
+  35.000 e 40.000 em builds isolados (MEDIDO): 20.000 e 30.000 passavam da meta do /testar (169,4 e 168,3 KB) e 20.000
+  também da do /abrir; 40.000 deixava o aquecimento das 18 telas em 807,9 KB; 35.000 fecha todas as metas com 775,5 KB
+  (era 865,7). Tabelas de alimentos e de exercícios num arquivo cada (eram 7 e 2). A atribuição antiga desta entrada para
+  o aumento ("4 telas novas e módulos que saíram da raiz") estava incompleta: cerca de metade do aumento nas mesmas 14
+  telas era repetição (ESTIMADO pela lente de peso). Contra a base, por fluxo: 1º acesso por /abrir +4,8%, visitante da
+  página inicial +6,7%, /testar até a lista +8,5%; /alunos → aluno e /abrir até "Salvar" abaixo da base.
+- **Peso 2 (média): demo.ts estático pela dica de CREF.** `demo-ids.ts`; regra nova no grafo.b1.test; marcadores em todas
+  as telas pré-renderizadas: o exemplo em nenhuma.
+- **Peso 5 (baixa): a validação do "Colar aqui" num arquivo que ninguém guardava.** O carregador mora em precarga.ts e a
+  pré-carga o pede para todo papel (o uso e a pré-carga pedem os mesmos arquivos).
+- **Peso 6 (baixa, anterior à M-B): a latin-ext (84 KB) no aquecimento de todo aparelho.** Fora do aquecimento.
+- **Ergonomia 1, regressão 3 e leitor 1 (média): a barra do "Gerar ficha".** `fixed` abaixo de lg com o espaço no fim do
+  fluxo, `max-lg:my-0`, faixa prolongada até o menu, versão baixa com pouca altura, `pointer-events` no computador.
+  Recusado: deixar a barra no fluxo deitado (o botão voltaria a ficar fora da tela). Números na ergonomia acima.
+- **Ergonomia 2 e regressão 2: /entrar com perfis e o título errado no esqueleto.** MEDIDO (entrar-perfis-cls, 3
+  rodadas): nenhum título errado à vista (base: "Comece agora" por 0,1–1,2 s), "Entrar" pronto em 2,06–2,08 s (base
+  2,59–2,61), CLS 0,0005 (base 0,2344).
+- **Ergonomia 6 (baixa, igual na base): o diálogo transbordava.** Coluna com teto, só o corpo rola, corpo `relative`.
+- **Ergonomia 7, em parte: filtros do seletor de exercícios com 44 px no toque.**
+- **Regressão 1 (média): a troca de exercício no treino abria o teclado.** `focarBusca={false}` na sessão.
+- **Leitor 2 (baixa): casca do aluno sem id na tela de erro.** MEDIDO (casca-sem-id): "Aluno não encontrado…" por
+  endereço e por navegação interna.
+- **Leitor 3 (baixa): foco no body depois da falha sem rede.** MEDIDO (erro-sem-rede-foco, com `navigator.onLine` falso):
+  depois da nova falha, foco em "Tentar de novo"; na demonstração, foco de volta no botão.
+- **Leitor, nota (anterior à M-B): o foco voltava a um botão fora da tela.** `devolverFoco` rola só o necessário.
+
+**Registrados para depois**
+
+- **Peso 4: o aquecimento leva telas do personal para todo aparelho** (171,3 KB, ESTIMADO pela lente). Mandar o papel no
+  "warm" e pular /alunos* e /receber para o aluno é barato, mas o aparelho que vira personal depois ficaria sem elas até a
+  marca mudar. Depois do piloto, com o dado de quantos aparelhos são só de aluno.
+- **Ergonomia 3: "Começar treino" a 131% em 360×612, 360×667 e 320×568** (números acima). Diminuir o título não basta
+  (falta mais de uma linha); pôr o botão antes do seletor A/B/C muda a leitura do cartão. Decidir com o passo 2 do §7.
+- **Ergonomia 5: barra de descanso a 131%** (números acima). Relógio menor e botões mais juntos mexem no RM-20 a 100%.
+- **Ergonomia 7, o −/+ da carga e das reps (32×46 px, igual na base).** Com `w-11` o −/+ sumiria em 360 px a 100%,
+  contra o aceite do RM-19. Escolha para o dono depois do §7.
+- **Privacidade 1 e 2:** registrados em "Medição de uso", acima.
+- **Kit: a guarda v3 deixou passar 5 pedidos /ingest uma vez** (Privacidade, acima). Próximo passo do kit: envolver o
+  `fetch` com `keepalive` para /ingest no script de início da guarda, sem tirar o corpo dos roteiros que o leem.
+
+**Recusados:** nenhum achado. Recusadas só as alternativas citadas em cada item (barra no fluxo deitado, recarregar
+sozinho, $pageview com a busca).
+
+### Testes
+
+- `npx tsc --noEmit` limpo; `npx vitest run` com 134 arquivos e 2.632 testes (MEDIDO depois da correção da revisão).
+- Mudaram de asserção: `aquecimento.test.ts` (o CORE de 14 para 18 e o texto "18 telas"); `next-steps.test.ts` (3) e
+  `student-form-state.test.ts` (1), que comparam as URLs pelo rotas.ts (RM-13). Na correção da revisão, por decisão
+  registrada acima: `questionario-form.b1` (texto do junto sem rede e o aviso com "Recarregar"), `backup-restore.b1` e
+  `app-context.exemplo` (o texto sem rede só com `navigator.onLine` falso), `primeiro-acesso.b3` (o esqueleto do /entrar
+  sem título; o formulário espera os perfis; `justify-start`; o "Recarregar" do /testar), `testar-exemplo.mb` (o import),
+  `ui.mb` (o diálogo em coluna), `program-generator.mb` (a barra `fixed`), `correcao-revisao.r3` (a classe do `<main>`
+  do /entrar) e `precarga.test` (a validação do colar entre os módulos de todo papel).
+- Só o caminho ou o import mudou: history-view.c2, domain.test, transfer.test, local.cota.c5, questionario-apagar,
+  report.r3, session-telas.r3 e volume-paridade.
+- Novos: rotas, destino-inicial, grafo.mb, grafo.b1 (com a regra da integração e a do demo-ids), custom-registry, precarga,
+  app-context.exemplo, colar-link.b1, backup-restore.b1, questionario-form.b1, demo-button.b1, zod-mini.b1, ui.mb,
+  program-generator.mb, student-form.mb, program-editor.mb, visual.mb, hoje-ordem.b3, primeiro-acesso.b3,
+  sessao-academia.b3, aluno.b4, testar-exemplo.mb e, na correção, correcao-revisao.mb (telaAbreAgora, foco do seletor na
+  sessão, foco do DemoButton, carregador do colar, falha-de-carga) e casos novos em aquecimento (marca apagada no
+  activate, 302 para a cópia antiga, latin-ext fora do aquecimento), precarga (pré-carga por papel), ui.mb (foco de volta
+  rolando) e aluno.b4 (casca sem id).
+
+### Depois do roteiro do dono (spec-m §7)
+
+Entram aqui: M3-1 ("o que chegou = o que foi feito", com as duas versões da Conta); M3-2 (os três tetos do localStorage
+medidos com a página descartável `M/mb/m3-2-teto-localstorage.html`, numa origem de teste: Safari do iPhone, app
+instalado no iPhone e Chrome do Android; a constante do R4-02 usa o menor; no Chromium do computador a página mede
+5.242.880 caracteres, com "a" e com "ç", e apaga tudo no fim); M3-3 (a ficha comparável preenchida); o resultado do
+iPhone no silencioso.
+
 ## Registro de releases
 
 Uma linha por publicação em produção, inclusive rollback (formato do checklist de release da rodada 3). O deployment vai

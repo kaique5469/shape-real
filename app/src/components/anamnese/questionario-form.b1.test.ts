@@ -11,7 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/app-context", () => ({ useApp: () => ({ repo: {} }) }));
 vi.mock("@/lib/analytics", () => ({ reportError: vi.fn(), track: vi.fn() }));
 
-const { TEXTO_JUNTO_SEM_REDE, erroDoJunto, modulosDoJunto } = await import("./questionario-form");
+const { TEXTO_JUNTO_RECARREGAR, TEXTO_JUNTO_SEM_REDE, erroDoJunto, modulosDoJunto } = await import("./questionario-form");
 const { DataError } = await import("@/lib/data/repository");
 
 const fonte = readFileSync(path.resolve(__dirname, "questionario-form.tsx"), "utf8");
@@ -24,8 +24,10 @@ function corpo(nome: string): string {
 }
 
 describe("modo junto sem os módulos (sem rede)", () => {
-  it("modulosDoJunto: import que falha → DataError de rede com o texto; o próximo toque tenta de novo", async () => {
-    expect(TEXTO_JUNTO_SEM_REDE).toBe("Suas respostas estão guardadas neste rascunho. Para concluir sem internet, abra Alunos uma vez com internet.");
+  it("modulosDoJunto: import que falha sem rede → DataError de rede com o texto; o próximo toque tenta de novo", async () => {
+    // Revisão da M-B: o texto anterior ("abra Alunos uma vez com internet") não se cumpria.
+    expect(TEXTO_JUNTO_SEM_REDE).toBe("Suas respostas estão guardadas neste rascunho. Toque em salvar de novo quando a internet voltar.");
+    vi.stubGlobal("navigator", { onLine: false });
     let vezes = 0;
     const modulos = { ficha: {}, receber: {}, conferir: {} } as Awaited<ReturnType<typeof modulosDoJunto>>;
     const carregar = vi.fn(async () => {
@@ -38,6 +40,24 @@ describe("modo junto sem os módulos (sem rede)", () => {
     expect((erro as InstanceType<typeof DataError>).message).toBe(TEXTO_JUNTO_SEM_REDE);
     expect(erroDoJunto(erro)).toBe("semRede");
     await expect(modulosDoJunto(carregar)).resolves.toBe(modulos);
+    vi.unstubAllGlobals();
+  });
+
+  it("revisão da M-B: com a rede ligada (sinal que caiu, app atualizado), o texto não diz 'sem internet' e pede para recarregar", async () => {
+    vi.stubGlobal("navigator", { onLine: true });
+    const erro = await modulosDoJunto(async () => {
+      throw new TypeError("Failed to fetch dynamically imported module");
+    }).catch((e: unknown) => e);
+    vi.unstubAllGlobals();
+    expect((erro as InstanceType<typeof DataError>).message).toBe(TEXTO_JUNTO_RECARREGAR);
+    expect(TEXTO_JUNTO_RECARREGAR).toBe("Suas respostas estão guardadas neste rascunho. Toque em Recarregar e salve de novo.");
+    expect(erroDoJunto(erro)).toBe("recarregar");
+    // O aviso com "Recarregar" (o app instalado não tem o botão do navegador).
+    expect(fonte).toMatch(/function AvisoDoJunto[\s\S]*?erro === "recarregar" \? \(\s*<div>\s*<BotaoRecarregar \/>/);
+  });
+
+  it("revisão da M-B: no junto, os módulos de salvar começam a baixar ao abrir, com rede, em ocioso (pelos carregadores da pré-carga)", () => {
+    expect(fonte).toMatch(/if \(modo !== "junto" \|\| semRedeAgora\(\)\) return;[\s\S]*?void carregarJunto\(\)\.catch\(\(\) => \{\}\);\s*void carregarResumoDoJunto\(\)\.catch\(\(\) => \{\}\);[\s\S]*?requestIdleCallback\(pedir/);
   });
 
   it("erroDoJunto: a gravação que falhou (cota, por exemplo) continua 'Não deu para salvar'", () => {
@@ -59,7 +79,8 @@ describe("modo junto sem os módulos (sem rede)", () => {
   });
 
   it("os avisos das duas telas do junto mostram o texto de rede quando é o caso", () => {
-    expect(fonte.match(/erroSalvar === "semRede" \? TEXTO_JUNTO_SEM_REDE : QTEXTO\.erroSalvar/g)).toHaveLength(2);
+    expect(fonte).toMatch(/erro === "semRede" \? TEXTO_JUNTO_SEM_REDE : erro === "recarregar" \? TEXTO_JUNTO_RECARREGAR : QTEXTO\.erroSalvar/);
+    expect(fonte.match(/<AvisoDoJunto erro=\{erroSalvar\}/g)).toHaveLength(2);
   });
 
   it("nenhum import estático do que é só do personal (o aluno do link não baixa)", () => {

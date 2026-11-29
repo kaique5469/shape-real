@@ -33,9 +33,14 @@ interface Props {
   recent?: string[];
   /** Linha logo abaixo do título (ex.: na troca durante o treino, "A ficha do seu personal não muda."). */
   hint?: ReactNode;
+  /**
+   * Foco na busca ao abrir (padrão). Na sessão, false (correção da revisão da M-B): o aluno com o aparelho ocupado quer ver
+   * a lista, não o teclado cobrindo dois terços dela; o foco fica no "Fechar", como antes do RM-15.
+   */
+  focarBusca?: boolean;
 }
 
-export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exercício", multi = false, recent, hint }: Props) {
+export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exercício", multi = false, recent, hint, focarBusca = true }: Props) {
   const { user, repo, refreshCustom, customVersion } = useApp();
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<MuscleGroup | null>(null);
@@ -119,7 +124,7 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
           {hint ? <p className="-mt-1 mb-3 text-sm text-steel">{hint}</p> : null}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-steel" aria-hidden />
-            <Input autoFocus data-autofocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: supino, remada, agachamento…" className="pl-9" aria-label="Buscar exercício" />
+            <Input autoFocus={focarBusca} data-autofocus={focarBusca} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: supino, remada, agachamento…" className="pl-9" aria-label="Buscar exercício" />
           </div>
           <div className="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1">
             {[null, ...(Object.keys(GROUP_LABEL) as MuscleGroup[])].map((g) => (
@@ -128,7 +133,7 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
                 type="button"
                 onClick={() => setGroup(g)}
                 aria-pressed={group === g}
-                className={cx("h-9 shrink-0 rounded-full border px-3 text-sm font-semibold", group === g ? "border-iron bg-iron text-chalk" : "border-rule-strong bg-paper")}
+                className={cx("h-9 shrink-0 rounded-full border px-3 text-sm font-semibold pointer-coarse:h-11", group === g ? "border-iron bg-iron text-chalk" : "border-rule-strong bg-paper")}
               >
                 {g ? GROUP_LABEL[g] : "Todos"}
               </button>

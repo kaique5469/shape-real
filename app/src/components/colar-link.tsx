@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CircleAlert, ClipboardPaste, Smartphone } from "lucide-react";
 import { Button, cx } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
+import { carregarValidacaoDoColado } from "@/lib/precarga";
 import { packedFromText, pastedLinkHref, unpackData } from "@/lib/share-link";
 
 export const BAD_LINK = "Esse link não é do Shape Real ou veio cortado. Peça para reenviar.";
@@ -16,7 +17,8 @@ export interface ValidacaoDoColado {
 }
 
 const VALIDACAO: ValidacaoDoColado = {
-  ficha: () => import("@/lib/domain/transfer"),
+  // O mesmo carregador da pré-carga (precarga.ts): a pré-carga e o uso pedem os mesmos arquivos.
+  ficha: carregarValidacaoDoColado,
   questionario: () => import("@/lib/questionario-receber"),
 };
 

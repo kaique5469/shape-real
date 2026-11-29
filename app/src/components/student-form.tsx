@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { CircleAlert, Trash2 } from "lucide-react";
 import { Alert, Button, Dialog, Field, Input, Select, Textarea, cx, enterVaiPara } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
-import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/generator";
+import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/rotulos";
 import { maskPhone } from "@/lib/domain/format";
 import { ACTIVITY_LABEL } from "@/lib/domain/nutrition-base";
 import { consentFromCheckbox, consentMetric, hasHealthData } from "@/lib/domain/transfer";

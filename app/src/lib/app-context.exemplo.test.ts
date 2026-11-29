@@ -48,8 +48,9 @@ afterEach(() => {
 });
 
 describe("carregarExemplo", () => {
-  it("import que falha → DataError de rede com o texto; o próximo pedido tenta de novo (nada guardado)", async () => {
+  it("import que falha sem rede → DataError de rede com o texto; o próximo pedido tenta de novo (nada guardado)", async () => {
     vi.resetModules();
+    vi.stubGlobal("navigator", { onLine: false });
     const { carregarExemplo, TEXTO_EXEMPLO_SEM_REDE } = await import("./app-context");
     const { DataError } = await import("./data/repository");
     expect(TEXTO_EXEMPLO_SEM_REDE).toBe(TEXTO);
@@ -67,6 +68,17 @@ describe("carregarExemplo", () => {
     await expect(carregarExemplo(importar)).resolves.toBe(falsoModulo);
     expect(importar).toHaveBeenCalledTimes(2);
   });
+
+  it("revisão da M-B: com a rede ligada (sinal que caiu, ou o app atualizado e o arquivo antigo fora do servidor), não diz 'precisa de internet'", async () => {
+    vi.resetModules();
+    vi.stubGlobal("navigator", { onLine: true });
+    const { carregarExemplo, TEXTO_EXEMPLO_RECARREGAR } = await import("./app-context");
+    expect(TEXTO_EXEMPLO_RECARREGAR).toBe("Não deu para baixar o exemplo. Toque em Recarregar e tente de novo.");
+    const erro = await carregarExemplo(async () => {
+      throw new TypeError("Failed to fetch dynamically imported module");
+    }).catch((e: unknown) => e);
+    expect((erro as Error).message).toBe(TEXTO_EXEMPLO_RECARREGAR);
+  });
 });
 
 /** Monta o AppProvider no servidor e devolve o valor do contexto (as funções do useCallback já existem no render). */
@@ -82,8 +94,9 @@ async function contexto() {
 }
 
 describe("startDemo e startTester sem o exemplo no aparelho", () => {
-  it("o import de data/demo falha → DataError com o texto, e nada é gravado no aparelho", async () => {
+  it("o import de data/demo falha sem rede → DataError com o texto, e nada é gravado no aparelho", async () => {
     vi.resetModules();
+    vi.stubGlobal("navigator", { onLine: false });
     vi.doMock("@/lib/data/demo", () => {
       throw new TypeError("Failed to fetch dynamically imported module");
     });

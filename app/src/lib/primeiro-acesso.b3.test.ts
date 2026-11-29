@@ -29,6 +29,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: () => undefined, replace: (u: string) => estado.replace.push(u) }),
 }));
 vi.mock("@/lib/app-context", () => ({
+  TEXTO_EXEMPLO_RECARREGAR: "Não deu para baixar o exemplo. Toque em Recarregar e tente de novo.",
+  carregarExemplo: async () => ({}),
   useApp: () => estado.app,
   localRepo: { listLocalProfiles: () => [], getProfile: async () => null, getDiet: async () => null, getProgram: async () => null },
 }));
@@ -79,12 +81,15 @@ afterEach(() => {
 });
 
 describe("RM-08: /entrar com HTML útil", () => {
-  it("o fallback do Suspense sai no HTML: título e texto do beta, sem nenhum campo nem botão", () => {
+  it("o fallback do Suspense sai no HTML: o aviso do beta, sem nenhum campo nem botão, e sem afirmar um título", () => {
     const h = renderToStaticMarkup(createElement(EntrarPage));
     const e = esqueleto(h, "entrar");
     expect(e).not.toMatch(CONTROLES);
-    expect(texto(e)).toContain("Comece agora");
-    expect(texto(e)).toContain("Sem cadastro: seus dados ficam neste celular.");
+    // Revisão da M-B: "Comece agora" é errado para quem volta depois de "Sair" (perfis neste aparelho) e para quem tem
+    // sessão aberta: título e texto de apoio em esqueleto.
+    expect(texto(e)).not.toContain("Comece agora");
+    expect(texto(e)).not.toContain("Sem cadastro: seus dados ficam neste celular.");
+    expect(e).not.toMatch(/<h1\b/);
     // O aviso do beta (o maior texto da tela) igual ao do formulário.
     expect(texto(e)).toContain("Seus dados ficam salvos neste aparelho.");
     expect(texto(e)).toContain("Quer só dar uma olhada?");
@@ -109,16 +114,34 @@ describe("RM-08: /entrar com HTML útil", () => {
     expect(texto(e)).not.toContain("Seus dados ficam salvos neste aparelho.");
   });
 
-  it("montado (busca disponível), o formulário substitui o esqueleto e mostra o mesmo título e o mesmo aviso", () => {
+  it("revisão da M-B: no beta local, montado com a busca, o formulário ainda espera os perfis lidos (o esqueleto fica)", () => {
     estado.suspenderBusca = false;
     estado.busca = new URLSearchParams("modo=criar&perfil=personal");
     estado.app = { ...appBase, ready: true };
+    // No servidor os efeitos não rodam: os "Perfis neste aparelho" não foram lidos, então nada de formulário ainda (ele
+    // aparecia sem a lista e ela entrava por cima, empurrando o formulário: CLS 0,27 a 320 px, MEDIDO).
+    const h = renderToStaticMarkup(createElement(EntrarPage));
+    expect(h).toContain('data-esqueleto="entrar"');
+    expect(h).not.toMatch(/<input\b/);
+    expect(fonte("app/entrar/page.tsx")).toMatch(/if \(local && \(!ready \|\| user \|\| perfis === null\)\) return <EsqueletoEntrar \/>;/);
+  });
+
+  it("com a nuvem (sem perfis locais para ler), montado, o formulário substitui o esqueleto", () => {
+    estado.suspenderBusca = false;
+    estado.busca = new URLSearchParams("modo=criar&perfil=personal");
+    estado.app = { ...appBase, ready: true, cloudAvailable: true, mode: "supabase" };
     const h = renderToStaticMarkup(createElement(EntrarPage));
     expect(h).not.toContain('data-esqueleto="entrar"');
     expect(h).toMatch(/<input\b/);
-    expect(texto(h)).toContain("Comece agora");
-    expect(texto(h)).toContain("Seus dados ficam salvos neste aparelho. Faça uma cópia de segurança em Conta para levar a outro celular.");
-    expect(texto(h)).toContain("Ao continuar você aceita os termos");
+    expect(texto(h)).toContain("Crie sua conta");
+  });
+
+  it("revisão da M-B: o <main> do /entrar começa do topo no celular e só centraliza a partir de sm", () => {
+    const h = renderToStaticMarkup(createElement(EntrarPage));
+    const main = h.match(/<main\b[^>]*class="([^"]*)"/)![1]!;
+    expect(main).toContain("justify-start");
+    expect(main).toContain("sm:justify-center");
+    expect(main.split(/\s+/)).not.toContain("justify-center");
   });
 
   it("o redirecionamento depois de entrar usa a regra única (destinoInicial), com o convite pendente antes", () => {
@@ -150,8 +173,11 @@ describe("RM-08: /testar com HTML útil", () => {
     expect(f).toContain('.catch((e: unknown) => setError(e instanceof DataError && e.message ? e.message : ERRO_DO_NAVEGADOR));');
     expect(f).toContain("<Alert tone=\"error\">{error}</Alert>");
     // "Tentar de novo" tenta de novo na própria tela (sem recarregar: sem rede, o recarregar cairia na página offline).
-    expect(f).toMatch(/onClick=\{\(\) => \{\s*started\.current = false;\s*setError\(null\);\s*setTentativa\(\(t\) => t \+ 1\);/);
-    expect(f).not.toContain("location.reload()");
+    // Revisão da M-B: com a rede ligada (o texto de recarregar), o botão vira "Recarregar" e recarrega; e o foco volta a
+    // ele quando o erro reaparece depois de uma tentativa.
+    expect(f).toMatch(/onClick=\{\(\) => \{\s*if \(recarregar\) return window\.location\.reload\(\);\s*started\.current = false;\s*setError\(null\);\s*setTentativa\(\(t\) => t \+ 1\);/);
+    expect(f).toContain("const recarregar = error === TEXTO_EXEMPLO_RECARREGAR;");
+    expect(f).toMatch(/if \(error && tentativa > 0\) botao\.current\?\.focus\(\);/);
     expect(f).toMatch(/const ERRO_DO_NAVEGADOR =\s*"Não foi possível preparar o teste neste navegador\. Isso acontece em aba anônima ou quando o armazenamento do site está bloqueado\./);
     // O DataError da B1 é uma classe exportada (instanceof funciona) e o texto do exemplo sem rede é a mensagem dele.
     const e = new DataError("O exemplo precisa de internet na primeira vez. Conecte e tente de novo.", "network");

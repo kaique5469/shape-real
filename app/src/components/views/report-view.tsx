@@ -8,7 +8,7 @@ import { RecordMark } from "@/components/record-mark";
 import { Alert, Button, Empty, Field, Segmented, Skeleton, Textarea, cx } from "@/components/ui";
 import { reportError, track } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
-import { COACH_IDENTITY_HINT, needsCoachIdentity } from "@/lib/data/demo";
+import { COACH_IDENTITY_HINT, needsCoachIdentity } from "@/lib/data/demo-ids";
 import { coachSignature, signerFor } from "@/lib/domain/program-share";
 import { firstName, waLink, waPhone } from "@/lib/domain/format";
 import { todayISO } from "@/lib/domain/ids";

@@ -20,6 +20,13 @@ import { OCIOSO_LIMITE_MS, type ConexaoDoAparelho } from "./aquecimento";
 export const carregarRestauracao = () =>
   Promise.all([import("@/lib/transfer-client"), import("@/lib/domain/restauracao")]).then(([cliente, restauracao]) => ({ cliente, restauracao }));
 
+/**
+ * "Colar aqui" (colar-link.tsx, /entrar e Hoje): a validação do link da ficha e dos treinos. Todo papel. Correção da
+ * revisão da M-B: com o `import()` no próprio colar-link, o arquivo era outro (outro ponto de import) e ninguém o guardava;
+ * com sinal fraco, o toque em "Abrir" esperava esse arquivo chegar (na base vinha no pacote da tela).
+ */
+export const carregarValidacaoDoColado = () => import("@/lib/domain/transfer");
+
 /** Modo junto (questionario-form.tsx), para salvar: aplicar ao cadastro, comparar e "Conferir antes de salvar". Personal. */
 export const carregarJunto = () =>
   Promise.all([import("@/lib/domain/anamnese-ficha"), import("@/lib/questionario-receber"), import("@/components/anamnese/conferir-diferencas")]).then(
@@ -31,9 +38,12 @@ export const carregarResumoDoJunto = () => import("@/components/anamnese/resumo-
 
 export type Papel = "aluno" | "personal" | null;
 
-/** O que cada papel pré-carrega. Todo papel (visitante incluído): a restauração. Personal: os módulos do junto. */
+/**
+ * O que cada papel pré-carrega. Todo papel (visitante incluído): a restauração e a validação do "Colar aqui". Personal:
+ * também os módulos do junto.
+ */
 export function modulosDoPapel(papel: Papel): Array<() => Promise<unknown>> {
-  return papel === "personal" ? [carregarRestauracao, carregarJunto, carregarResumoDoJunto] : [carregarRestauracao];
+  return papel === "personal" ? [carregarRestauracao, carregarValidacaoDoColado, carregarJunto, carregarResumoDoJunto] : [carregarRestauracao, carregarValidacaoDoColado];
 }
 
 /**
@@ -77,22 +87,38 @@ export function bloqueioDaPrecarga(a: Pick<AmbienteDaPrecarga, "online" | "conex
   return null;
 }
 
-let feita = false;
+/** Até onde a pré-carga já foi neste carregamento: 0 nada; 1 a restauração (todo papel); 2 também o junto (personal). */
+let nivelFeito = 0;
+const nivelDoPapel = (papel: Papel) => (papel === "personal" ? 2 : 1);
+/** Carregadores já pedidos neste carregamento (o de restaurar não é pedido de novo quando o papel vira personal). */
+const pedidos = new Set<() => Promise<unknown>>();
+
+/** A pré-carga do personal (o nível mais alto) já foi pedida neste carregamento? O pwa.tsx para de conferir o papel. */
+export function precargaCompleta(): boolean {
+  return nivelFeito >= 2;
+}
 
 /**
- * Pede, em momento ocioso, os módulos sob demanda do papel. Uma vez por carregamento (a primeira chamada que passa das
- * travas); nunca com economia de dados, em rede 2g ou sem rede; nunca lança (uma falha só significa que o arquivo não
- * ficou guardado desta vez). Quem chama é o pwa.tsx, depois do pedido de aquecimento. `ambiente` só muda nos testes.
+ * Pede, em momento ocioso, os módulos sob demanda do papel. Uma vez por papel em cada carregamento (correção da revisão
+ * da M-B: antes era uma vez por carregamento, e quem chegava sem perfil e virava personal na mesma página nunca recebia
+ * os módulos do junto); nunca com economia de dados, em rede 2g ou sem rede; nunca lança (uma falha só significa que o
+ * arquivo não ficou guardado desta vez). Quem chama é o pwa.tsx, depois do pedido de aquecimento e a cada navegação
+ * seguinte enquanto o personal não foi pré-carregado. `ambiente` só muda nos testes.
  */
 export function precarregar(papel: Papel, ambiente?: AmbienteDaPrecarga): void {
   try {
-    if (feita) return;
+    const nivel = nivelDoPapel(papel);
+    if (nivel <= nivelFeito) return;
     const a = ambiente ?? ambienteDoNavegador();
     if (bloqueioDaPrecarga(a)) return;
-    feita = true;
+    nivelFeito = nivel;
     a.quandoOcioso(() => {
       try {
-        for (const carregar of (a.modulos ?? modulosDoPapel)(papel)) void carregar().catch(() => {});
+        for (const carregar of (a.modulos ?? modulosDoPapel)(papel)) {
+          if (pedidos.has(carregar)) continue;
+          pedidos.add(carregar);
+          void carregar().catch(() => {});
+        }
       } catch {
         /* nada: a pré-carga é só um adiantamento */
       }

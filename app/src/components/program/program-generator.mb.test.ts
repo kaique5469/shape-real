@@ -58,10 +58,22 @@ describe("RM-07 · barra fixa do gerador", () => {
   const html = renderToStaticMarkup(createElement(ProgramGenerator, { owner, onSaved: () => undefined }));
   const barra = barraEm(html);
 
-  it("o botão principal mora na barra 'sticky bottom-nav-safe', com fundo opaco no celular", () => {
-    expect(barra).toMatch(/class="[^"]*\bsticky bottom-nav-safe z-10\b[^"]*"/);
+  it("o botão principal mora na barra presa acima do menu, de ponta a ponta, com fundo opaco no celular", () => {
+    // Revisão da M-B: abaixo de lg, `fixed` na janela (com `sticky` ela não subia além do topo do próprio bloco, e
+    // deitado ou a 320 px com 131% o botão nascia atrás do menu); a partir de lg, `sticky` como antes.
+    expect(barra).toMatch(/class="[^"]*\bfixed inset-x-0 bottom-nav-safe z-10 px-safe max-lg:my-0 lg:sticky lg:inset-x-auto lg:bottom-4 lg:px-0\b[^"]*"/);
     expect(barra).toMatch(/class="[^"]*\bbg-chalk\b[^"]*"/);
+    // A faixa opaca vai até o menu (sem a fresta de ~13 px onde as opções apareciam e recebiam o toque).
+    expect(barra).toMatch(/class="[^"]*\bafter:absolute after:inset-x-0 after:top-full after:h-6 after:bg-chalk\b[^"]*"/);
+    // No computador a faixa é transparente: só o botão e o erro recebem o clique.
+    expect(barra).toMatch(/class="[^"]*\blg:pointer-events-none\b[^"]*\[&_button\]:pointer-events-auto|class="[^"]*\[&amp;_button\]:pointer-events-auto[^"]*\blg:pointer-events-none\b/);
+    expect(barra).not.toContain("-mx-4");
     expect(barra).toContain(">Gerar ficha</button>");
+  });
+
+  it("o espaço do tamanho da barra fica no fim do fluxo (só abaixo de lg), depois de 'Montar do zero' e da frase", () => {
+    const espaco = html.lastIndexOf('<div aria-hidden="true" class="h-[5.5rem] lg:hidden');
+    expect(espaco).toBeGreaterThan(html.indexOf("“Gerar ficha” monta uma base completa"));
   });
 
   it("'Montar do zero' e a frase ficam fora da barra, logo depois dela", () => {

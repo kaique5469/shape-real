@@ -304,7 +304,12 @@ function carregarSw(rede: Rede, clientes: Record<string, string> = {}) {
     });
     return { resposta: respondeu as Promise<Response> | null, esperas };
   };
-  return { caches, chamadas, mensagem, buscar, paginas: () => caches.open("sr-pages-v5"), arquivos: () => caches.open("sr-assets-v5") };
+  const ativar = async () => {
+    const esperas: Promise<unknown>[] = [];
+    ouvinte("activate")({ waitUntil: (p: Promise<unknown>) => void esperas.push(p) });
+    await Promise.all(esperas);
+  };
+  return { caches, chamadas, mensagem, buscar, ativar, paginas: () => caches.open("sr-pages-v5"), arquivos: () => caches.open("sr-assets-v5") };
 }
 
 const pendente = (init: Init | undefined) =>
@@ -382,6 +387,25 @@ describe("sw.js: warm() (RM-01)", () => {
     // Cada arquivo uma vez só, mesmo citado por todas as telas.
     const doBuild = sw.chamadas.filter((c) => c.url.startsWith("/_next/"));
     expect(new Set(doBuild.map((c) => c.url)).size).toBe(doBuild.length);
+  });
+
+  it("revisão da M-B: o aquecimento guarda a latin do app e deixa a latin-ext (84 KB, Ł, ő, ș…) para quando uma tela usar", async () => {
+    const cssDoApp = "@font-face{src:url(\"/fonts/archivo-latin-ext-v1.woff2\") format(\"woff2\")}@font-face{src:url(\"/fonts/archivo-ptbr-v1.woff2\") format(\"woff2\")}";
+    const sw = carregarSw(async (url) => {
+      const { pathname } = new URL(url);
+      if (pathname.endsWith(".css")) return resposta(cssDoApp, { contentType: "text/css" });
+      if (pathname.endsWith(".woff2")) return resposta("fonte", { contentType: "font/woff2" });
+      if (pathname.startsWith("/_next/")) return resposta("x", { contentType: "text/javascript" });
+      return resposta(html(pathname));
+    });
+    await sw.mensagem("warm");
+    const arquivos = (await sw.arquivos()).caminhos();
+    expect(arquivos).toContain("/fonts/archivo-ptbr-v1.woff2");
+    expect(arquivos).not.toContain("/fonts/archivo-latin-ext-v1.woff2");
+    expect(sw.chamadas.some((c) => c.url.includes("latin-ext"))).toBe(false);
+    // Uma tela que usou a latin-ext (guardar-esta com os arquivos que ela baixou) guarda a fonte.
+    await sw.mensagem({ tipo: "guardar-esta", path: "/alunos", assets: ["/fonts/archivo-latin-ext-v1.woff2"] });
+    expect((await sw.arquivos()).caminhos()).toContain("/fonts/archivo-latin-ext-v1.woff2");
   });
 
   it("CSS já guardado pelo guardar-esta (sem as fontes): o aquecimento guarda as fontes dele mesmo assim", async () => {
@@ -759,6 +783,40 @@ describe("sw.js: navegação interna e HTML com sinal fraco (RM-02)", () => {
     // Com cópia, a cópia; com rede, a rede (como qualquer tela).
     await (await sw.paginas()).put("/inicio", resposta("inicio guardado"));
     expect(await (await sw.buscar(pedido("/inicio", { mode: "navigate" })).resposta!).text()).toBe("inicio guardado");
+  });
+
+  it("revisão da M-B: casca sem cópia e sem rede vai para a cópia do endereço antigo, se o aparelho tem (vem do build anterior)", async () => {
+    const sw = carregarSw(() => Promise.reject(new TypeError("Failed to fetch")));
+    await (await sw.paginas()).put("/alunos/beatriz", resposta("aluno guardado no build anterior"));
+    await (await sw.paginas()).put("/alunos/beatriz/ficha/p1", resposta("ficha guardada no build anterior"));
+    await (await sw.paginas()).put("/treinos/m1", resposta("modelo guardado no build anterior"));
+    for (const [url, antigo] of [
+      ["/alunos/ver?id=beatriz", "/alunos/beatriz"],
+      ["/alunos/ver?id=beatriz&aba=ficha", "/alunos/beatriz"],
+      ["/alunos/ver/ficha?id=beatriz&pid=p1", "/alunos/beatriz/ficha/p1"],
+      ["/treinos/ver?id=m1", "/treinos/m1"],
+    ]) {
+      const res = await sw.buscar(pedido(url!, { mode: "navigate" })).resposta!;
+      expect(res.status, url).toBe(302);
+      expect(res.headers.get("Location"), url).toBe(`${ORIGEM}${antigo}`);
+    }
+    // Sem a cópia antiga (aluno nunca aberto), sem id ou ficha sem pid: a página de sem internet.
+    for (const url of ["/alunos/ver?id=nunca-aberto", "/alunos/ver", "/alunos/ver/ficha?id=beatriz", "/treinos/ver?id=outro"]) {
+      expect((await sw.buscar(pedido(url, { mode: "navigate" })).resposta!).status, url).toBe(503);
+    }
+  });
+
+  it("revisão da M-B: no activate, faltando tela do CORE, a marca do aquecimento sai (o app não trava 6 h); com todas, fica", async () => {
+    const sw = carregarSw(async () => resposta("x"));
+    const pages = await sw.paginas();
+    for (const p of CORE_ANTES_DA_MB) await pages.put(p, resposta(`${p} antigo`));
+    await pages.put("/hoje?aquecimento", resposta("/hoje antigo"));
+    await sw.ativar();
+    expect(await pages.match("/hoje?aquecimento")).toBeUndefined();
+    for (const p of CORE) await pages.put(p, resposta(`${p} novo`));
+    await pages.put("/hoje?aquecimento", resposta("/hoje novo"));
+    await sw.ativar();
+    expect(await (await pages.match("/hoje?aquecimento"))!.text()).toBe("/hoje novo");
   });
 
   it("HTML sem cópia e sem rede: página de sem internet", async () => {

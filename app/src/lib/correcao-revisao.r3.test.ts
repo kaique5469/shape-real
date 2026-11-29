@@ -146,7 +146,8 @@ describe("R3-20: foco e marcos para o leitor de tela", () => {
     expect(resumo).toContain('<main className="mx-auto max-w-xl px-5 pt-6">');
     expect(resumo).toContain("</main>");
     const entrar = fonte("app/entrar/page.tsx");
-    expect(entrar).toContain('<main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">');
+    // Revisão da M-B: do topo no celular, centralizado a partir de sm (só o caminho do justify mudou).
+    expect(entrar).toContain('<main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-start py-10 sm:justify-center">');
     expect(entrar.match(/<main\b/g)).toHaveLength(1);
   });
 

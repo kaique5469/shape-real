@@ -6,10 +6,8 @@ import type { Program, SystemId } from "@/lib/domain/types";
  * Portas de entrada do app (onboarding, primeira visita ao painel): regras puras, testadas sem rede.
  */
 
-/** O painel do personal foi aberto vindo do onboarding ou do link de teste? Aceita o nome novo e o antigo do parâmetro. */
-export function welcomeRequested(params: { get(name: string): string | null }): boolean {
-  return Boolean(params.get("bemvindo") || params.get("boasvindas"));
-}
+// M-B (integração, retomada): `welcomeRequested` mora em boas-vindas.ts (o /alunos usa só ela). Reexportada.
+export { welcomeRequested } from "./boas-vindas";
 
 /** Primeiro treino do sistema (A no ABC, U1 no Upper/Lower, Push no PPL): rótulo do botão final do onboarding. */
 export function firstDayKey(system: SystemId): string {

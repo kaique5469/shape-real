@@ -48,10 +48,23 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
       for (const key of await caches.keys()) if (key.startsWith("sr-") && key !== PAGES && key !== ASSETS) await caches.delete(key);
+      await esquecerAquecimentoIncompleto().catch(() => {});
       await self.clients.claim();
     })(),
   );
 });
+
+/**
+ * Correção da revisão da M-B: o CORE cresceu (as cascas e o /inicio) sem troca de VERSION. A marca do aquecimento do
+ * build anterior travava o app por 6 h (aquecimento.ts lê a marca), e até lá as cascas não estavam no aparelho. Faltando
+ * alguma tela do CORE, a marca sai: o próximo gatilho do app pede o aquecimento, que baixa as que faltam.
+ */
+async function esquecerAquecimentoIncompleto() {
+  const pages = await caches.open(PAGES);
+  if (!(await pages.match(MARCA_DO_AQUECIMENTO))) return;
+  const copias = await Promise.all(CORE.map((p) => pages.match(p)));
+  if (!copias.every(Boolean)) await pages.delete(MARCA_DO_AQUECIMENTO);
+}
 
 /**
  * Mantém o cache de arquivos perto de MAX_ASSETS sem apagar o que alguma tela guardada usa. Antes apagava pela ordem de
@@ -113,18 +126,47 @@ const OFFLINE_HTML = `<!doctype html><html lang="pt-BR"><head><meta charset="utf
 const offline = () => new Response(OFFLINE_HTML, { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } });
 
 /**
+ * Endereço antigo (rota [id]) da mesma tela de uma casca (M-B, RM-13): /alunos/ver?id=X → /alunos/X,
+ * /alunos/ver/ficha?id=X&pid=P → /alunos/X/ficha/P, /treinos/ver?id=P → /treinos/P. As rotas antigas desenham a mesma
+ * tela. null: não é casca, ou falta o id.
+ */
+function enderecoAntigo(url) {
+  const id = url.searchParams.get("id");
+  if (!id) return null;
+  const seg = (s) => encodeURIComponent(s);
+  if (url.pathname === "/alunos/ver") return `/alunos/${seg(id)}`;
+  if (url.pathname === "/treinos/ver") return `/treinos/${seg(id)}`;
+  if (url.pathname === "/alunos/ver/ficha") {
+    const pid = url.searchParams.get("pid");
+    return pid ? `/alunos/${seg(id)}/ficha/${seg(pid)}` : null;
+  }
+  return null;
+}
+
+/**
  * Sem cópia e sem rede. O /inicio (onde o app instalado abre, M-B RM-09) vai para o /hoje guardado, que manda cada um
  * para a sua tela: o aparelho que ainda não reaqueceu depois do deploy (o CORE ganhou o /inicio) abre o app mesmo assim,
- * em vez da página de sem internet. As outras telas: a página de sem internet.
+ * em vez da página de sem internet. Casca sem cópia (correção da revisão da M-B): o aparelho que vem do build anterior
+ * guardou o aluno ou a ficha pelo endereço antigo (/alunos/<id>); se essa cópia existe, vai para ela, e o aluno que abria
+ * sem sinal antes do deploy continua abrindo. As outras telas: a página de sem internet.
  */
-const semCopia = (path) => (path === "/inicio" ? Response.redirect(new URL("/hoje", self.location.origin).href, 302) : offline());
+async function semCopia(url, pages) {
+  if (url.pathname === "/inicio") return Response.redirect(new URL("/hoje", self.location.origin).href, 302);
+  const antigo = enderecoAntigo(url);
+  if (antigo) {
+    const copia = await pages.then((cache) => cache.match(antigo)).catch(() => undefined);
+    if (copia) return Response.redirect(new URL(antigo, self.location.origin).href, 302);
+  }
+  return offline();
+}
 
 /**
  * Tela (navegação completa). Devolve { resposta, fim }: `fim` mantém o service worker vivo até a resposta da rede,
  * mesmo atrasada, atualizar a cópia para a próxima abertura.
  */
 function page(request) {
-  const path = new URL(request.url).pathname;
+  const url = new URL(request.url);
+  const path = url.pathname;
   const pages = caches.open(PAGES);
   const network = fetch(request);
   // Este then é registrado antes de qualquer outro na mesma promessa: o clone acontece antes de a página ler o corpo.
@@ -138,7 +180,7 @@ function page(request) {
   const resposta = (async () => {
     // Cache com problema (armazenamento cheio ou bloqueado): segue só com a rede.
     const cached = await pages.then((cache) => cache.match(path)).catch(() => undefined);
-    if (!cached) return network.catch(() => semCopia(path));
+    if (!cached) return network.catch(() => semCopia(url, pages));
     // Com cópia guardada, a rede tem 400 ms para entregar o HTML inteiro: sinal fraco de academia não deixa a tela em
     // branco esperando. Conta até o fim do corpo, não só até o cabeçalho: com perda depois do primeiro pacote, o
     // cabeçalho chega e o corpo fica preso, e a cópia nunca era usada.
@@ -325,7 +367,9 @@ async function warm() {
 
 /**
  * Fontes citadas pelo CSS (url(...) do @font-face): não aparecem no HTML, então sem isto a primeira sessão sem rede
- * abria com a fonte reserva, mais larga, e cortava títulos a 360 px. Só latin e latin-ext (o app é pt-BR).
+ * abria com a fonte reserva, mais larga, e cortava títulos a 360 px. Só a latin (o app é pt-BR; correção da revisão da
+ * M-B: a latin-ext, 84 KB de Ł, ő, ș…, ia para todo aparelho no aquecimento; agora só quando uma tela a usa, pelo
+ * `asset()` ou pelo "guardar-esta").
  */
 async function fontsDoCss(css, cssUrl, assets) {
   for (const font of fontesDoCss(css, cssUrl)) {
@@ -337,7 +381,7 @@ async function fontsDoCss(css, cssUrl, assets) {
   }
 }
 
-/** Fontes .woff2 de mesma origem citadas num CSS, só latin e latin-ext. */
+/** Fontes .woff2 de mesma origem citadas num CSS, só a latin (sem latin-ext, vietnamese, cyrillic e afins). */
 function fontesDoCss(css, cssUrl) {
   const fontes = [];
   for (const ref of css.match(/url\(\s*["']?[^"')]+\.woff2[^"')]*["']?\s*\)/g) || []) {
@@ -349,7 +393,7 @@ function fontesDoCss(css, cssUrl) {
       continue;
     }
     if (font.origin !== self.location.origin) continue;
-    if (/vietnamese|cyrillic|greek|hebrew|math|symbols/.test(font.pathname)) continue;
+    if (/latin-ext|vietnamese|cyrillic|greek|hebrew|math|symbols/.test(font.pathname)) continue;
     fontes.push(font);
   }
   return fontes;

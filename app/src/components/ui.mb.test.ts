@@ -77,6 +77,14 @@ describe("RM-15 · devolverFoco (no Esc, no 'Fechar' e no fundo, o foco volta a 
     expect(quem.focos).toEqual([]);
   });
 
+  it("revisão da M-B: quem abriu e saiu da tela enquanto o diálogo estava aberto volta à vista (rola só o necessário)", () => {
+    const quem = Object.assign(abriu(), { rolagens: [] as (ScrollIntoViewOptions | undefined)[] });
+    (quem as unknown as { scrollIntoView: (o?: ScrollIntoViewOptions) => void }).scrollIntoView = (op) => void quem.rolagens.push(op);
+    expect(devolverFoco(quem, dialogo, doc(body))).toBe(true);
+    expect(quem.focos).toEqual([{ preventScroll: true }]);
+    expect(quem.rolagens).toEqual([{ block: "nearest" }]);
+  });
+
   it("o navegador já devolveu (o foco está em quem abriu): não mexe de novo", () => {
     const quem = abriu();
     expect(devolverFoco(quem, dialogo, doc(quem))).toBe(false);
@@ -87,7 +95,13 @@ describe("RM-15 · devolverFoco (no Esc, no 'Fechar' e no fundo, o foco volta a 
 describe("RM-15 · corpo do diálogo", () => {
   it("rola sozinho sem arrastar a página de trás, com altura em dvh", () => {
     const h = renderToStaticMarkup(createElement(Dialog, { open: false, onClose: () => undefined, title: "Adicionar aluno", children: createElement("p", null, "x") }));
-    expect(h).toContain('class="max-h-[75dvh] overflow-y-auto overscroll-contain p-5"');
+    // Revisão da M-B: o corpo ocupa o que sobra numa coluna com teto (cabeçalho + corpo nunca passam da janela; só o
+    // corpo rola), e no computador o teto continua ~75dvh + o cabeçalho.
+    expect(h).toContain('class="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-5"');
+    expect(h).toMatch(/<dialog[^>]*class="[^"]*\bmax-h-\[min\(calc\(100dvh-1\.5rem\),calc\(75dvh\+4\.5rem\)\)\][^"]*\bflex-col\b[^"]*\bopen:flex\b/);
+    // Nunca `flex` fixo: a folha do navegador (dialog:not([open]) { display: none }) perderia e o diálogo fechado apareceria.
+    expect(h).not.toMatch(/<dialog[^>]*class="(?:[^"]*\s)?flex(?:\s[^"]*)?"/);
+    expect(h).toContain('class="flex shrink-0 items-center justify-between gap-3 border-b border-rule px-5 py-3"');
     expect(h).not.toContain("75vh");
   });
 });

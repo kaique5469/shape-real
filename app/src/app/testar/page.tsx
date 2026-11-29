@@ -4,13 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/brand";
 import { Alert, Button } from "@/components/ui";
-import { useApp } from "@/lib/app-context";
+import { TEXTO_EXEMPLO_RECARREGAR, carregarExemplo, useApp } from "@/lib/app-context";
 import { saveTesterPass } from "@/lib/ai/client";
 import { DataError } from "@/lib/data/repository";
 
 /** Falha que não é DataError (storage bloqueado, aba anônima): o texto de sempre. */
 const ERRO_DO_NAVEGADOR =
   "Não foi possível preparar o teste neste navegador. Isso acontece em aba anônima ou quando o armazenamento do site está bloqueado. Abra o link em uma aba normal do Chrome ou do Safari.";
+
+// M-B (integração, retomada): o exemplo começa a baixar quando este arquivo roda, junto com a hidratação, e não só no
+// efeito depois do `ready` (o /testar só existe para abrir o exemplo; MEDIDO no build 4: /testar até a lista pronta
+// 9–12% mais lento que a base, pelo exemplo sob demanda). O startTester pede o mesmo import() e recebe o que já chegou.
+// Sem rede, a falha fica aqui em silêncio e o startTester mostra a mensagem honesta; o carregarExemplo não guarda a
+// falha, então "Tentar de novo" baixa de novo.
+if (typeof window !== "undefined") void carregarExemplo().catch(() => {});
 
 /**
  * Link de teste: entra direto no painel do personal, sem cadastro e sem formulário.
@@ -28,6 +35,16 @@ export default function TestarPage() {
   const [error, setError] = useState<string | null>(null);
   /** "Tentar de novo" tenta aqui mesmo: recarregar sem rede abriria a página offline do app, sem o botão. */
   const [tentativa, setTentativa] = useState(0);
+  const botao = useRef<HTMLButtonElement>(null);
+  /**
+   * Correção da revisão da M-B: o botão some durante a nova tentativa e o foco caía no body; quando o erro volta, o foco
+   * vai ao botão de novo (só depois de uma tentativa: na primeira falha, quem chega à tela ouve o aviso).
+   */
+  useEffect(() => {
+    if (error && tentativa > 0) botao.current?.focus();
+  }, [error, tentativa]);
+  /** Com a rede ligada (sinal que caiu, ou o app foi atualizado), tentar aqui falha igual: o botão recarrega a página. */
+  const recarregar = error === TEXTO_EXEMPLO_RECARREGAR;
 
   useEffect(() => {
     if (!ready || started.current) return;
@@ -47,14 +64,16 @@ export default function TestarPage() {
           <div className="mt-8 space-y-4 text-left">
             <Alert tone="error">{error}</Alert>
             <Button
+              ref={botao}
               className="w-full"
               onClick={() => {
+                if (recarregar) return window.location.reload();
                 started.current = false;
                 setError(null);
                 setTentativa((t) => t + 1);
               }}
             >
-              Tentar de novo
+              {recarregar ? "Recarregar" : "Tentar de novo"}
             </Button>
           </div>
         ) : (

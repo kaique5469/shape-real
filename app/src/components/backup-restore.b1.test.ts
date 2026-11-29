@@ -14,10 +14,12 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 const { RestoreBackupButton, TEXTO_RESTAURAR_SEM_REDE, modulosDaRestauracao } = await import("./backup-restore");
 const { DataError } = await import("@/lib/data/repository");
+const { TEXTO_RECARREGAR } = await import("@/lib/falha-de-carga");
 
 describe("modulosDaRestauracao", () => {
-  it("import que falha → DataError de rede com o texto honesto (e o próximo toque tenta de novo)", async () => {
+  it("import que falha sem rede → DataError de rede com o texto honesto (e o próximo toque tenta de novo)", async () => {
     expect(TEXTO_RESTAURAR_SEM_REDE).toBe("Para restaurar sem internet, abra esta tela uma vez com internet.");
+    vi.stubGlobal("navigator", { onLine: false });
     let vezes = 0;
     const modulos = { cliente: {}, restauracao: {} } as Awaited<ReturnType<typeof modulosDaRestauracao>>;
     const carregar = vi.fn(async () => {
@@ -30,6 +32,17 @@ describe("modulosDaRestauracao", () => {
     expect((erro as InstanceType<typeof DataError>).message).toBe(TEXTO_RESTAURAR_SEM_REDE);
     expect((erro as InstanceType<typeof DataError>).code).toBe("network");
     await expect(modulosDaRestauracao(carregar)).resolves.toBe(modulos);
+    vi.unstubAllGlobals();
+  });
+
+  it("revisão da M-B: com a rede ligada, o texto pede para recarregar (não diz 'sem internet')", async () => {
+    vi.stubGlobal("navigator", { onLine: true });
+    const erro = await modulosDaRestauracao(async () => {
+      throw new TypeError("Failed to fetch dynamically imported module");
+    }).catch((e: unknown) => e);
+    vi.unstubAllGlobals();
+    expect((erro as InstanceType<typeof DataError>).message).toBe(TEXTO_RECARREGAR);
+    expect(TEXTO_RECARREGAR).toBe("Não deu para carregar esta parte do app. Toque em Recarregar e tente de novo.");
   });
 
   it("com rede, carrega os módulos de verdade (lerCopia, planejarRestauracao, restoreBackup, textos do plano)", async () => {

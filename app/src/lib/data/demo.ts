@@ -8,6 +8,9 @@ import { buildDietTemplate, targetsForProfile } from "@/lib/domain/nutrition-bas
 import { detectPRs, loadIncrement, sessionVolume } from "@/lib/domain/progression";
 import type { BodyMetric, Goal, Implement, Level, MuscleGroup, Profile, Program, Session, SystemId } from "@/lib/domain/types";
 import type { LocalRepository } from "./local";
+import { DEMO_ATHLETE_ID, DEMO_COACH_ID, TESTER_COACH_ID } from "./demo-ids";
+
+export { COACH_IDENTITY_HINT, DEMO_ATHLETE_ID, DEMO_COACH_ID, TESTER_COACH_ID, needsCoachIdentity } from "./demo-ids";
 
 /**
  * Dados de demonstração (sintéticos, rotulados na interface): permitem experimentar
@@ -214,8 +217,7 @@ async function seedAthlete(
   return p;
 }
 
-export const DEMO_ATHLETE_ID = "demo-atleta";
-export const DEMO_COACH_ID = "demo-personal";
+// Ids e dica do personal de exemplo: moram em demo-ids.ts (sem import de valor) e são reexportados daqui.
 
 // ───────────────────────── Questionário dos exemplos (respostas fictícias) ─────────────────────────
 
@@ -413,25 +415,6 @@ export async function seedDemo(repo: LocalRepository, role: "athlete" | "coach")
   return DEMO_COACH_ID;
 }
 
-/**
- * Ambiente de teste para personais: entra direto como personal, sem cadastro, com
- * três alunos de exemplo (marcados como exemplo e removíveis) para ver o painel vivo.
- */
-export const TESTER_COACH_ID = "teste-personal";
-
-/** Convite para o personal de exemplo (/testar e demonstração) assinar o que envia. */
-export const COACH_IDENTITY_HINT = "Coloque seu nome e CREF em Conta";
-
-/**
- * Mostra o convite de nome e CREF: personal ainda com o nome provisório "Personal" (o perfil do /testar nasce
- * assim) ou perfil de exemplo sem CREF. Um personal de verdade que só não informou o CREF não é cobrado.
- */
-export function needsCoachIdentity(p: Pick<Profile, "id" | "role" | "name" | "cref"> | null | undefined): boolean {
-  if (!p || p.role !== "coach") return false;
-  const name = p.name.trim();
-  if (!name || name === "Personal") return true;
-  return (p.id === TESTER_COACH_ID || p.id === DEMO_COACH_ID) && !p.cref?.trim();
-}
 
 export async function seedTester(repo: LocalRepository): Promise<string> {
   if (await repo.getProfile(TESTER_COACH_ID)) {

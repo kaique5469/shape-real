@@ -35,7 +35,9 @@ export default function EntrarPage() {
           <Logo />
         </Link>
         {/* R3-20 (correção da revisão): marco principal para o leitor de tela; o logo fica fora, como cabeçalho. */}
-        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
+        {/* Correção da revisão da M-B: do topo no celular (como o /abrir no RM-16); centralizado, a troca do esqueleto pelo
+            formulário (de altura diferente, com letra grande ou com os perfis) mexia no conteúdo todo. */}
+        <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-start py-10 sm:justify-center">
           <Suspense fallback={<EsqueletoEntrar />}>
             <Entrar />
           </Suspense>
@@ -68,26 +70,18 @@ export default function EntrarPage() {
 /**
  * Esqueleto do /entrar (RM-08), no HTML do servidor. Nenhum campo nem botão de verdade: ele é descartado quando o
  * formulário monta, e o que alguém digitasse aqui se perderia. Mesma estrutura e altura do formulário com ?modo=criar
- * (a entrada mais comum, pelos botões da página inicial), para o conteúdo centralizado não pular quando ele entra. No
- * beta sem nuvem, o título, o texto de apoio e o aviso são os mesmos que o formulário mostra ao montar (os "Perfis neste
- * aparelho" continuam lidos depois de montar). Com a nuvem, o título depende do modo: fica em esqueleto.
+ * (a entrada mais comum, pelos botões da página inicial). Título e texto de apoio ficam em esqueleto em todo modo
+ * (correção da revisão da M-B): "Comece agora" é errado para quem volta depois de "Sair" (perfis neste aparelho) e para
+ * quem tem sessão aberta e só passa por aqui; o aviso do beta sem nuvem é verdade em todo estado local e segura o texto
+ * no HTML (FCP). No beta local, o formulário também espera os perfis serem lidos (`Entrar`).
  */
 function EsqueletoEntrar() {
   const local = !supabaseConfigured();
   return (
     <div aria-busy="true" data-esqueleto="entrar">
-      {local ? (
-        <>
-          <h1 className="plate-type text-[2rem] leading-tight">Comece agora</h1>
-          <p className="mt-2 text-steel">Sem cadastro: seus dados ficam neste celular. Leva menos de um minuto.</p>
-        </>
-      ) : (
-        <>
-          <Skeleton className="h-10 w-48" />
-          <Skeleton className="mt-2 h-6 w-64 max-w-full" />
-          <Skeleton className="mt-6 h-11" />
-        </>
-      )}
+      <Skeleton className="h-10 w-48" />
+      <Skeleton className="mt-2 h-12 w-72 max-w-full" />
+      {local ? null : <Skeleton className="mt-6 h-11" />}
       <div className="mt-6 space-y-4">
         {/* "Como você vai usar": rótulo e os dois cartões (Eu treino / Sou personal). */}
         <div>
@@ -225,6 +219,11 @@ function Entrar() {
       setBusy(false);
     }
   }
+
+  // Correção da revisão da M-B: no beta local, o formulário só monta com os "Perfis neste aparelho" já lidos. Antes ele
+  // aparecia sem eles e a lista entrava por cima, empurrando o formulário ~270 px (CLS 0,27 a 320 px, MEDIDO): o toque
+  // mirado num cartão caía em "Continuar como…". Com sessão aberta (indo para a tela dela), também o esqueleto.
+  if (local && (!ready || user || perfis === null)) return <EsqueletoEntrar />;
 
   return (
     <>

@@ -1125,6 +1125,7 @@ function Sessao() {
         open={picker || Boolean(swapUid)}
         title={swapUid ? swapCopy(origin).label : "Adicionar exercício"}
         hint={swapUid ? swapCopy(origin).hint : null}
+        focarBusca={false}
         onClose={() => {
           setPicker(false);
           setSwapUid(null);

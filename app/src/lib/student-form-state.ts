@@ -183,16 +183,17 @@ export function rascunhoRapido(f: Pick<FormState, "name" | "phone">): { name: st
 /**
  * Destino depois de salvar (spec §5.1). Preencher agora → `/questionario?aluno={id}` (no CORE do service worker:
  * abre também sem rede). WhatsApp → página do aluno com o pedido aberto; Depois e formulário completo → página do
- * aluno. Sem rede, a página do aluno (rota dinâmica, fora do CORE) não abre: fica em /alunos com o aviso.
+ * aluno. `paginaAbre`: a página do aluno abre agora (com rede, ou sem rede com a casca guardada pelo SW; quem chama usa
+ * `telaAbreAgora`). Sem isso, fica em /alunos com o aviso.
  */
 export function rotaDepoisDoCadastro(
   p: Pick<Profile, "id" | "name">,
   modo: ModoCadastro | "completo",
-  online: boolean,
+  paginaAbre: boolean,
 ): { href: string } | { aviso: string } {
   const id = encodeURIComponent(p.id);
   if (modo === "agora") return { href: `/questionario?aluno=${id}` };
-  if (!online) {
+  if (!paginaAbre) {
     const nome = p.name.trim() || "O aluno";
     return { aviso: `${nome} foi salvo. Sem internet: a página de ${nome} abre quando o sinal voltar.` };
   }

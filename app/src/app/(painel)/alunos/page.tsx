@@ -36,12 +36,13 @@ import {
 import { CARTAO_JEITO_KEY, CARTAO_JEITO_TEXTO, diasDePedidoPendente, mostrarCartaoJeito, seloDoAluno, type Selo } from "@/lib/domain/anamnese-perfil";
 import { todayISO } from "@/lib/domain/ids";
 import { textoParciais } from "@/lib/domain/session-time";
-import { GOAL_LABEL } from "@/lib/domain/generator";
+import { GOAL_LABEL } from "@/lib/domain/rotulos";
 import { PLANS, studentQuota } from "@/lib/domain/plans";
-import { welcomeRequested } from "@/lib/entry-points";
+import { welcomeRequested } from "@/lib/boas-vindas";
 import { track } from "@/lib/analytics";
 import { limparRascunhosVencidos } from "@/lib/questionario-client";
 import { rotaDepoisDoCadastro } from "@/lib/student-form-state";
+import { telaAbreAgora } from "@/lib/tela-abre-agora";
 import { hrefAluno } from "@/lib/rotas";
 import type { Repository } from "@/lib/data/repository";
 import type { Invite, Profile, StudentSummary } from "@/lib/domain/types";
@@ -262,11 +263,14 @@ function Alunos() {
     }
   }
 
-  /** Depois de salvar no cadastro (spec §5.1): questionário, página do aluno ou, sem rede, o aviso aqui mesmo. */
-  function afterSaved(p: Profile, modo: StudentSavedModo | undefined) {
+  /**
+   * Depois de salvar no cadastro (spec §5.1): questionário, página do aluno ou, sem rede e sem a página do aluno guardada,
+   * o aviso aqui mesmo. Com a casca no aparelho (RM-13), a página abre sem sinal (correção da revisão da M-B).
+   */
+  async function afterSaved(p: Profile, modo: StudentSavedModo | undefined) {
     setFormOpen(false);
-    const online = typeof navigator === "undefined" || navigator.onLine !== false;
-    const destino = rotaDepoisDoCadastro(p, modo ?? "completo", online);
+    const abre = await telaAbreAgora(hrefAluno(p.id));
+    const destino = rotaDepoisDoCadastro(p, modo ?? "completo", abre);
     if ("href" in destino) {
       router.push(destino.href);
       return;

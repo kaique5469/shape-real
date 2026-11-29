@@ -11,7 +11,7 @@ import { useLoad, fmtDate } from "@/lib/hooks";
 import { downloadText } from "@/lib/domain/export";
 import { programToCsv } from "@/lib/domain/export-csv";
 import { firstName, programValidity, waLink } from "@/lib/domain/format";
-import { GOAL_LABEL } from "@/lib/domain/generator";
+import { GOAL_LABEL } from "@/lib/domain/rotulos";
 import { PLANS } from "@/lib/domain/plans";
 import { cloneProgram, programToText } from "@/lib/domain/program-share";
 import { getSystem } from "@/lib/domain/systems";

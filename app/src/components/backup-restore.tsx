@@ -10,6 +10,8 @@ import { DataError } from "@/lib/data/repository";
 import { backupSummary, type Backup } from "@/lib/domain/export";
 import type { Profile } from "@/lib/domain/types";
 import { carregarRestauracao } from "@/lib/precarga";
+import { TEXTO_RECARREGAR, semRedeAgora } from "@/lib/falha-de-carga";
+import { BotaoRecarregar } from "@/components/recarregar";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -21,17 +23,19 @@ type ModulosDaRestauracao = Awaited<ReturnType<typeof carregarRestauracao>>;
 /**
  * Conferência do arquivo, plano e gravação, baixados no toque (M-B, RM-11a): /entrar e o Hoje mostram o botão, e a
  * restauração (com o esquema dos links) não pesa essas telas. A pré-carga guarda os arquivos na primeira visita com rede;
- * sem eles e sem rede, o DataError com o texto acima. `carregar` só muda nos testes.
+ * sem eles e sem rede, o DataError com o texto acima; com a rede ligada (sinal que caiu, ou o app foi atualizado), o
+ * texto de recarregar (falha-de-carga.ts). `carregar` só muda nos testes.
  */
 export async function modulosDaRestauracao(carregar: () => Promise<ModulosDaRestauracao> = carregarRestauracao): Promise<ModulosDaRestauracao> {
   try {
     return await carregar();
   } catch {
-    throw new DataError(TEXTO_RESTAURAR_SEM_REDE, "network");
+    throw new DataError(semRedeAgora() ? TEXTO_RESTAURAR_SEM_REDE : TEXTO_RECARREGAR, "network");
   }
 }
 
-const semRede = (e: unknown) => e instanceof DataError && e.message === TEXTO_RESTAURAR_SEM_REDE;
+/** Os arquivos da restauração não chegaram (sem rede, ou com rede e falha): nada foi gravado, não é falha da restauração. */
+const semModulos = (e: unknown) => e instanceof DataError && (e.message === TEXTO_RESTAURAR_SEM_REDE || e.message === TEXTO_RECARREGAR);
 
 /**
  * "Restaurar cópia": escolhe o arquivo, confirma e restaura neste aparelho (modo sem conta), abre o perfil
@@ -81,8 +85,8 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
     let m: ModulosDaRestauracao;
     try {
       m = await modulosDaRestauracao();
-    } catch {
-      return setErr(TEXTO_RESTAURAR_SEM_REDE);
+    } catch (e) {
+      return setErr(semModulos(e) ? (e as DataError).message : TEXTO_RESTAURAR_SEM_REDE);
     }
     const lida = text ? m.cliente.lerCopia(text) : ({ problema: "invalido" } as const);
     if ("problema" in lida) return setErr(m.restauracao.TEXTO_PROBLEMA_DA_COPIA[lida.problema]);
@@ -117,7 +121,7 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
       }
     } catch (e) {
       // Sem os arquivos e sem rede não é falha da restauração: nada foi gravado, e o texto diz o que fazer.
-      if (!semRede(e)) reportError(e, `${origin}:restaurar`);
+      if (!semModulos(e)) reportError(e, `${origin}:restaurar`);
       // Nunca sucesso: cota → TEXTO_COTA_LOCAL ("Acabou o espaço do app no navegador… Nada foi alterado…"); volta que
       // falhou → "A restauração ficou incompleta. Restaure de novo o mesmo arquivo." O diálogo fica aberto (tentar de novo
       // é restaurar o mesmo arquivo), com o plano relido do aparelho como ficou.
@@ -140,7 +144,14 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
   const summary = pending ? backupSummary(pending) : null;
   const erro = err ? (
     <div ref={erroRef} className={cx("w-full basis-full", origin === "entrar" ? "mt-2" : "mt-3")}>
-      <Alert tone="error">{err}</Alert>
+      <Alert tone="error">
+        {err}
+        {err === TEXTO_RECARREGAR ? (
+          <div>
+            <BotaoRecarregar />
+          </div>
+        ) : null}
+      </Alert>
     </div>
   ) : null;
 
@@ -186,7 +197,16 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
               </div>
             ) : null}
             {summary.students ? <p className="text-[0.9375rem] text-steel">Restaurar mantém as respostas de questionário mais novas de cada aluno.</p> : null}
-            {falha ? <Alert tone="error">{falha}</Alert> : null}
+            {falha ? (
+              <Alert tone="error">
+                {falha}
+                {falha === TEXTO_RECARREGAR ? (
+                  <div>
+                    <BotaoRecarregar />
+                  </div>
+                ) : null}
+              </Alert>
+            ) : null}
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button variant="secondary" onClick={fechar} disabled={busy}>
                 Cancelar
