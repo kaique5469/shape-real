@@ -1,5 +1,15 @@
 [
   {
+    "titulo": "Creatina: Review Honesto Para Quem Quer Resultado",
+    "slug": "review-creatina-vale-a-pena",
+    "url": "posts/2026-12-02-review-creatina-vale-a-pena.html",
+    "categoria": "review",
+    "emoji": "💪",
+    "resumo": "Review completo de creatina monohidratada: o que a ciência diz, como usar, para quem serve e se realmente vale o investimento.",
+    "tempo_leitura": 10,
+    "data": "2026-12-02"
+  },
+  {
     "titulo": "Déficit Calórico para Cutting: Guia Completo e Prático",
     "slug": "deficit-calorico-cutting-guia-completo",
     "url": "posts/2026-11-30-deficit-calorico-cutting-guia-completo.html",
@@ -588,15 +598,5 @@
     "resumo": "Review completo e sem enrolação sobre creatina monohidratada: o que funciona, o que é mito, dose certa e para quem realmente vale comprar.",
     "tempo_leitura": 7,
     "data": "2026-07-15"
-  },
-  {
-    "titulo": "Creatina e Sono: Estudo Revela Efeito Surpreendente no Cérebro",
-    "slug": "creatina-sono-efeito-cerebro-estudo-2024",
-    "url": "posts/2026-07-14-creatina-sono-efeito-cerebro-estudo-2024.html",
-    "categoria": "estudo",
-    "emoji": "🔬",
-    "resumo": "Estudo 2024 mostra que creatina melhora cognição após privação de sono em até 3x. Veja como isso muda sua suplementação.",
-    "tempo_leitura": 18,
-    "data": "2026-07-14"
   }
 ]
