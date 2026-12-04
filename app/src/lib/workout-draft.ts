@@ -328,14 +328,41 @@ export function saveDraft(userId: string, draft: WorkoutDraft, rest: RestTimer |
 /**
  * Rascunho que não coube (R4-03 1): linha fixa no treino. Não diz "Finalize para salvar": perto da cota, finalizar
  * também grava e pode falhar (aí a tela de sempre mostra o erro e as séries continuam na tela).
+ * Esta é a linha de quando nada deste treino ficou guardado (`textoRascunhoNaoCoube(null)`).
  */
 export const RASCUNHO_NAO_COUBE = "Este treino não coube no espaço do app neste aparelho e está só nesta tela: se o app fechar, ele se perde.";
 
-/** Corpo do diálogo "Sair do treino?": com o rascunho gravado, o texto de sempre; sem, o que se perde ao sair. */
-export function textoSairDoTreino(gravado: boolean): string {
-  return gravado
-    ? "Seu progresso fica salvo neste aparelho: ele aparece em Hoje para você continuar depois. Ou descarte este treino."
-    : "Se sair agora, as séries deste treino se perdem.";
+/** O que ficou guardado deste treino antes de a gravação começar a falhar: o que o Hoje oferece em "Continuar". */
+export type RascunhoGuardado = Pick<DraftInfo, "done" | "total" | "filled">;
+
+/**
+ * Correção da revisão da rodada 4: quando a gravação falha no meio do treino, a última versão que coube continua no
+ * aparelho, e o Hoje oferece "Continuar" com ela. Dizer que "tudo se perde" seria falso (e a pessoa retomaria um estado
+ * antigo sem aviso): a linha diz com quantas séries o treino volta, com as palavras do próprio Hoje (`draftProgressText`).
+ * `guardado` null = nada deste treino ficou guardado (o texto de sempre).
+ */
+export function textoRascunhoNaoCoube(guardado: RascunhoGuardado | null): string {
+  if (!guardado) return RASCUNHO_NAO_COUBE;
+  return `Acabou o espaço do app neste aparelho: se o app fechar, o treino volta com ${draftProgressText(guardado)}.`;
+}
+
+/**
+ * Corpo do diálogo "Sair do treino?": com o rascunho gravado, o texto de sempre; sem, o que se perde ao sair. Com uma
+ * versão anterior guardada (`guardado`), com quantas séries o treino fica em Hoje.
+ */
+export function textoSairDoTreino(gravado: boolean, guardado: RascunhoGuardado | null = null): string {
+  if (gravado) return "Seu progresso fica salvo neste aparelho: ele aparece em Hoje para você continuar depois. Ou descarte este treino.";
+  if (!guardado) return "Se sair agora, as séries deste treino se perdem.";
+  return `Se sair agora, o treino fica em Hoje com ${draftProgressText(guardado)}; o que você marcou depois disso se perde.`;
+}
+
+/**
+ * O que está guardado DESTE treino (o mesmo `startedAt`) no aparelho, lido quando a gravação falha; null quando não há
+ * nada dele (ou o guardado é de outro treino). Nunca lança.
+ */
+export function rascunhoGuardado(userId: string, startedAt: string): RascunhoGuardado | null {
+  const info = readDraftInfo(userId);
+  return info && info.startedAt === startedAt ? { done: info.done, total: info.total, filled: info.filled } : null;
 }
 
 export interface DraftInfo {

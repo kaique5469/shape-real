@@ -2114,6 +2114,362 @@ instalado no iPhone e Chrome do Android; a constante do R4-02 usa o menor; no Ch
 5.242.880 caracteres, com "a" e com "ç", e apaga tudo no fim); M3-3 (a ficha comparável preenchida); o resultado do
 iPhone no silencioso.
 
+## 2026-12-04 — Rodada 4
+
+Itens R4-01 a R4-17 do adendo do estudo 3 (seção "rodada4"), re-escopados sobre o f6ecd94 (`rodada4/escopo.md` no
+scratchpad da sessão), mais as decisões 1, 2, 3 e 6 do dono. Feita numa Fundação (F0: contratos de tipos, medição,
+`sets.ts`, `espaco.ts`, `faixas.ts`, `recado.ts`, `nomeComTroca`), em quatro trilhas com arquivos separados (S sessão;
+P personal, links e espaço; N alimentação e página inicial; M medição, Hoje e textos, mais o pacote do revisor) e na
+costura da integração. Nenhuma dependência nova; a API pública do analytics.ts não mudou (só tipos novos exportados);
+eventos novos só os pedidos (`storage_band`, `treinos_send_confirmed`) e chaves novas só `dias_pendente` e
+`dias_desde_treino`, todos pela allowlist da R3-19 com teste. TRANSFER_VERSION 1, BACKUP_VERSION 2 e VERSION "v5" do SW
+mantidos (nenhum campo obrigatório novo; o formato dos caches não mudou). Sem commit, push nem deploy nesta entrada.
+
+Convenção: MEDIDO = número de script citado, base 148293e (o que está no ar; build `Txj3rg11YfWPaiSRCpcbV`, porta 3570)
+× rodada 4 (build `N4vNrgpscD0_rLxoSjESa` da integração e, depois da correção da revisão, `JaQauxec7QhpJF3rebahh`,
+porta 3571), no mesmo computador; ESTIMADO = conta ou leitura de código; HIPÓTESE =
+precisa de aparelho real. Scripts e saídas na pasta `rodada4` do scratchpad (roteiro novo `rodada4/e2e/r4.js`, montado
+de `rodada4/e2e/*.part.js`).
+
+### Decisões do dono aplicadas (04/12, por delegação: "faz como você acha que deve ser feito")
+
+- **Decisão 1 — recado do personal: sim.** `{data, texto até 280 caracteres}`, opcional no pacote da ficha (campo
+  acessório: link antigo abre; app antigo descarta; malformado ou com 281 caracteres abre sem recado). O aluno vê
+  "Recado de {primeiro} ({dd/mm}): …" no /abrir e no Hoje. Nunca vai para a medição de uso (`ph-no-capture` no campo,
+  no texto mostrado e nas linhas; nenhum evento leva o texto, conferido nos corpos do /ingest), nunca entra na mensagem
+  do WhatsApp, nunca é chamado de revisão.
+- **Decisão 2 — cardápio automático fica, como exemplo.** `DietPlan.exemploDoApp` gravado só ao gerar (motor ou IA);
+  a origem e o editor dizem "Exemplo calculado pelo app"; o diálogo diz que é exemplo e não plano individual. A marca não
+  viaja no link (tirada no `buildFichaPacket`) e vai na cópia de segurança.
+- **Decisão 3 — frase da dieta na página inicial:** h2 "Escreva o que comeu como no WhatsApp." e o parágrafo começando
+  com "O app estima e mostra o que conferir." (saíram "Dieta sem planilha de nutricionista" e "entende porções").
+- **Decisão 6 — não gravar o concorrente (STNDRD).** O M3-3 vale sem concorrente.
+- **Decisões 4 e 5 — revisor profissional e jurídico: o dono ainda não tem quem revise.** Nada de conteúdo novo de saúde
+  que dependa de revisão entrou no app (conferido: 200 exercícios e 135 com dica, como no f6ecd94; `exercises.ts` e
+  `foods.ts` sem mudança; nenhum valor cru novo; a frase "pare este exercício e fale com…" no momento de marcar dor não
+  entrou; rest-pause e cluster sem mudança). Tudo isso está pronto para aprovar em `app/docs/revisao/`:
+  `LEIA-ME.md` (o que é cada pacote e para quem mandar), `revisao-profissional.md` (CREF e CRN: dor, questionário, as
+  65 dicas, os "parecidos" da troca, frango e patinho crus A CONFERIR, porções usuais, rótulo do exemplo, regras de
+  carga), `revisao-juridica.md` (LGPD, com a lista do que o dono preenche) e `rodada4-itens-a-aprovar.md` (o rascunho da
+  trilha M só com os seis itens desta rodada, que a revisão profissional já inclui). Fora de `src/` e de `public/`:
+  não vão para o build. Os scripts que geram as tabelas ficam no scratchpad (`rodada4/pacotes/_scripts`).
+
+### O que mudou (por item)
+
+- **Sessão (trilha S).** R4-01 b "Falar com {primeiro}" abaixo da linha da dor, só para aluno de link com telefone, nunca
+  em "Ver como aluno", sem `track`. R4-03 (1) rascunho que não coube: linha fixa e diálogo de sair honestos, sem
+  "salvo"; com gravação, os textos de antes. R4-03 (2) resumo: "Não coube neste aparelho: … não foi salvo." com "Tentar
+  de novo". R4-07 a volta de pausa com faixa nova: estimativa × 0,9 ("Faz N dias e a faixa mudou: comece com cerca de X
+  e ajuste."). R4-07 b guarda de digitação (`splitTypos`) e graviton (menor ajuda) no fim do treino e no espelho do link,
+  com os mesmos helpers de `sets.ts`. R4-10 troca registrada (`ExerciseLog.trocadoDe`) e "X (no lugar de Y)" no
+  Histórico, no /receber e no texto do envio. R4-11 a "Última vez (dd/mm): 80 kg × 8, 8". R4-11 b "por lado" (coluna,
+  esquema, Histórico, CSV, ficha). R4-11 c tipo do recorde. R4-15 b seletor da troca já filtrado no grupo.
+- **Personal, links e espaço (trilha P).** R4-02 (1) medidor (Conta, avisos de 70% e 90% em /alunos e /receber) e (3)
+  `storage_band`. R4-03 (3) registro do envio que não gravou: nenhuma tela diz "copiada às" nem "Envio iniciado".
+  Decisão 1 no pacote e na gravação no aluno. R4-12 a parcial no desempate e na linha do cartão; R4-12 b dor recente
+  (14 dias) na pendência, na fila e na mensagem; o "Chamar" por dor não gera `student_contacted` (correção da revisão:
+  sem `reason`, a ausência da chave revelava a dor). R4-16 a "Ver mais N" (até 20) e a dor
+  dos treinos escondidos. R4-14 b textos de remover e de apagar. R4-06 e `dias_desde_treino`.
+- **Alimentação e página inicial (trilha N).** R4-08 a porção usual marcada ("Sem quantidade: usei … Ajuste se foi
+  diferente.", "· N itens com porção usual", ressalva nos conselhos, placeholder com quantidades, demonstração igual);
+  R4-08 b restrições do questionário na aba Dieta do personal e no diálogo do cardápio; R4-08 c "Trocar" (mesmos gramas,
+  sem fator cru→cozido) e "Pesou cru?" (só arroz, macarrão e feijão carioca, que já têm par na base); R4-08 d conversão
+  das medidas caseiras ("3 colheres de servir ≈ 135 g (arroz branco cozido: 1 colher de servir = 45 g)"); R4-14 a e
+  decisão 3 na página inicial; R4-17 a IA da dieta não se apresenta como nutricionista; decisão 2.
+- **Medição, Hoje e textos (trilha M).** R4-06 c `app_build` em todo evento e erro (`build-sha.ts`, sem import) e
+  `acompanhado` no contexto; R4-06 d `treinos_send_confirmed`; R4-06 e `dias_pendente`; decisão 1 no Hoje e no /abrir;
+  R4-13 convite de retomar com caminho e "Semanas seguidas" só a partir de 2; R4-14 a frase do pwa; R4-11 d o que o
+  volume não conta.
+
+### Decisões e desvios (com o motivo)
+
+- **Teto do espaço provisório até o M3-2.** `TETO_ESPACO = { padrao: 5_000_000, webkit: 2_500_000 }` numa constante só
+  em `lib/espaco.ts`, com comentário apontando o M3-2 (HIPÓTESE até medir no iPhone e no Android); `ehWebKit` por função
+  pura testada (8 navegadores). Conta caracteres de chave + valor de todas as chaves da origem.
+- **"Finalize para salvar" (adendo) recusado:** perto da cota, finalizar também grava; a linha diz o que acontece sem
+  mandar finalizar. Sem nada deste treino guardado: "se o app fechar, ele se perde"; com uma versão anterior guardada
+  (correção da revisão): "se o app fechar, o treino volta com N de M séries feitas", o número que o Hoje oferece. O
+  "Concluir" do resumo segura uma vez para mostrar a falha, e de novo só se outra parte falhar depois.
+- **`copiar_de_novo` fora do enum:** "Enviar de novo" já gera `treinos_link_sent` com `where: "hoje"` e `resend`.
+- **Rodapé "Valores aproximados, principalmente da Tabela TACO.":** a base também usa USDA e rótulos (foods.ts:3-9).
+- **Decisão 3 em h2 + parágrafo:** a frase inteira num h2 daria ~5 linhas a 360 px (ESTIMADO). O título final da página
+  ("O próximo treino já começa com a carga da última vez.") desceu para 1,75rem no celular: 3 linhas a 360 px e 4 a 320
+  (MEDIDO no navegador, roteiro r4 "inicio"); com 2,2rem seriam 5.
+- **`build-sha.ts` e `unregister` no `setContext`.** `versao.ts` importa transfer.ts e zod: o SHA foi para um módulo sem
+  import (reexportado por versao.ts). `app_build` é registrado no init (fila e erros de antes do SDK) e de novo no
+  `setContext` (o `reset` apaga o contexto). `setContext` chama `unregister` para chave `undefined` (a assinatura não
+  muda): sem isso o personal que abre o app depois de um aluno no mesmo aparelho levaria o `acompanhado` dele.
+  `CONTEXT_PROPS` é lista fechada conferida por inventário no teste (não filtra em tempo de execução: o próprio SDK chama
+  `register` com chaves dele, e analytics.ts não pode importar a lista sem peso).
+- **`acompanhado` fora também em "Ver como aluno" (integração).** Ali quem usa é o personal, no aparelho dele: a chave
+  fica ausente, como para o personal (antes da correção o evento saía com `acompanhado: true`, MEDIDO no roteiro).
+- **Recado guardado no registro do aluno no aparelho do personal (`Profile.recadoParaAluno`).** Há três pontos que
+  montam o link (diálogo da página do aluno, barra do editor, barra da Dieta): se o recado fosse só um campo do
+  diálogo, um envio pela barra mandaria o link sem ele e o recado sumiria no aluno. O `useFichaLink` lê o registro do
+  aparelho na hora de montar, então os três levam o mesmo, até o personal tirar. No aluno, `remoteCoach.recado` é
+  substituído a cada link (link sem recado tira o recado). Vai na cópia de segurança (registro do aluno inteiro).
+- **Helpers de carga (F0) na versão da trilha P:** `cargaDeTrabalho` devolve `null` sem carga e `cargaParaEspelhar`
+  devolve `null` sem mudança (os dois chamadores já tratavam). Paridade fim do treino × espelho do link: 48.000 casos
+  iguais (session-flow.paridade.r4) e 9 casos S×P (paridade-carga.r4); os dois testes ficam. Na correção da revisão os
+  dois (e `cargasDoTreino`) saíram de `sets.ts` para `espelho-carga.ts` (peso: `sets.ts` está na raiz de todas as telas)
+  e a guarda de 2× ganhou a confirmação pelo treino anterior (abaixo, "Correção da revisão").
+- **R4-07 a:** sem pausa, 25.344 casos iguais aos do f6ecd94; com pausa, 3.717 mudam, todos do tipo "primeira" e com
+  carga menor ou igual. O tipo continua "primeira" (a medição de carga editada não muda). Se os 10% a menos caem
+  abaixo do primeiro degrau, vale a estimativa sem redução.
+- **R4-11 a agrupa séries seguidas com a mesma carga** ("102,5 kg × 10, 10, 10, 10"): uma carga por série daria ~81
+  caracteres e 3 linhas a 320 px (ESTIMADO); agrupado cabe em 1 linha a 360 e 2 a 320 (MEDIDO). As cópias [R4] do kit
+  leem "42,5 kg × 10, 9".
+- **R4-11 b:** as repetições são por lado; a carga é a que a pessoa registra (o app não soma nem divide lados). O
+  rótulo acessível do campo continua "Reps da série N"; o cabeçalho diz "(cada lado)" e, desde a correção, descreve o
+  campo (`aria-describedby`) para o leitor de tela ouvir o lado. Na folha da ficha
+  (`ficha.tsx`, costura) "por lado" vai numa linha própria, para a coluna não apertar o nome a 320 px.
+- **R4-11 c:** o tipo do recorde fica numa linha abaixo da marca (inline apertaria o nome truncado a 320 px).
+- **R4-10:** `trocadoDe` só quando o exercício que sai está no dia da ficha (treino livre e exercício acrescentado na
+  hora não têm "no lugar de"); a carga do substituto nunca vai para o exercício da ficha. Nenhum nome de exercício na
+  medição (o evento continua só com a contagem de trocas).
+- **R4-15 b:** digitar na busca também tira o filtro automático (sem isso, "leg press" na troca do supino cairia em
+  "Nenhum exercício encontrado"). O editor da ficha não muda.
+- **R4-02:** `storage_band` sai de /alunos e da Conta (o /receber só mostra o aviso), 1 vez por dia por aparelho com a
+  chave `sr:v1:espaco-medido-em`; sem conseguir gravar o dia, não envia. O aviso prefixa o número ("Espaço do app neste
+  aparelho: 72%. Faça uma cópia de segurança. …"). Sem link de cópia dentro do aviso. No /alunos, desde a correção da
+  revisão, o lembrete de cópia (com "Fazer agora") aparece logo acima sempre que há aviso, mesmo fora do prazo de 14
+  dias (antes, com uma cópia recente, o aviso pedia a cópia sem caminho). No /receber, nada: o link tiraria o personal do
+  registro dos treinos.
+- **R4-03 (3):** o envio continua medido do mesmo jeito (o WhatsApp abriu ou a mensagem foi copiada); só a tela muda
+  e quem chama não recebe `onSent`. Texto novo `TEXTO_REGISTRO_FICHA_FALHOU` (o antigo falava de treino).
+- **R4-12 b:** a dor vem antes de tudo no motivo do contato e logo depois de "sem ficha" na ordem das pendências; a
+  mensagem só pergunta ("… no exercício {nome} no treino de dd/mm. Como está? Me conta que a gente ajusta.").
+- **R4-08 b:** "doença celíaca" não é nomeada na linha das restrições: ela já liga o aviso fixo da aba, que não nomeia
+  condição. Nenhum alimento é filtrado.
+- **R4-08 a:** a ressalva da porção usual entra só nos conselhos que comparam com a meta (calorias e proteína) e o
+  total não vira "parcial". **R4-08 c:** "Trocar" marca o item como editado e tira o "Confira", como editar a
+  quantidade; o feijão preto fica sem "Pesou cru?" (não tem par cru na base). **R4-08 d:** medida da base mostra o nome
+  do alimento; medida genérica mostra "(medida usual: …)".
+- **Decisão 2:** editar o cardápio gerado não tira a marca (a base continua sendo o exemplo do app); "Montar do zero" e
+  "Usar como cardápio" não levam a marca. No aluno o cardápio do personal chega como "Cardápio de {personal}". O
+  `mesmoConteudo` da restauração compara a marca: uma cópia antiga sem ela conta como conteúdo diferente e vale a data
+  (não é bug; registrado).
+- **R4-13:** o link do convite some em "Ver como aluno", com personal sem telefone (fica o texto) e para quem treina
+  sozinho sem ficha (o estado vazio já tem "Montar ficha"). Sem `track` no convite: medir pediria um `where` novo
+  (decisão do dono).
+- **Decisão 1 no /abrir:** a linha do recado vem no mesmo render do conteúdo (nenhum esqueleto novo), DEPOIS do botão
+  de salvar (correção da revisão: logo abaixo do título, um recado de 110 caracteres já tirava "Salvar no meu celular"
+  da primeira tela a 360×667; o Hoje mostra o recado de novo). Nome provisório "Personal" vira "Recado do seu personal".
+- **Integração — peso.** O 1º build da rodada pôs +0,86 KB na raiz de todas as telas (MEDIDO): `data/local.ts`, que o
+  app-context leva para todas as telas, importa `repository.ts`, que importava `attention.ts` inteiro (com os textos
+  novos de dor e parcial do painel). As contas que o resumo do aluno usa (`calendarDaysSince`, `weeklyGoal`,
+  `sessionsThisWeek`, `dorRecente`) foram para `attention-base.ts` (só importa ids.ts); `attention.ts` reexporta tudo
+  (nenhum importador antigo muda) e só o /alunos o importa. A raiz ficou 1,0 KB menor que a da base. O medidor do
+  espaço saiu de `link-client.ts` (que vai no /abrir) para `espaco-client.ts` (só /alunos, /receber e Conta). Regra nova
+  em grafo.mb (raiz sem attention.ts; link-client sem espaco*). Sem isso, /abrir (215,2) e /testar (168,1) passavam das
+  metas.
+- **Integração — costura.** `proximos-passos.tsx` passa `onProfileChange` ao `SendToStudent` (sem isso, um recado salvo
+  pelo passo "Enviar a ficha" sumiria na gravação seguinte feita com o aluno de antes em memória); a barra da Dieta
+  mostra `TEXTO_REGISTRO_FICHA_FALHOU` (`textoDoToqueDaFicha`). `transfer-client.r3-1.test.ts:477` passou a fixar o
+  relógio (o treino do teste é de 01/12: com o relógio real depois dessa data a ordem dependia do dia; mesma asserção).
+- **Opcionais não adotados:** link "Fazer a cópia de segurança" dentro do aviso do espaço (acima: no /alunos o caminho
+  é o lembrete de cópia forçado); trocar "um cardápio base"
+  em next-steps.ts (teste exato, e não é onde o cardápio aparece).
+
+### Correção da revisão (lentes "código, dados e privacidade" e "navegador, celular e regressão")
+
+Cada achado foi conferido no código antes de mexer; todos procedem, e todos foram corrigidos (nenhum recusado). Onde a
+revisão dava duas saídas, a escolhida e o porquê estão no item.
+
+- **Guarda de 2× do espelho de carga (média, R4-07 b).** Comparava só com a carga da FICHA: depois de um salto real
+  (leg press de 30 na ficha e treinos de 70; 72,5; 75; 80; 90) a ficha ficava em 30 para sempre nos dois aparelhos
+  (no 148293e ia a 90); e o `mirrorLoads` aplicava só o último treino do lote contra a ficha de antes do lote (25 → 40
+  → 55 ficava em 25 no personal, 55 no aluno, e o reenvio da ficha fazia o aluno voltar a 25). Agora:
+  `cargaParaEspelhar(atual, nova, anterior)` aceita o salto acima de 2× quando o treino anterior desse exercício já
+  estava no patamar novo (`nova ≤ 2 × anterior`): o 1º treino no patamar novo não muda a ficha, o 2º seguido muda (dois
+  erros de digitação iguais seguidos também passariam: aceito, é raro e o personal vê no envio). O fim do treino passa
+  os treinos de antes dele; o `mirrorLoads` aplica os treinos um a um, na ordem, com os treinos que já estavam no
+  aparelho como histórico (o `importTreinos` passa os que já tinha; o `importFicha` já passava todos). Os helpers saíram
+  de `sets.ts` (raiz de todas as telas: o 1º build da correção pôs +0,2 KB em todas) para `espelho-carga.ts` (só importa
+  sets.ts; regra nova em grafo.mb); `cargasAnteriores` mora em session-flow.ts (só a sessão usa). Limite conhecido: o
+  "anterior" é o último treino que o aparelho conhece; um treino que o aluno nunca mandou pode fazer os dois aparelhos
+  decidirem diferente só nesse caso de salto. MEDIDO (vitest `espelho-lote.r4`): 90 nos quatro caminhos (aluno, personal
+  um link por treino, personal em lote, reenvio); 55 no lote 25 → 40 → 55; uma grade de 4.374 sequências de 3 treinos
+  dá a mesma carga nos quatro caminhos.
+- **`student_contacted` sem `reason` revelava a dor (média).** Todo outro motivo da fila leva `reason`, então a ausência
+  da chave era um derivado de dor. Agora o "Chamar" por dor não gera evento nenhum (`contatoParaMedicao` devolve null).
+  MEDIDO no roteiro (cenário "painel"): nenhum `student_contacted` depois do "Chamar" da Duda.
+- **Aviso do resumo só com a última parte (média, R4-03 2).** A dor que não coube sumia do aviso quando a anotação
+  também falhava. Agora o aviso soma as partes desde a última gravação que deu certo ("Não coube neste aparelho: o
+  sentimento e a anotação não foram salvos."; concordância de plural e gênero), some todo quando uma gravação dá certo,
+  "Tentar de novo" grava o resumo inteiro e o "Concluir" segura de novo se uma parte nova falhar. MEDIDO no roteiro.
+- **`TEXTO_REGISTRO_FICHA_FALHOU` falso no reenvio (baixa).** "a ficha aparece como não enviada" contradizia a página,
+  que continua com o envio anterior. Agora: "Não deu para registrar este envio neste aparelho; a situação do envio não
+  mudou." (vale no 1º envio e no reenvio; vitest `registro-ficha-reenvio.r4`).
+- **Rascunho que deixou de caber (as duas lentes).** O texto dizia que tudo se perdia, mas a última versão que coube
+  continua no aparelho e o Hoje oferecia "Continuar" com ela. Escolhido dizer com quantas séries o treino volta (marcar
+  o rascunho antigo no Hoje exigiria gravar, justamente o que está falhando): quando a gravação passa a falhar, a sessão
+  lê uma vez o que ficou guardado deste treino (`rascunhoGuardado`, o mesmo `readDraftInfo` do Hoje) e diz "Acabou o
+  espaço do app neste aparelho: se o app fechar, o treino volta com 1 de 13 séries feitas." e, no diálogo, "Se sair
+  agora, o treino fica em Hoje com 1 de 13 séries feitas; o que você marcou depois disso se perde.". Sem nada deste
+  treino guardado, os textos de antes. MEDIDO no roteiro (cenário novo "correcao"): o Hoje mostra "1 de 13 séries
+  feitas", o número que a sessão disse.
+- **Testes dependentes do fuso (baixa).** `vitest.config.ts` fixa `TZ=America/Sao_Paulo` antes de os processos dos
+  testes nascerem. MEDIDO: com `TZ=Pacific/Kiritimati` na máquina, 173 arquivos e 2.956 testes verdes.
+- **Recado empurrava o botão do /abrir para fora da 1ª tela (média, decisão 1).** Escolhido pôr o recado DEPOIS do botão
+  (cortar em 2 linhas esconderia parte de um texto do personal; o Hoje mostra o recado de novo). MEDIDO com o recado de
+  280: "Salvar no meu celular" termina em 611/667 a 360×667 e em 651/667 a 320×667, os números da base sem recado. No
+  fluxo de quem já tem o app ("Atualizar minha ficha"), o botão termina em 668/667 a 360×667 pelas linhas de
+  atualização, não pelo recado (não medido na base; registrado).
+- **"por lado" escondia "dor marcada" no cabeçalho fechado a 320 px (baixa, R4-11 b).** Escolhido deixar o subtítulo
+  quebrar linha (tirar o "por lado" do cabeçalho esconderia a informação até abrir). MEDIDO a 320×667 com letra a 100% e
+  a 130%: "3 × 10–12 por lado · 0/3 feitas · dor marcada" inteiro, sem rolagem horizontal.
+- **Aviso forte do espaço sem caminho para a cópia no /alunos (baixa, R4-02).** `BackupReminder` ganhou `forcar`: com
+  qualquer aviso do espaço, a linha da cópia com "Fazer agora" aparece mesmo com uma cópia recente (sem módulo novo; um
+  link para /conta#copia dependeria da rolagem até um painel que carrega depois). MEDIDO: "Fazer agora" 95×44 a 72% e a
+  92% com uma cópia de 2 dias; sem aviso, nada (como antes).
+- **Leitor de tela não ouvia "cada lado" (baixa, R4-11 b).** O campo "Reps da série N" do unilateral é descrito
+  (`aria-describedby`) pelo cabeçalho "Reps (cada lado)"; o nome não muda (os seletores do kit continuam). MEDIDO.
+
+### Para depois (com gatilho)
+
+- **R4-04 b** (o rótulo "recebidos" para treino feito no aparelho do personal): quando `workout_completed` com
+  `viewing_as_student=true` e `app_mode=local` aparecer entre os personais do piloto.
+- **R4-12 c** (o personal ver o treino sem abrir o link): no modo local, abrir o link no /receber já é ver; volta com a
+  nuvem (#18).
+- **R4-14 c** (id do texto de autorização): quando um texto de autorização mudar (decisão 5, jurídico) ou no G3-4.
+- **R4-15 a** (funil do primeiro treino): medir o abandono entre `onboarding_completed` e `workout_started` no piloto.
+- **R4-16 b** (a lista de enviados para em 500): ~3 anos a 3 treinos por semana (ESTIMADO); quando houver aluno com
+  300+ treinos no aparelho.
+- **Achado pré-existente (desde a M-B, fora desta rodada):** o `$current_url` dos eventos leva os parâmetros das
+  cascas e da sessão (`/sessao?p=<id da ficha>&d=A`, `/alunos/ver/ficha?id=<aluno>&pid=<ficha>`), ids aleatórios do
+  aparelho, sem nome. Vale uma decisão do dono sobre limpar a busca no `limparEventoPosthog`.
+
+### Medição: base 148293e × rodada 4
+
+**Código (MEDIDO):** `npx tsc --noEmit` 0 erros; `npx vitest run` 170 arquivos e 2.936 testes, todos verdes (M-B: 134 e
+2.632). Asserções mudadas, nenhuma afrouxada: `engine.test.ts:943` (R4-07 a, agora `toEqual` exato com 65 kg e o texto
+novo; antes 72,5 kg), `attention.test.ts:290` (ordem nova com `dor_marcada` depois de `sem_ficha`),
+`analytics.ux0.test.ts:32/34` (as listas exatas com `dias_pendente` e `dias_desde_treino` no fim),
+`nutrition.handoff.test.ts:236-237` (o resumo de "texto todo reconhecido" ganha "· 1 item com porção usual", comparado
+com `analyzeDiet(..., { porcaoUsual: 1 })`) e `transfer-client.r3-1.test.ts:477` (relógio fixo; mesma asserção). Testes
+que leem a fonte e só mudaram o caminho do import (medidor movido para `espaco-client.ts`): espaco-telas.r4,
+espaco-medicao.r4, link-client.r4 e espaco.test (que passa a conferir também o arquivo novo). Nenhum teste apagado.
+
+**Depois da correção da revisão (MEDIDO):** tsc 0 erros; vitest 173 arquivos e 2.956 testes, todos verdes, também com
+`TZ=Pacific/Kiritimati` na máquina (o config fixa São Paulo). Arquivos de teste novos: `espelho-lote.r4`,
+`registro-ficha-reenvio.r4`, `rascunho-guardado.r4`. Asserções mudadas, nenhuma afrouxada: `attention.r4` e
+`espaco-medicao.r4` (com dor, NENHUM `student_contacted`, em vez de um sem `reason`: mais estrito); `envio-ficha.r4:31`
+(o texto novo da falha do registro); `textos-m.r4` (o recado do /abrir depois do botão, e não entre o título e a lista);
+`sessao.r4` (fonte: `setGuardado`, `textoRascunhoNaoCoube(guardado)`, `textoSairDoTreino(rascunhoGravado, guardado)`,
+"Tentar de novo" com `persist(null)` e a lista que soma as partes); `sets.r4` só mudou o caminho do import
+(`espelho-carga.ts`). Testes acrescentados em `session-flow.r4` (várias partes no aviso), `sessao.r4` (descrição
+"(cada lado)" e subtítulo sem `truncate`), `backup-reminder.u7b` (`forcar`), `espaco-telas.r4` (o /alunos força a linha
+da cópia) e `grafo.mb` (espelho-carga.ts fora da raiz, só com sets.ts).
+
+**Grafo (MEDIDO):** grafo.b1 e grafo.mb verdes, com as regras novas (F0: `espaco.ts`, `faixas.ts`, `recado.ts` e
+`sets.ts` sem import de valor fora de `format.ts`; integração: a raiz sem `attention.ts`, o `link-client.ts` sem o
+medidor). Marcadores do build (`mb-markers-v3`, 22 telas): iguais aos da base em todas (posthog, supabase e o exemplo em
+nenhuma; /entrar, /testar e /inicio sem nada pesado; /questionario só zod/mini; /abrir exercises e zod/mini; /receber
+exercises, anamnese-ficha e zod/mini; / foods e o leitor da dieta).
+
+**Peso (MEDIDO, KB gzip-6 antes do load, sem noModule, `peso-todas.js`; metas da M-B):**
+
+| Rota | Base | R4 | Δ | Meta |
+|---|---|---|---|---|
+| / | 197,2 | 197,7 | +0,5 | 205 |
+| /entrar | 176,3 | 175,3 | −1,0 | 180 |
+| /abrir | 212,6 | 213,0 | +0,4 | 215 |
+| /questionario | 225,7 | 225,3 | −0,4 | 228 |
+| /receber | 257,5 | 259,2 | +1,7 | 263 |
+| /testar | 167,3 | 166,2 | −1,1 | 168 |
+| /hoje | 261,7 | 263,6 | +1,9 | 275 |
+| /sessao | 249,0 | 251,1 | +2,1 | 262 |
+| /alunos | 299,9 | 304,8 | +4,9 | 307 |
+| /inicio, /privacidade, /termos | 165,0 · 164,2 · 164,2 | 164,0 · 163,2 · 163,2 | −1,0 | — |
+| /alunos/ver (e /alunos/[id]) | 365,8 | 369,8 | +4,0 | — |
+| /alunos/ver/ficha, /treinos/ver, [id] | 305,2 · 295,0 | 306,9 · 296,7 | +1,7 | — |
+| /alunos/[id]/ficha/nova, /treinos/novo | 281,2 · 280,0 | 282,6 · 281,4 | +1,4 | — |
+| /treinos | 205,4 | 205,9 | +0,5 | — |
+| /historico | 232,1 | 233,6 | +1,5 | — |
+| /evolucao | 241,9 | 243,1 | +1,2 | — |
+| /dieta | 311,3 | 314,1 | +2,8 | — |
+| /conta | 257,7 | 259,3 | +1,6 | — |
+| /onboarding | 209,3 | 210,1 | +0,8 | — |
+
+Todas as metas fecham. A raiz de todas as telas ficou 1,0 KB menor (attention.ts fora dela), então o acréscimo próprio
+de cada rota é o Δ mais 1,0. Explicação do que passa de +0,5 (ESTIMADO pelo que cada rota importa, conferido pelos
+textos novos nos chunks): /receber, o recado e a troca no esquema do link, a lista "Ver mais" e a dor dos escondidos,
+o aviso e o medidor do espaço, a faixa de dias; /hoje, o recado, o convite com caminho, "Semanas seguidas", o
+`treinos_send_confirmed`, a faixa de dias do envio e a regra de pausa e o tipo de recorde (progression); /sessao, os
+textos e regras de 9 itens da trilha S (≈ +1,8 KB pela medição da trilha); /alunos, os textos do painel (attention.ts
+saiu da raiz e entrou aqui, ≈ +1 KB) mais dor, parcial e o aviso do espaço; página do aluno e editores, o recado no
+envio (transfer-share), a troca e o "por lado" no Histórico e o toque que não registrou; /dieta, porção usual, conversão,
+"Pesou cru?", "Trocar", restrições e o exemplo do app (nutrition.ts ≈ +0,9 e diet-view ≈ +0,6 pela trilha N);
+/historico e /evolucao, "por lado", "(no lugar de …)" e a frase do volume. Nenhum módulo pesado novo.
+
+**Peso depois da correção da revisão (MEDIDO, build final `JaQauxec7QhpJF3rebahh`, mesmo método; base → correção, e a
+diferença para a tabela acima):** / 197,5 (+0,3; −0,2) · /entrar 175,2 (−1,1; −0,1) · /abrir 213,2 (+0,6; +0,2) ·
+/questionario 225,2 (−0,5; −0,1) · /receber 259,5 (+2,0; +0,3) · /testar 166,1 (−1,2; −0,1) · /hoje 264,1 (+2,4; +0,5) ·
+/sessao 251,6 (+2,6; +0,5) · /alunos 305,1 (+5,2; +0,3) · /inicio, /privacidade, /termos −1,1 a −1,2 · as outras telas
+do painel +0,2 a +0,3 sobre a tabela acima (/alunos/ver 370,1; /dieta 314,4; /conta 259,5; /historico 233,9). Todas as
+metas fecham. A raiz ficou 0,1 a 0,2 KB menor que na integração (as contas do espelho saíram de `sets.ts`); o que sobe
+é o `mirrorLoads` treino a treino (/abrir, /receber e o pedaço comum do painel, que leva session-flow.ts e
+transfer.ts), o aviso do resumo com várias partes (session-flow.ts) e os textos do rascunho guardado
+(workout-draft.ts: /hoje e /sessao). Marcadores das 22 telas iguais aos da base.
+
+**Tempo (MEDIDO, Android médio emulado, pares intercalados base 3570 / R4 3571, 2 pares do `run-all.sh` com
+ETAPAS=tempo,liefi, mais 2 rodadas de /testar e /hoje e 5 pares de INP da sessão; mediana; guarda: base + 10%):**
+
+| Medida | Base 148293e | R4 | Δ |
+|---|---|---|---|
+| LCP /abrir#d= | 2,17 s | 2,20 s | +1,4% |
+| LCP /questionario#d= | 2,26 s | 2,25 s | −0,4% |
+| LCP /receber#d= | 2,36 s | 2,36 s | 0% |
+| LCP /entrar | 1,96 s | 1,92 s | −2,0% |
+| LCP / | 0,85 s | 0,83 s | −2,4% |
+| pronto /abrir, /questionario, /receber | 2,23 · 2,32 · 2,46 s | 2,25 · 2,30 · 2,54 s | +0,9% · −0,9% · +3,3% |
+| conversão /abrir → "Começar treino" | 0,88 s | 0,85 s | −3,4% |
+| Android médio + SW /hoje → "Começar treino" | 1,05 s | 1,05 s | 0% |
+| sinal fraco: /hoje → "Começar treino" · "Começar" → "Série 1 feita" · menu Treinos | 0,67 · 2,24 · 2,13 s | 0,66 · 2,25 · 2,16 s | −1,5% · +0,4% · +1,4% |
+| /testar até a lista | 3,53 s | 3,54 s | +0,3% |
+| LCP /testar · LCP /hoje | 3,39 · 1,76 s | 3,44 · 1,74 s | +1,3% · −0,7% |
+| INP da sessão (pior interação, 5 pares) | 112 ms | 104 ms | −7% |
+
+Nada passou da guarda; o medidor do espaço roda em ocioso depois do load (o LCP do /receber não mudou). 0 "Failed to
+proxy" nos logs dos dois servidores; o proxy de diagnóstico não recebeu nenhum pedido.
+
+**Tempo depois da correção da revisão (MEDIDO, build final, pares intercalados base 3570 / correção 3571: LCP em 3 pares
+× 3 execuções, mediana dos pares; INP da sessão em 5 pares; /testar e /hoje em 1 par, Android médio):** LCP /abrir 2,20 →
+2,23 s (+1,6%); /abrir com recado de 280 2,23 → 2,19 s (−1,8%); /receber 2,35 → 2,36 s (+0,5%); /questionario 2,27 →
+2,26 s (−0,5%); /entrar 1,96 → 1,96 s (0%); /testar 3,46 → 3,42 s (−1,0%); INP da sessão 104 → 96 ms; /testar até a
+lista 3,52 → 3,54 s (+0,4%); /hoje pronto 1,86 → 1,82 s (−1,7%). Nada perto da guarda de +10%; 0 "Failed to proxy". No
+/abrir com recado, o elemento do LCP continua sendo o recado na tela do medidor (que é alta o bastante para mostrá-lo
+abaixo do botão); o tempo não piora. Tabela em `rodada4/correcao-tempo-tabela.md` do scratchpad.
+
+**Roteiros (MEDIDO, com a guarda de medição):**
+- Roteiro novo `rodada4/e2e/r4.js` a 360×740 (320 nos textos longos): 14 cenários, 204 conferências, todas certas, 0
+  erros de página (sessão, sem "Falar com", /receber com 12 treinos, painel, espaço a 72% e 92% no Android e no iPhone,
+  registro do envio que falha, ciclo do recado, Hoje, Dieta, textos de remover e apagar, compatibilidade, privacidade dos
+  corpos do /ingest, volume e pwa).
+- Privacidade: 35 eventos lidos; `app_build` em todos os do app (inclusive o `$exception` da falha do resumo); o único
+  sem ele é um `$set` que o próprio SDK manda em localhost (`$internal_or_test_user`); `acompanhado` só no aluno (true
+  no de link); `storage_band` só com a faixa; `treinos_send_confirmed` só com resposta, where e n; `dias_*` só faixa;
+  nenhum corpo com o recado, nomes, telefones, o exercício da dor, carga ou "amendoim"; URLs sem `?k=` e sem `#`.
+- Kit e2e (cópias da M-B): beta 9/9, tester 9/10, tester2 4/7, tester3 7/7, pwa 4/4, questionario 27/27; as 4 falhas
+  são as mesmas da base, nos mesmos passos (rodado também contra a 3570).
+- Cópias da R3/M-B: beta 9/9, tester 10/10, tester2 7/7, pwa 4/4, leitor-de-tela 18/18, restaurar-dois-contextos 15/15.
+  Caronas [R4] 9/9; estudo2 [R4] 14 PASS, com r3-2 e o rollback BLOQUEADOS como na M-B (pedem o build 50b5d58).
+  Costura sem rede 21/21; leitor nas telas novas 34/34; CORE 18/18 no cache do SW.
+- Compatibilidade: ficha e treinos v1 da M-B abrem no R4; ficha do R4 com recado abre no 148293e (recado descartado);
+  treinos do R4 com troca e dor abrem e registram no 148293e; cópia com os campos novos e cópia baixada da Conta do R4
+  restauram no 148293e; cópias v2 antigas restauram no R4. TRANSFER_VERSION 1, BACKUP_VERSION 2, VERSION "v5".
+- Não rodado: o cenário de deploy 148293e → R4 com SW aquecido (`estudo2-deploy-mb.r4.car.js`): ele reconhece o build
+  antigo pela falta do /inicio, que os dois builds agora têm; precisa de uma cópia adaptada antes da publicação.
+- **Depois da correção da revisão (MEDIDO, build final `JaQauxec7QhpJF3rebahh`):** roteiro `r4.js` remontado das partes
+  (as conferências que mudaram com a correção estão marcadas `[correção]`; o original ficou em `r4.js.pre-correcao`) com
+  o cenário novo "correcao": 15 cenários, 236 conferências, todas certas, 0 erros de página. Kit e2e: as mesmas 60
+  certas e as mesmas 4 falhas da base (tester "painel"; tester2 em 3 passos). Cópias da R3/M-B: beta 9/9, tester 10/10,
+  tester2 7/7, pwa 4/4, leitor-de-tela 18/18, restaurar-dois-contextos 15/15. Caronas [R4] 9/9; estudo2 [R4] 14 PASS
+  (r3-2 e o rollback BLOQUEADOS, pedem o 50b5d58); costura sem rede 21/21 (com `COPIA`); leitor nas telas novas 34/34;
+  CORE 18/18 no cache. Compatibilidade (cenário "compat"): os mesmos 8 casos certos. TRANSFER_VERSION 1, BACKUP_VERSION
+  2, VERSION "v5" e `public/` sem mudança.
+
 ## Registro de releases
 
 Uma linha por publicação em produção, inclusive rollback (formato do checklist de release da rodada 3). O deployment vai

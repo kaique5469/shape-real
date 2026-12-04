@@ -80,3 +80,13 @@ export function fmtTime(iso: string): string {
 export function firstName(name: string): string {
   return name.trim().split(/\s+/)[0] ?? name;
 }
+
+/**
+ * Rodada 4 (R4-10): nome do exercício com a troca feita no treino, "Leg press 45° (no lugar de Agachamento livre)";
+ * sem troca (ou com a troca de volta ao mesmo), só o nome. Usado no Histórico, no /receber e no texto do envio.
+ * Tipo estrutural (format.ts não importa nada): `Pick<ExerciseLog, "name" | "trocadoDe">` cabe aqui.
+ */
+export function nomeComTroca(log: { name: string; trocadoDe?: { exerciseId: string; name: string } | null }): string {
+  const de = log.trocadoDe?.name?.trim();
+  return de && de !== log.name.trim() ? `${log.name} (no lugar de ${de})` : log.name;
+}

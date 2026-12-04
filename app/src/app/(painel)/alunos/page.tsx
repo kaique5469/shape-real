@@ -18,6 +18,7 @@ import {
   calendarDaysSince,
   contactMessage,
   contactReason,
+  contatoParaMedicao,
   daysWithoutNews,
   displayNames,
   inactiveThreshold,
@@ -26,7 +27,6 @@ import {
   pendingText,
   programLine,
   reasonLabel,
-  reasonParaMedicao,
   resultsStatus,
   splitQueue,
   studentBand,
@@ -48,7 +48,7 @@ import { limparRascunhosVencidos } from "@/lib/questionario-client";
 import { rotaDepoisDoCadastro } from "@/lib/student-form-state";
 import { telaAbreAgora } from "@/lib/tela-abre-agora";
 import { avisoDoEspaco } from "@/lib/espaco";
-import { textoDoAvisoDeEspaco, useEspacoDoApp } from "@/lib/link-client";
+import { textoDoAvisoDeEspaco, useEspacoDoApp } from "@/lib/espaco-client";
 import { hrefAluno } from "@/lib/rotas";
 import type { Repository } from "@/lib/data/repository";
 import type { Invite, Profile, StudentSummary } from "@/lib/domain/types";
@@ -369,7 +369,9 @@ function Alunos() {
 
       <div className="mb-4 space-y-2 empty:hidden">
         <ColarLink />
-        <BackupReminder where="alunos" />
+        {/* Com o aviso do espaço (que pede uma cópia), a linha da cópia com o "Fazer agora" aparece mesmo fora do prazo
+            (correção da revisão da rodada 4: com uma cópia recente, o aviso ficava sem caminho). */}
+        <BackupReminder where="alunos" forcar={Boolean(avisoEspaco && espaco !== null)} />
         {avisoEspaco && espaco !== null ? (
           <Alert tone={avisoEspaco === "forte" ? "error" : "warn"}>
             <span data-espaco={avisoEspaco}>{textoDoAvisoDeEspaco(espaco, avisoEspaco)}</span>
@@ -521,7 +523,7 @@ function Alunos() {
                   const daysLeft = r.validity?.days ?? 0;
                   return (
                     <li key={r.s.profile.id} className="flex flex-col gap-2 py-2.5 last:pb-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                      {/* Dor (R4-12 b) é dado de saúde: fora da captura automática, e o evento sai sem `reason`. */}
+                      {/* Dor (R4-12 b) é dado de saúde: fora da captura automática, e o "Chamar" por dor não gera evento. */}
                       <p className={`min-w-0 text-sm leading-snug${reason === "dor_marcada" ? " ph-no-capture" : ""}`}>
                         <span className="font-semibold">{name}</span>
                         <span className="text-steel"> · {reasonLabel(reason, { lastSessionAt: r.s.lastSessionAt, daysLeft, daysWithoutNews: r.newsDays, pedidoDias: r.pedidoDias ?? undefined, dor: r.dor }, repo.mode)}</span>
@@ -531,8 +533,9 @@ function Alunos() {
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={() => {
-                          const motivo = reasonParaMedicao(reason);
-                          track("student_contacted", { where: "alerta_parados", ...(motivo ? { reason: motivo } : {}) });
+                          // Com o motivo dor, nenhum evento (a falta do `reason` revelaria a dor).
+                          const props = contatoParaMedicao(reason);
+                          if (props) track("student_contacted", props);
                         }}
                         className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-4 text-[0.9375rem] font-semibold hover:border-iron sm:w-auto"
                       >

@@ -273,6 +273,9 @@ export function ProximosPassos({
             setTick((n) => n + 1);
             onFichaSent?.();
           }}
+          // Decisão 1 (rodada 4): o recado salvo neste diálogo entra no aluno em memória; sem isso, a próxima gravação
+          // feita aqui (passo, termo, liberação) partiria do registro de antes e apagaria o recado.
+          onProfileChange={onChange}
         />
       ) : null}
     </>

@@ -9,9 +9,9 @@ import type { FichaLinkExtra, StrictEventProps } from "@/lib/analytics";
 import { evFichaLinkExtra, evNextStep } from "@/lib/anamnese-events";
 import type { AcaoPasso, AlertId, Alerta, Anamnese, Origem, Passo, StepId } from "./anamnese-types";
 import { ehExemplo, PASSOS_CLINICOS } from "./anamnese-types";
-import { algumSimParq, fmtData, fmtDiaMes, gatilhoNutricionista, precisaResponsavel, primeiroNome, stripHealth } from "./anamnese";
+import { PERGUNTAS, algumSimParq, fmtData, fmtDiaMes, gatilhoNutricionista, precisaResponsavel, primeiroNome, stripHealth } from "./anamnese";
 import { mergeLimitations } from "./anamnese-ficha";
-import { calendarDaysSince } from "./attention";
+import { calendarDaysSince } from "./attention-base";
 import { SEM_LIBERACAO_MEDICA, pedidoPendente } from "./next-steps";
 import { readAnamnese } from "./questionario-link";
 import { mensagemAvisar, TITULO_SAUDE_INCOMPLETA, travaEPorta } from "./triagem";
@@ -228,6 +228,35 @@ export function avisoDieta(p: Profile): string | null {
   if (!an || !gatilhoNutricionista(an)) return null;
   const aluno = primeiroNome(p.name) || "Este aluno";
   return `${aluno} informou uma condição em que o plano alimentar é do nutricionista. Use esta aba só para registrar as metas que o nutricionista passar.`;
+}
+
+/**
+ * R4-08 (b), rodada 4: o que o aluno informou no questionário sobre o que come, numa linha para a aba Dieta do personal
+ * e o diálogo do cardápio automático, que não filtra alimento nenhum:
+ * "Ana informou em 20/11: vegetariano(a), alergia alimentar (amendoim). O cardápio automático não considera restrições:
+ * revise cada item." Restrição e alergia são dados de saúde (HEALTH_KEYS): sem autorização, revogada ou com respostas
+ * ilegíveis, null. Doença celíaca não é nomeada aqui: ela já liga o aviso fixo da aba (`avisoDieta`, que não nomeia
+ * condição). Só na tela, com `ph-no-capture`; nunca em evento.
+ */
+export function restricoesParaDieta(p: Profile): string | null {
+  const { an } = ler(p);
+  if (!an || an.healthOmitted) return null;
+  const r = an.a.restricoes;
+  if (!Array.isArray(r)) return null;
+  const opcoes = PERGUNTAS.find((q) => q.id === "restricoes")?.opcoes ?? [];
+  const nomes: string[] = [];
+  for (const v of r) {
+    if (v === "celiaca") continue;
+    const rotulo = opcoes.find((o) => o.v === v)?.rotulo;
+    if (!rotulo) continue;
+    const base = rotulo.charAt(0).toLowerCase() + rotulo.slice(1);
+    const qual = v === "alergia" && typeof an.a.alergia === "string" ? an.a.alergia.trim().replace(/\s+/g, " ") : "";
+    nomes.push(qual ? `${base} (${qual})` : base);
+  }
+  if (!nomes.length) return null;
+  const aluno = primeiroNome(p.name) || "Este aluno";
+  const dia = fmtDiaMes(an.answeredAt);
+  return `${aluno} informou${dia ? ` em ${dia}` : ""}: ${nomes.join(", ")}. O cardápio automático não considera restrições: revise cada item.`;
 }
 
 /**

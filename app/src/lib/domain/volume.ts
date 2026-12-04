@@ -19,6 +19,12 @@ export function isAssisted(exerciseId: string): boolean {
 }
 
 /**
+ * Rodada 4 (R4-11 d): o que o volume conta, dito onde ele aparece (Evolução e relatório). A mesma regra de
+ * `volumeElegivel`, logo abaixo: mudou a regra, mude o texto (teste em volume.r4.test.ts).
+ */
+export const TEXTO_VOLUME = "Volume: carga × repetições das séries feitas; séries por tempo e máquina assistida não entram.";
+
+/**
  * Rodada 3 (R3-6 B): volume em kg de UMA série, com a convenção única do app. Carga × repetições só quando a série foi
  * feita (marcada, com reps) e o exercício é contado em repetições (`unitOf`, a mesma regra da tela). Zero para série
  * por tempo (prancha, cardio), máquina assistida (a carga é ajuda), peso corporal sem carga e elástico sem carga

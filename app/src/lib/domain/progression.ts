@@ -1,11 +1,14 @@
 import { todayISO, weekStart } from "./ids";
 import { getExercise, unitOf } from "./exercises";
-import { completedSets } from "./sets";
+import { completedSets, loadOf, splitTypos } from "./sets";
 import { isAssisted, volumeDaSessao, volumeElegivel } from "./volume";
 import type { ExerciseLog, MuscleGroup, Session, SetLog, Technique, Unit } from "./types";
 
 /** M-B (RM-10.2): `completedSets` mora em sets.ts e `weekStart` em ids.ts (puros); reexportados para nenhum importador mudar. */
 export { completedSets, weekStart };
+// Rodada 4 (F0, R4-07 b): `splitTypos` (com `median` e `loadOf`) mora em sets.ts, para o transfer.ts usar a mesma guarda
+// sem levar o progression; reexportado sem mudança (evolution.ts e os testes importam daqui).
+export { splitTypos };
 // M-B (integração): `isAssisted`, `volumeElegivel` e `volumeDaSessao` moram em volume.ts (o transfer.ts dos links usa
 // só o volume e deixa de levar o resto do progression para /abrir e /receber). Reexportados sem mudança.
 export { isAssisted, volumeDaSessao, volumeElegivel };
@@ -111,7 +114,6 @@ export function bestE1rm(sessions: Session[], exerciseId: string, before?: strin
   return best;
 }
 
-const loadOf = (s: Pick<SetLog, "loadKg">) => s.loadKg ?? 0;
 const repsOf = (s: Pick<SetLog, "reps">) => s.reps ?? 0;
 const isCompleted = (s: SetLog) => s.done && repsOf(s) > 0;
 
@@ -333,30 +335,6 @@ export interface SuggestContext {
   earlier?: ExerciseLog[];
   /** "Agora" (padrão: new Date()). */
   now?: Date;
-}
-
-function median(xs: number[]): number {
-  const v = [...xs].sort((a, b) => a - b);
-  const m = v.length >> 1;
-  return v.length % 2 ? v[m]! : (v[m - 1]! + v[m]!) / 2;
-}
-
-/**
- * Guarda de digitação dentro do registro: com 3 séries ou mais, separa as séries cuja carga passa de 1,5× a mediana
- * de TODAS as séries do registro, desde que sejam minoria (14/140/14 → 140 sai; pirâmide 50/55/60 fica inteira).
- * Medir cada série contra a mediana das outras falhava com uma série mais leve: em 4/40/40 (ou aquecimento 15/50/50),
- * a mediana das outras duas de cada série de 40 é 22, e as séries reais é que eram descartadas. Uma série baixa nunca
- * é tratada como erro aqui (aquecimento é normal). Se metade ou mais pareceria erro, nada é ignorado.
- * Exportada para a marca do treino na Evolução e no relatório (evolution.ts), que usam a mesma guarda.
- */
-export function splitTypos(sets: SetLog[]): { kept: SetLog[]; ignored: SetLog[] } {
-  if (sets.length < 3) return { kept: sets, ignored: [] };
-  const m = median(sets.map(loadOf));
-  if (m <= 0) return { kept: sets, ignored: [] };
-  const typo = (s: SetLog) => loadOf(s) > 1.5 * m;
-  const ignored = sets.filter(typo);
-  if (!ignored.length || ignored.length * 2 >= sets.length) return { kept: sets, ignored: [] };
-  return { kept: sets.filter((s) => !typo(s)), ignored };
 }
 
 /** Maior carga confiável de um registro (sem as séries que parecem digitadas errado). */

@@ -17,12 +17,15 @@ import { Alert, Button, Empty, LinkButton, Panel, Segmented, Skeleton, cx } from
 import { track } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
 import {
+  acaoDoConvite,
   avisoDePausa,
   coachContact,
   dispensarRetomar,
   fmtDate,
   fmtNum,
+  linhaDoRecado,
   mostraRetomar,
+  mostraSemanasSeguidas,
   nextDayKey,
   recentRecords,
   relativeDay,
@@ -162,6 +165,9 @@ function Hoje() {
       setEnvioStatus({ text: "Não deu para registrar neste aparelho. Tente de novo.", icon: "pendente" });
       return;
     }
+    // Rodada 4 (R4-06 d): só depois de gravar, nunca em "Ver como aluno". "Dispensar" nunca vira "ja_enviei". Só a
+    // resposta, o lugar e quantos treinos: nada do treino, do personal ou da data.
+    if (!returnTo) track("treinos_send_confirmed", { resposta: acao === "enviei" ? "ja_enviei" : "dispensar", where: "hoje", n });
     setEnvioStatus(
       acao === "enviei"
         ? { text: `Você marcou: já enviei. Se ${coachFirstEnvio} não recebeu, envie de novo pelo Histórico.`, icon: "whatsapp" }
@@ -170,14 +176,32 @@ function Hoje() {
     envioRef.current?.focus();
   }
 
+  // R4-13: "ajustar a rotina?" com caminho. Com personal e telefone, a conversa com ele; sozinho, a própria ficha. Sem evento.
+  const acaoConvite = retomar ? acaoDoConvite(contact, program?.id ?? null, Boolean(returnTo)) : null;
+  const linkConvite = "inline-flex min-h-11 items-center gap-1.5 text-[0.9375rem] font-semibold text-plate-blue-ink underline-offset-2 hover:underline";
   const convite = retomar ? (
-    <div className="flex items-start justify-between gap-2">
-      <p className="text-sm leading-snug text-pretty text-iron">{TEXTO_RETOMAR}</p>
-      <Button variant="ghost" size="sm" className="-my-1 shrink-0" aria-label="Dispensar o convite para retomar" onClick={dispensarConvite}>
-        Dispensar
-      </Button>
+    <div className="space-y-1">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm leading-snug text-pretty text-iron">{TEXTO_RETOMAR}</p>
+        <Button variant="ghost" size="sm" className="-my-1 shrink-0" aria-label="Dispensar o convite para retomar" onClick={dispensarConvite}>
+          Dispensar
+        </Button>
+      </div>
+      {acaoConvite?.tipo === "whatsapp" ? (
+        <a href={acaoConvite.href} target="_blank" rel="noopener noreferrer" data-convite="whatsapp" className={linkConvite}>
+          <MessageCircle className="size-4 shrink-0" aria-hidden />
+          {acaoConvite.rotulo}
+        </a>
+      ) : acaoConvite?.tipo === "ficha" ? (
+        <Link href={acaoConvite.href} data-convite="ficha" className={linkConvite}>
+          {acaoConvite.rotulo}
+          <ArrowRight className="size-4 shrink-0" aria-hidden />
+        </Link>
+      ) : null}
     </div>
   ) : null;
+  // Decisão 1 do dono: o recado do personal, no cartão dele (abaixo do próximo treino: o "Começar treino" vem antes).
+  const recado = linhaDoRecado(user!.remoteCoach, contact?.name ?? null);
 
   return (
     <div className="space-y-6">
@@ -458,8 +482,8 @@ function Hoje() {
 
       {/* Quem acompanha: nome, CREF e o WhatsApp do personal. Fica abaixo do próximo treino, que segue sem rolar. */}
       {contact ? (
-        <section aria-label="Seu personal" className="flex flex-col gap-3 rounded-[8px] border border-rule bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="min-w-0 text-[0.9375rem] leading-snug">
+        <section aria-label="Seu personal" className={cx("flex flex-col gap-3 rounded-[8px] border border-rule bg-paper p-4 sm:flex-row sm:items-center sm:justify-between", recado && "sm:flex-wrap")}>
+          <p className={cx("min-w-0 text-[0.9375rem] leading-snug", recado && "sm:flex-1")}>
             {contact.name ? (
               <>
                 Acompanhamento de <strong className="font-semibold">{contact.name}</strong>
@@ -476,6 +500,14 @@ function Hoje() {
               </span>
             ) : null}
           </p>
+          {/* Decisão 1: texto digitado pelo personal. `ph-no-capture`: nada dele vai para a medição de uso. No celular, entre
+              o nome e o botão (a ordem da leitura); a partir de 640 px, a linha inteira embaixo (order-last, basis-full).
+              Palavra longa quebra sem empurrar a página para os lados. Nunca "revisado" nem promessa de revisão. */}
+          {recado ? (
+            <p data-recado className="ph-no-capture min-w-0 text-[0.9375rem] leading-snug text-pretty [overflow-wrap:anywhere] sm:order-last sm:basis-full">
+              {recado}
+            </p>
+          ) : null}
           {contact.href ? (
             <a
               href={contact.href}
@@ -543,11 +575,14 @@ function Hoje() {
         </ol>
         {stats.back && !backInCard ? <p className="mt-3 text-sm leading-snug text-iron">{stats.back}</p> : null}
         {convite && !backInCard ? <div className="mt-3">{convite}</div> : null}
-        <dl className="mt-4 grid grid-cols-3 divide-x divide-rule border-t border-rule pt-3 text-center">
-          <div>
-            <dt className="text-xs text-steel">Semanas seguidas</dt>
-            <dd className="num plate-type text-xl">{stats.streak}</dd>
-          </div>
+        {/* R4-13: "Semanas seguidas" só com 2 ou mais (0 e 1 não são sequência); sem ele, a grade fica com 2 colunas. */}
+        <dl className={cx("mt-4 grid divide-x divide-rule border-t border-rule pt-3 text-center", mostraSemanasSeguidas(stats.streak) ? "grid-cols-3" : "grid-cols-2")}>
+          {mostraSemanasSeguidas(stats.streak) ? (
+            <div>
+              <dt className="text-xs text-steel">Semanas seguidas</dt>
+              <dd className="num plate-type text-xl">{stats.streak}</dd>
+            </div>
+          ) : null}
           <div>
             <dt className="text-xs text-steel">Treinos em 30 dias</dt>
             <dd className="num plate-type text-xl">{stats.month}</dd>

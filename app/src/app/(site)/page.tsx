@@ -32,7 +32,7 @@ const FAQ = [
     a: "No seu celular. Só saem quando você manda um link pelo WhatsApp ou, no teste com IA por convite, quando pede uma ficha ou dieta à IA (vão o objetivo, as limitações e as metas, sem nome). Nada de saúde vai para as nossas métricas.",
   },
   {
-    q: "Meus dados de saúde ficam seguros?",
+    q: "Quem vê meus dados de saúde?",
     a: "Medidas, fotos e dieta são dados sensíveis pela LGPD. No beta, tudo fica guardado no seu próprio celular, sem cadastro: só circula o que você mesmo envia pelo WhatsApp (e, no teste com IA por convite, o pedido feito à IA). Você pode exportar um backup, restaurar em outro aparelho ou apagar tudo deste aparelho quando quiser (o que você já mandou pelo WhatsApp fica com quem recebeu).",
   },
   {
@@ -151,9 +151,9 @@ export default function Landing() {
         {/* Dieta */}
         <section className="mx-auto max-w-6xl px-4 py-16 lg:py-24">
           <div className="max-w-2xl">
-            <h2 className="plate-type text-[2rem] leading-tight text-balance sm:text-[2.6rem]">Dieta sem planilha de nutricionista.</h2>
+            <h2 className="plate-type text-[2rem] leading-tight text-balance sm:text-[2.6rem]">Escreva o que comeu como no WhatsApp.</h2>
             <p className="mt-4 text-[1.0625rem] text-steel">
-              O app calcula suas metas de calorias e proteína. Escreva o que você comeu como mandaria no WhatsApp — o Shape Real entende porções caseiras e mostra o que ajustar. Teste aqui:
+              O app estima e mostra o que conferir. As metas de calorias e proteína também são calculadas pelo app. Teste aqui:
             </p>
           </div>
           <div className="mt-8">
@@ -165,7 +165,7 @@ export default function Landing() {
         <section id="personal" className="bg-iron text-chalk">
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 lg:grid-cols-[minmax(0,1fr)_1.15fr] lg:py-24">
             <div>
-              <h2 className="plate-type text-[2rem] leading-tight text-balance sm:text-[2.6rem]">Personal: todos os alunos numa planilha viva.</h2>
+              <h2 className="plate-type text-[2rem] leading-tight text-balance sm:text-[2.6rem]">Personal: todos os alunos num painel só.</h2>
               <p className="mt-4 text-[1.0625rem] text-chalk/70">
                 Envie ficha e dieta pelo app. Depois do treino, o aluno devolve o resultado pelo WhatsApp e você vê quem treinou, quanto levantou e quem está sem dar notícias.
               </p>
@@ -233,7 +233,9 @@ export default function Landing() {
         </section>
 
         <section className="mx-auto max-w-6xl px-4 py-16 text-center lg:py-20">
-          <h2 className="plate-type mx-auto max-w-3xl text-[2.2rem] leading-tight text-balance sm:text-[3rem]">O próximo treino já pode ter a carga certa.</h2>
+          {/* R4-14 (a): a frase nova é mais longa; a 2,2rem dava 5 linhas a 360 px (MEDIDO em HTML estático com a fonte do
+              app). Com 1,75rem no celular fica em 3; do sm para cima, o tamanho de antes. */}
+          <h2 className="plate-type mx-auto max-w-3xl text-[1.75rem] leading-tight text-balance sm:text-[3rem]">O próximo treino já começa com a carga da última vez.</h2>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <LinkButton href="/entrar?modo=criar" size="lg">
               Começar grátis

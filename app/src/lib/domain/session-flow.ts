@@ -19,7 +19,7 @@ import { unitOf } from "./exercises";
 import { fmtDayMonth } from "./format";
 import { completedSets, fmtKg, fmtMark, isAssisted, isPainSuggestion, volumeDaSessao, type DatedPerformance, type LoadSuggestion } from "./progression";
 import { shouldStartRest, type SetRef } from "./rest";
-import { cargaDeTrabalho, cargaParaEspelhar } from "./sets";
+import { cargaParaEspelhar, cargasDoTreino } from "./espelho-carga";
 import { setRowState } from "./session-checks";
 import { minutosAtivosAoFinalizar, type TempoAtivo } from "./session-time";
 import type { ExerciseLog, Program, Session, SetLog, Technique, Unit } from "./types";
@@ -312,20 +312,30 @@ export function summaryHeadline(ctx: { mode: "local" | "supabase"; hasCoach: boo
 /** O que o resumo final grava de novo depois do treino salvo (R4-03 2): cada um tem o seu texto de falha. */
 export type ParteDoResumo = "sentimento" | "anotacao" | "minutos" | "dor";
 
-const PARTE_DO_RESUMO: Record<ParteDoResumo, string> = {
-  sentimento: "o sentimento não foi salvo",
-  anotacao: "a anotação não foi salva",
-  minutos: "os minutos não foram salvos",
-  dor: "a marca de dor não foi salva",
+/** Nome de cada parte, na ordem em que o aviso as lista; `fem` e `plural` para a concordância de "não foi salvo". */
+const PARTE_DO_RESUMO: Record<ParteDoResumo, { nome: string; fem: boolean; plural: boolean }> = {
+  sentimento: { nome: "o sentimento", fem: false, plural: false },
+  anotacao: { nome: "a anotação", fem: true, plural: false },
+  minutos: { nome: "os minutos", fem: false, plural: true },
+  dor: { nome: "a marca de dor", fem: true, plural: false },
 };
+const ORDEM_DO_RESUMO = Object.keys(PARTE_DO_RESUMO) as ParteDoResumo[];
 
 /**
  * Aviso do resumo final quando a gravação do que mudou ali falha (R4-03 2): o treino em si já está salvo (o resumo só
- * abre depois de `saveSession`), então diz só o que ficou de fora. Concordância de pt-BR ("a anotação não foi salva").
+ * abre depois de `saveSession`), então diz só o que ficou de fora. Concordância de pt-BR ("a anotação não foi salva",
+ * "o sentimento e a marca de dor não foram salvos"). Correção da revisão: o aviso lista TODAS as partes que falharam
+ * desde a última gravação que deu certo (antes, a última falha apagava a anterior, e uma dor não salva sumia do aviso).
  * No modo local a falha é o espaço do navegador (DataError da cota, local.ts); na nuvem não é "neste aparelho".
  */
-export function textoResumoNaoCoube(parte: ParteDoResumo, mode: "local" | "supabase" = "local"): string {
-  return `${mode === "local" ? "Não coube neste aparelho" : "Não deu para salvar agora"}: ${PARTE_DO_RESUMO[parte]}.`;
+export function textoResumoNaoCoube(partes: ParteDoResumo | readonly ParteDoResumo[], mode: "local" | "supabase" = "local"): string {
+  const lista = ORDEM_DO_RESUMO.filter((p) => (typeof partes === "string" ? partes === p : partes.includes(p)));
+  const nomes = lista.map((p) => PARTE_DO_RESUMO[p].nome);
+  const juntos = nomes.length > 1 ? `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}` : (nomes[0] ?? "");
+  const plural = lista.length > 1 || lista.some((p) => PARTE_DO_RESUMO[p].plural);
+  const fem = lista.length > 0 && lista.every((p) => PARTE_DO_RESUMO[p].fem);
+  const verbo = `não ${plural ? "foram" : "foi"} ${fem ? "salva" : "salvo"}${plural ? "s" : ""}`;
+  return `${mode === "local" ? "Não coube neste aparelho" : "Não deu para salvar agora"}: ${juntos} ${verbo}.`;
 }
 
 /** Título do resumo: "Dia de recorde." vence; parcial (a mesma regra de `summaryHeadline`) é "Parte do treino na conta.". */
@@ -335,32 +345,47 @@ export function summaryTitle(ctx: { recorde: boolean; parcial: boolean }): strin
 }
 
 /**
+ * A carga de trabalho do treino mais recente de cada exercício entre `sessions` (o último, por `startedAt`, em que ele teve
+ * carga): o `anterior` de `cargaParaEspelhar` no fim do treino. Quem chama passa só os treinos de antes do atual.
+ * Mora aqui (e não em espelho-carga.ts) porque só o fim do treino usa: o espelho do link acha o anterior na própria
+ * ordem dos treinos (`mirrorLoads`), e /abrir e /receber não levam isto.
+ */
+export function cargasAnteriores(sessions: readonly Pick<Session, "startedAt" | "exercises">[], ehAssistida: (exerciseId: string) => boolean = isAssisted): Map<string, number> {
+  const ultima = new Map<string, { t: number; kg: number }>();
+  for (const s of sessions) {
+    const t = Date.parse(s.startedAt);
+    if (!Number.isFinite(t)) continue;
+    for (const [id, kg] of cargasDoTreino(s.exercises, ehAssistida)) {
+      const antes = ultima.get(id);
+      if (!antes || t >= antes.t) ultima.set(id, { t, kg });
+    }
+  }
+  return new Map([...ultima].map(([id, v]) => [id, v.kg] as const));
+}
+
+/**
  * A ficha com a carga de trabalho feita no treino, ou null quando nenhuma carga muda (não regrava à toa). Carga 0 ou
  * sem carga não substitui a da ficha. `updatedAt` e o resto ficam iguais: copiar a carga não é edição da ficha (U5 I2),
  * e quem grava usa `keepUpdatedAt` (U5 A4). Sem isso, terminar um treino faria a ficha parecer "mudou depois do último
  * envio" no aparelho do personal.
  * Rodada 4 (R4-07 b): a carga sai de `cargaDeTrabalho` (sets.ts), a mesma do espelho do link (transfer.ts): sem a série
  * que parece digitada errada (40/400/40 → 40) e, no graviton, a menor ajuda (30/25/20 → 20). `cargaParaEspelhar` não
- * copia um salto acima de 2× a carga da ficha quando esta passa de 20 kg (provável erro de digitação). O exercício
- * trocado no treino (R4-10) grava pelo substituto: a carga dele nunca vai para o exercício da ficha que saiu.
+ * copia um salto acima de 2× a carga da ficha quando esta passa de 20 kg (provável erro de digitação), a não ser que o
+ * treino anterior desse exercício já estivesse no patamar novo (`anteriores`: os treinos de ANTES deste; correção da
+ * revisão: sem isso a ficha ficava presa depois de um salto real). O exercício trocado no treino (R4-10) grava pelo
+ * substituto: a carga dele nunca vai para o exercício da ficha que saiu.
  */
-export function programWithFinishedLoads(program: Program, exercises: readonly ExerciseLog[]): Program | null {
+export function programWithFinishedLoads(program: Program, exercises: readonly ExerciseLog[], anteriores: readonly Session[] = []): Program | null {
   // O mesmo exercício duas vezes no treino (adicionado de novo): vale a maior carga das duas (no graviton, a menor ajuda).
-  const top = new Map<string, number>();
-  for (const e of exercises) {
-    const assistida = isAssisted(e.exerciseId);
-    const kg = cargaDeTrabalho(e, { assistida });
-    if (!kg) continue;
-    const antes = top.get(e.exerciseId);
-    top.set(e.exerciseId, antes === undefined ? kg : assistida ? Math.min(antes, kg) : Math.max(antes, kg));
-  }
+  const top = cargasDoTreino(exercises, isAssisted);
+  const antes = cargasAnteriores(anteriores, isAssisted);
   let changed = false;
   const days = program.days.map((d) => ({
     ...d,
     exercises: d.exercises.map((p) => {
       const nova = top.get(p.exerciseId);
       if (!nova) return p;
-      const load = cargaParaEspelhar(p.loadKg ?? 0, nova);
+      const load = cargaParaEspelhar(p.loadKg ?? 0, nova, antes.get(p.exerciseId));
       if (load === null || load === p.loadKg) return p;
       changed = true;
       return { ...p, loadKg: load };

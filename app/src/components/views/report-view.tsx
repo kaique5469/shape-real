@@ -13,6 +13,7 @@ import { coachSignature, signerFor } from "@/lib/domain/program-share";
 import { firstName, waLink, waPhone } from "@/lib/domain/format";
 import { todayISO } from "@/lib/domain/ids";
 import { comparisonDates } from "@/lib/domain/evolution";
+import { TEXTO_VOLUME } from "@/lib/domain/volume";
 import { buildReport, fmtDuration, markText, nameList, reportBase, reportCalendarLabels, reportGoal, reportGoalNote, reportLabels, reportSessionsValue, reportToText, strengthChange, strengthNotes, type EvolutionReport, type ReportDays } from "@/lib/domain/report";
 import { fmtDate, fmtNum, useLoad } from "@/lib/hooks";
 import type { PhotoPose, Profile, ProgressPhoto } from "@/lib/domain/types";
@@ -293,6 +294,8 @@ function Sheet({
             </dl>
             {/* De onde vem o "combinados" (E2-meta-snapshot): a frequência de hoje, não a de cada semana passada. */}
             {goalNote ? <p className="mt-1 text-sm text-steel">{goalNote}</p> : null}
+            {/* R4-11 d: com "Carga total levantada" na folha, o que ela conta (a mesma frase da Evolução). */}
+            {r.volumeKg ? <p className="mt-1 text-xs text-steel">{TEXTO_VOLUME}</p> : null}
           </div>
         </div>
       </section>

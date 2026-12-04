@@ -63,8 +63,9 @@ export const ALLOWED_PROPS = {
   app_installed: ["plataforma"],
   ficha_link_sent: ["aluno_novo", "direct", "has_diet", "has_program", "horas_desde_cadastro", "primeira", "questionario", "situacao", "via", "where"],
   ficha_link_opened: ["aviso_dieta", "had_profile", "has_diet", "has_program", "ios_browser", "via_paste"],
-  treinos_link_sent: ["novos", "resend", "sessions", "via", "where"],
-  treinos_link_received: ["added", "ficha_versao", "ios_browser", "matched", "mirrored", "same", "sessions", "via_paste"],
+  // `dias_pendente` / `dias_desde_treino` (rodada 4, R4-06 e): só a faixa de dias (FaixaDias), nunca a data.
+  treinos_link_sent: ["dias_pendente", "novos", "resend", "sessions", "via", "where"],
+  treinos_link_received: ["added", "dias_desde_treino", "ficha_versao", "ios_browser", "matched", "mirrored", "same", "sessions", "via_paste"],
   backup_restored: ["origem", "role", "students", "v"],
   backup_shared: ["alunos", "dias_desde_ultima", "onde", "via"],
   coach_list_viewed: ["faixa_alunos"],
@@ -87,7 +88,26 @@ export const ALLOWED_PROPS = {
   anamnese_deleted: ["com_cadastro"],
   summary_viewed: ["tem_questionario", "origem"],
   next_step_clicked: ["passo"],
+  // Rodada 4: `storage_band` só com a faixa (R4-02 3); `treinos_send_confirmed` com resposta, onde e quantos (R4-06 d).
+  storage_band: ["faixa"],
+  treinos_send_confirmed: ["resposta", "where", "n"],
 } as const satisfies Record<EventName, readonly string[]>;
+
+/**
+ * Rodada 4 (R4-06 c): o contexto que vai em TODOS os eventos e erros (`register` do SDK), lista fechada. Antes desta
+ * lista, o `register` passava por fora da R3-19. Quem registra: `setContext` (analytics.ts), chamado só pelo
+ * app-context.tsx, e o `app_build` no init (posthog-init.ts). Nunca nome, id ou telefone do personal ou do aluno.
+ *  - app_mode: "visitante" | "conta" | "teste" | "demo" | "local";
+ *  - app_role: o papel do perfil aberto ("coach" | "athlete") ou null;
+ *  - viewing_as_student: o personal está vendo como um aluno;
+ *  - acompanhado: aluno com personal (link ou vínculo) ou sozinho; AUSENTE para o personal e para o visitante;
+ *  - app_build: SHA curto do build (7 hexadecimais) ou "local" (build-sha.ts).
+ * Conferida no código (analytics.r4.test.ts: toda chamada a setContext e o register do init só com estas chaves).
+ * analytics.ts não importa esta lista (peso no primeiro carregamento): a conferência é a do teste, como no inventário
+ * das chamadas a track().
+ */
+export const CONTEXT_PROPS = ["app_mode", "app_role", "viewing_as_student", "acompanhado", "app_build"] as const;
+export type ContextProp = (typeof CONTEXT_PROPS)[number];
 
 /** Texto acima disto não sai (categoria nunca é tão longa; texto longo seria digitado ou montado com dado). */
 export const MAX_TEXTO_PROP = 64;

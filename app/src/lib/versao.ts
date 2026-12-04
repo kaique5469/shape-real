@@ -1,3 +1,4 @@
+import { shaDoBuild } from "@/lib/build-sha";
 import { BACKUP_VERSION } from "@/lib/domain/export";
 import { fmtDayMonth } from "@/lib/domain/format";
 import { TRANSFER_VERSION } from "@/lib/domain/transfer";
@@ -9,15 +10,11 @@ import { TRANSFER_VERSION } from "@/lib/domain/transfer";
  * formato (links e cópia de segurança), que já viajam dentro de cada link e de cada arquivo.
  */
 
-/** Sem commit conhecido (build local, `next dev`, variável ausente ou fora do formato). */
-export const SHA_LOCAL = "local";
-
-const SHA_CURTO = /^[0-9a-f]{7}$/;
-
-/** O SHA como foi gravado no build: 7 caracteres hexadecimais minúsculos, senão "local" (nunca outro texto). */
-export function shaDoBuild(v: string | null | undefined): string {
-  return typeof v === "string" && SHA_CURTO.test(v) ? v : SHA_LOCAL;
-}
+/**
+ * Rodada 4 (R4-06 c): `shaDoBuild` e `SHA_LOCAL` moram em build-sha.ts (sem import), para a medição levar o build sem o
+ * peso deste arquivo. Reexportados aqui sem mudança: nenhum importador muda.
+ */
+export { SHA_LOCAL, shaDoBuild } from "@/lib/build-sha";
 
 /** Hora do build em ISO; null quando ausente ou ilegível. */
 export function horaDoBuild(v: string | null | undefined): string | null {

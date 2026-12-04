@@ -233,8 +233,9 @@ describe("total parcial nunca vira conselho como se fosse total (R3-5, QA-19)", 
     const a = analyzeDietText(text, METAS, 80);
     expect(a.parcial).toBe(false);
     expect(a.conferir).toBe(0);
-    expect(a.summary).toMatch(/^8 alimentos lidos em 3 refeições: [\d.]+ kcal e \d+ g de proteína \(valores aproximados\)\.$/);
-    const antes = analyzeDiet(parseDietText(text).meals, METAS, 80);
+    // Rodada 4, R4-08 (a): "salada" sem quantidade entra com a porção usual, e o resumo e os conselhos de meta dizem isso.
+    expect(a.summary).toMatch(/^8 alimentos lidos em 3 refeições: [\d.]+ kcal e \d+ g de proteína \(valores aproximados\) · 1 item com porção usual\.$/);
+    const antes = analyzeDiet(parseDietText(text).meals, METAS, 80, { porcaoUsual: 1 });
     expect(a.highlights).toEqual(antes.highlights);
     expect(a.adjustments).toEqual(antes.adjustments);
     expect(a.adjustments.join(" ")).toMatch(/abaixo da meta|Faltam/); // com o total completo, o conselho de falta continua

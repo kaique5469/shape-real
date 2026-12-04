@@ -8,6 +8,7 @@ import { Alert, Button, Dialog, Skeleton } from "@/components/ui";
 import { reportError, track, type TreinosLinkWhere } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
 import { pendenciaDeEnvio, prepStatusText, resendCounts, resendEntry, resendNote, rotuloDoEnvio, sessionDelivery, textoDoLote, TEXTO_REGISTRO_FALHOU, type PrepEntry, type PrepVia, type SessionDelivery } from "@/lib/domain/delivery";
+import { faixaDeDias, type FaixaDias } from "@/lib/domain/faixas";
 import { firstName, waLink } from "@/lib/domain/format";
 import { avisoDoLink, oQueVaiNosTreinos } from "@/lib/domain/link-aviso";
 import { buildTreinosPacket, echoFor, MAX_SESSIONS_PER_LINK, treinosMessage } from "@/lib/domain/transfer";
@@ -64,6 +65,22 @@ function readPending(userId: string, sessions: readonly Session[]): { toSend: Se
 }
 
 const NADA: { toSend: Session[]; prepared: TreinoPreparado[] } = { toSend: [], prepared: [] };
+
+/**
+ * Rodada 4 (R4-06 e): `treinos_link_sent.dias_pendente`, a faixa de dias (`faixaDeDias`, dias de calendário no fuso do
+ * aparelho) entre o treino MAIS ANTIGO do envio e o toque. Só a faixa, nunca a data. Nenhum treino com data legível →
+ * null, e quem chama deixa a chave fora do evento (nunca manda null).
+ */
+export function diasPendenteDoEnvio(sessions: readonly Pick<Session, "startedAt">[], agora: Date = new Date()): FaixaDias | null {
+  let maisAntigo: { iso: string; t: number } | null = null;
+  for (const s of sessions) {
+    if (typeof s.startedAt !== "string" || !s.startedAt) continue;
+    // A mesma leitura de faixaDeDias ("AAAA-MM-DD" ao meio-dia local), para o mais antigo ser o mesmo dia que ela conta.
+    const t = new Date(s.startedAt.length === 10 ? s.startedAt + "T12:00:00" : s.startedAt).getTime();
+    if (Number.isFinite(t) && (!maisAntigo || t < maisAntigo.t)) maisAntigo = { iso: s.startedAt, t };
+  }
+  return maisAntigo ? faixaDeDias(maisAntigo.iso, agora) : null;
+}
 
 /**
  * Pendência de envio (R3-3). Só existe com personal remoto e com `sessions` (undefined desliga, ex.: "Ver como aluno").
@@ -220,7 +237,8 @@ export function SendToCoach({
       via,
       at,
     );
-    track("treinos_link_sent", { via, sessions: shown.length, where, resend, novos });
+    const dias = diasPendenteDoEnvio(shown);
+    track("treinos_link_sent", { via, sessions: shown.length, where, resend, novos, ...(dias ? { dias_pendente: dias } : {}) });
     setFalhou(!ok);
     setStatus(ok ? { via, at } : null);
     onSent?.(via, at);

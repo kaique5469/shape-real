@@ -13,6 +13,7 @@ import { useApp, localRepo } from "@/lib/app-context";
 import { dietLinkSummary, dietReplaceNotice, dietReplaceText } from "@/lib/domain/diet-plan";
 import { fichaReplaceNotice } from "@/lib/domain/ficha-context";
 import { firstName, fmtDayMonth } from "@/lib/domain/format";
+import { textoDoRecado } from "@/lib/domain/recado";
 import { fichaLinkMatch, perfilDoLinkNoAparelho, telaDoLink, telaDoLinkDeOutroPerfil, textoPerfilDoLink, textoTrocarDePersonal, textoVerComo, type AcaoDoLink, type TelaDoLink } from "@/lib/domain/link-identity";
 import { LINK_VERSAO_NOVA_TEXTO, ehLinkDeVersaoNova, parsePacket, type FichaPacket } from "@/lib/domain/transfer";
 import type { DietPlan, Program } from "@/lib/domain/types";
@@ -411,6 +412,15 @@ export default function AbrirPage() {
                 {updating ? null : <p className="text-sm text-steel">Sem cadastro: a ficha, a dieta e os seus treinos ficam guardados neste celular. Na próxima vez, é só abrir o app.</p>}
               </div>
             )}
+            {/* Decisão 1 do dono (rodada 4): o recado do personal, se veio no link. No mesmo render do conteúdo (sem
+                esqueleto novo). Correção da revisão: DEPOIS do botão; embaixo do título, um recado de 110 caracteres já
+                tirava "Salvar no meu celular" da primeira tela a 360×667 (e o Hoje mostra o recado de novo). Texto
+                digitado: `ph-no-capture`, nunca na medição. */}
+            {packet.recado ? (
+              <p data-recado className="ph-no-capture rounded-[var(--radius-ficha)] border border-rule bg-paper px-4 py-3 text-[0.9375rem] leading-snug text-pretty text-iron [overflow-wrap:anywhere]">
+                {textoDoRecado(packet.recado, packet.coach.name !== "Personal" ? packet.coach.name : null)}
+              </p>
+            ) : null}
           </div>
         )}
       </main>

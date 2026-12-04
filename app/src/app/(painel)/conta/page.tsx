@@ -21,7 +21,7 @@ import { maskPhone } from "@/lib/domain/format";
 import { CREF_MAX, crefLooksValid, maskCref, normalizeCref } from "@/lib/domain/cref";
 import { consentConfirmed, consentFromCheckbox } from "@/lib/domain/transfer";
 import { makeBackup } from "@/lib/transfer-client";
-import { textoDoEspacoNaConta, useEspacoDoApp } from "@/lib/link-client";
+import { textoDoEspacoNaConta, useEspacoDoApp } from "@/lib/espaco-client";
 import { WorkStyleForm } from "@/components/work-style-form";
 import { evWorkStyleSet } from "@/lib/anamnese-events";
 import type { WorkStyle } from "@/lib/domain/anamnese-types";

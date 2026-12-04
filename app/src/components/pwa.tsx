@@ -471,7 +471,7 @@ export function InstallCard({ variant, where }: { variant: "banner" | "panel"; w
   const body = ios ? (
     <>
       <h2 className="text-[0.9375rem] font-bold">Instale na tela de início</h2>
-      <p className="mt-0.5 max-w-[60ch] text-sm text-steel">No iPhone, o Safari pode apagar dados de sites parados por 7 dias. Instalado, seus treinos ficam guardados e o app abre sem internet.</p>
+      <p className="mt-0.5 max-w-[60ch] text-sm text-steel">No iPhone, o Safari pode apagar dados de sites parados por 7 dias. Instalado, o app guarda seus treinos e abre sem internet. Isso não substitui a cópia de segurança.</p>
       <p className="mt-2 max-w-[60ch] text-sm text-steel">O app instalado começa vazio: ele não enxerga o que está no Safari. Para levar o que já está aqui:</p>
       <ol className="mt-3 space-y-2.5 text-sm" aria-label="Passos para instalar sem perder os dados">
         <li className="flex flex-wrap items-center gap-x-2.5 gap-y-2">

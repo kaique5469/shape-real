@@ -25,7 +25,7 @@ import { ehExemplo, type WorkStyle } from "@/lib/domain/anamnese-types";
 import { firstName, programValidity, waLink, waPhone } from "@/lib/domain/format";
 import { GOAL_LABEL, LEVEL_LABEL } from "@/lib/domain/rotulos";
 import { volumeDaSessao, weekStart } from "@/lib/domain/progression";
-import { weeklyGoal } from "@/lib/domain/attention";
+import { weeklyGoal } from "@/lib/domain/attention-base";
 import { completudeLinha, duracaoDoTreino, duracaoTexto } from "@/lib/domain/session-time";
 import { summarize } from "@/lib/domain/resumo";
 import { reportError, track } from "@/lib/analytics";

@@ -1,6 +1,6 @@
 import { GROUP_LABEL } from "@/lib/domain/exercises";
 import { fmtLoad, fmtRest } from "@/lib/domain/format";
-import { fmtScheme } from "@/lib/domain/format-scheme";
+import { fmtSchemePartes } from "@/lib/domain/format-scheme";
 import { estimateDayMinutes } from "@/lib/domain/duracao";
 import { techniqueText } from "@/lib/domain/program-share";
 import type { WorkoutDay } from "@/lib/domain/types";
@@ -30,7 +30,10 @@ export function FichaDay({ day, compact, className }: { day: WorkoutDay; compact
             <span className="col-head hidden text-right text-steel sm:block">Desc.</span>
           </div>
           <ol className="ruled">
-            {day.exercises.map((e, i) => (
+            {day.exercises.map((e, i) => {
+              // R4-11 b: "por lado" numa linha própria, para a coluna `auto` não apertar o nome a 320 px.
+              const { esquema, porLado } = fmtSchemePartes(e);
+              return (
               <li key={e.uid} className="grid grid-cols-[minmax(0,1fr)_auto_3.75rem] items-start gap-x-3 px-4 py-2.5 sm:grid-cols-[minmax(0,1fr)_6.5rem_5.5rem_4rem] sm:gap-x-4">
                 <div className="min-w-0">
                   <p className={cx("text-[0.9375rem] font-semibold", compact && "truncate")}>
@@ -45,11 +48,15 @@ export function FichaDay({ day, compact, className }: { day: WorkoutDay; compact
                   ) : null}
                   {!compact && e.restSec ? <p className="num mt-0.5 text-xs text-steel sm:hidden">descanso {fmtRest(e.restSec)}</p> : null}
                 </div>
-                <span className="num whitespace-nowrap text-sm font-semibold">{fmtScheme(e)}</span>
+                <span className="num text-sm font-semibold">
+                  <span className="whitespace-nowrap">{esquema}</span>
+                  {porLado ? <span className="block text-xs font-normal text-steel">por lado</span> : null}
+                </span>
                 <span className="num whitespace-nowrap text-right text-sm font-bold">{fmtLoad(e.loadKg)}</span>
                 <span className="num hidden text-right text-sm text-steel sm:block">{fmtRest(e.restSec)}</span>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </>
       ) : (

@@ -162,31 +162,60 @@ const GENERIC_UNIT_G: Partial<Record<UnitKey, number>> = {
   pedaco: 80, pegador: 110, tigela: 250, garrafa: 500, dose: 50, sache: 10, posta: 150, porcao: 100,
 };
 
+/** Nome de cada medida no singular, para a conversão à vista (R4-08 d): "3 fatias ≈ 90 g (medida usual: 1 fatia = 30 g)". */
+const UNIT_NOME: Partial<Record<UnitKey, string>> = {
+  concha: "concha", fatia: "fatia", xicara: "xícara", copo: "copo", pote: "pote", lata: "lata", unidade: "unidade", file: "filé", bife: "bife",
+  scoop: "scoop", punhado: "punhado", prato: "prato", pedaco: "pedaço", pegador: "pegador", tigela: "tigela", garrafa: "garrafa", dose: "dose",
+  sache: "sachê", posta: "posta", porcao: "porção", pacote: "pacote",
+};
+
+/**
+ * Medida caseira usada na conta: gramas de 1 medida, o nome dela no singular e se o valor é da própria base para esse
+ * alimento (`usual: false`, "arroz branco cozido: 1 colher de servir = 45 g") ou um valor usual genérico ("medida usual").
+ */
+interface MedidaUsada {
+  g: number;
+  nome: string;
+  usual: boolean;
+}
+
 /** Gramas de uma medida caseira para um alimento: a medida da própria base quando é a mesma, senão um valor usual. */
-function unitGrams(unit: UnitKey, sub: string | undefined, food: Food): number {
+function unitGrams(unit: UnitKey, sub: string | undefined, food: Food): MedidaUsada {
   const label = canon(food.unit?.label ?? "");
   const own = food.unit?.g ?? 100;
+  const daBase = (g: number, nome = food.unit?.label): MedidaUsada => (nome ? { g, nome, usual: false } : { g, nome: UNIT_NOME[unit] ?? "porção", usual: true });
+  const usual = (g: number, nome: string): MedidaUsada => ({ g, nome, usual: true });
   const first = label.split(" ")[0] ?? "";
   if (unit === "colher") {
-    if (sub === "cha" || sub === "cafe") return 5;
-    if (sub === "sobremesa") return 10;
+    if (sub === "cha" || sub === "cafe") return usual(5, sub === "cha" ? "colher de chá" : "colher de café");
+    if (sub === "sobremesa") return usual(10, "colher de sobremesa");
     const wants = sub === "servir" || sub === "arroz" ? "servir" : "sopa";
     if (first === "colher") {
       const has = label.includes("servir") ? "servir" : label.includes("cha") ? "cha" : "sopa";
-      if (!sub || has === wants) return own;
-      if (has === "servir") return Math.round(own / 2);
-      if (has === "sopa") return wants === "servir" ? own * 2 : own;
-      return wants === "servir" ? 45 : 15;
+      if (!sub || has === wants) return daBase(own);
+      if (has === "servir") return daBase(Math.round(own / 2), "colher de sopa");
+      if (has === "sopa") return wants === "servir" ? daBase(own * 2, "colher de servir") : daBase(own);
+      return wants === "servir" ? usual(45, "colher de servir") : usual(15, "colher de sopa");
     }
-    if (wants === "servir" && sub) return 45;
+    if (wants === "servir" && sub) return usual(45, "colher de servir");
     // "2 colheres de feijão", "1 colher de frango desfiado": colher de sopa cheia de comida, não de pó ou óleo.
-    return food.category === "carbo" || food.category === "proteina" || food.category === "vegetal" ? (food.kcal > 300 ? 15 : 25) : 15;
+    return usual(food.category === "carbo" || food.category === "proteina" || food.category === "vegetal" ? (food.kcal > 300 ? 15 : 25) : 15, "colher de sopa");
   }
-  if (unit === "unidade" || unit === "porcao") return own;
-  if (first === unit || (unit === "lata" && label.includes("lata")) || (unit === "copo" && label.includes("copo")) || (unit === "scoop" && /scoop|medida|dosador/.test(label))) return own;
-  if (unit === "prato" && food.category === "vegetal") return 80;
-  if (unit === "xicara" && food.category === "carbo") return food.kcal > 300 ? 80 : 160; // seco (aveia, granola) pesa metade do cozido
-  return GENERIC_UNIT_G[unit] ?? own;
+  if (unit === "unidade" || unit === "porcao") return daBase(own);
+  if (first === unit || (unit === "lata" && label.includes("lata")) || (unit === "copo" && label.includes("copo")) || (unit === "scoop" && /scoop|medida|dosador/.test(label))) return daBase(own);
+  if (unit === "prato" && food.category === "vegetal") return usual(80, "prato");
+  if (unit === "xicara" && food.category === "carbo") return usual(food.kcal > 300 ? 80 : 160, "xícara"); // seco (aveia, granola) pesa metade do cozido
+  const generico = GENERIC_UNIT_G[unit];
+  return generico !== undefined ? usual(generico, UNIT_NOME[unit] ?? "porção") : daBase(own);
+}
+
+const pluralPalavra = (w: string) => (/[rz]$/.test(w) ? `${w}es` : /[aeiouãáéíóú]$/.test(w) ? `${w}s` : w);
+
+/** Plural da medida: flexiona as palavras antes de "de" ou de um parêntese ("colheres de servir", "unidades médias"). */
+function pluralMedida(nome: string): string {
+  const words = nome.split(" ");
+  const stop = words.findIndex((w) => w === "de" || w.startsWith("("));
+  return words.map((w, i) => (stop === -1 || i < stop ? pluralPalavra(w) : w)).join(" ");
 }
 
 const FILLER = /^(?:(?:comi|tomei|bebi|mais|depois|tambem|ainda|e|com|de|do|da|um pouco de|pouco de|bastante)\s+)+/;
@@ -203,14 +232,18 @@ function readUnit(text: string, afterNumber: boolean): { unit?: UnitKey; sub?: s
   return { rest: t };
 }
 
-/** Porção usual quando a pessoa não diz a quantidade ("arroz, feijão e bife"). */
-function defaultGrams(food: Food): number {
-  const g = food.unit?.g ?? 100;
-  const label = canon(food.unit?.label ?? "");
-  if (label.startsWith("colher de servir")) return g * 3;
-  if (label.startsWith("pegador")) return g * 2;
-  if (label.startsWith("colher de sopa") && food.category === "carbo" && food.kcal < 300) return g * 2;
-  return g;
+/**
+ * Porção usual quando a pessoa não diz a quantidade ("arroz, feijão e bife"), com o rótulo que a tela mostra (R4-08 a):
+ * "3 colheres de servir" (135 g de arroz), "1 concha" (86 g de feijão); sem medida caseira na base, "a porção usual"
+ * (100 g).
+ */
+function porcaoUsualDe(food: Food): { rotulo: string; grams: number } {
+  const nome = food.unit?.label;
+  if (!nome) return { rotulo: "a porção usual", grams: 100 };
+  const g = food.unit!.g;
+  const label = canon(nome);
+  const k = label.startsWith("colher de servir") ? 3 : label.startsWith("pegador") ? 2 : label.startsWith("colher de sopa") && food.category === "carbo" && food.kcal < 300 ? 2 : 1;
+  return { rotulo: `${k} ${k > 1 ? pluralMedida(nome) : nome}`, grams: g * k };
 }
 
 const singularWords = (t: string) => t.split(" ").map(singular).join(" ");
@@ -232,8 +265,18 @@ export interface LeituraItem {
   medida?: "g" | "ml";
   /** O nome lido não é o que a pessoa escreveu ("frango frito" lido como "Filé de frango à milanesa"): a tela mostra. */
   aproximado?: boolean;
-  /** A pessoa corrigiu a quantidade na revisão. */
+  /** A pessoa corrigiu a quantidade na revisão (ou trocou o alimento). */
   editado?: boolean;
+  /**
+   * R4-08 (a): sem quantidade, unidade nem medida no texto, o app usou a porção usual da base. A tela diz qual e o resumo
+   * conta; os conselhos de % da meta levam a ressalva (o total não vira parcial). Editar a quantidade tira a marca.
+   */
+  porcaoUsual?: { rotulo: string; grams: number };
+  /**
+   * R4-08 (c): pesado em g ou kg, sem preparo escrito, e o alimento lido (cozido) tem o par cru na base (arroz, macarrão
+   * e feijão). "Pesou cru?" troca para o cru com os mesmos gramas, sem fator de rendimento.
+   */
+  parCru?: { foodId: string; nome: string };
 }
 
 /** Texto lido, item por item: refeições, o que não foi reconhecido e como cada item foi lido (pela `uid`). */
@@ -262,6 +305,20 @@ function lerMedida(text: string): { valor: number; un: "g" | "ml"; litro: boolea
   if (u === "ml") return { valor: n, un: "ml", litro: false };
   return { valor: n * 1000, un: "ml", litro: true };
 }
+
+/**
+ * Conversão de medida caseira ou contagem à vista (R4-08 d): "3 colheres de servir ≈ 135 g (arroz branco cozido: 1 colher
+ * de servir = 45 g)"; uma medida só: "1 concha ≈ 86 g (feijão carioca cozido)"; valor genérico: "(medida usual: …)".
+ */
+function textoConversao(n: number, m: MedidaUsada, food: Food, total: number): string {
+  const fonte = m.usual ? "medida usual" : nomeNaFrase(food);
+  if (n === 1) return `1 ${m.nome} ≈ ${kc(total)} g (${fonte})`;
+  return `${fmtQtd(n)} ${n > 1 ? pluralMedida(m.nome) : m.nome} ≈ ${kc(total)} g (${fonte}: 1 ${m.nome} = ${kc(m.g)} g)`;
+}
+
+/** Par cru de um alimento lido como cozido, só com os dois na base (R4-08 c; nenhum valor novo). */
+const PAR_CRU: Readonly<Record<string, string>> = { arroz_branco: "arroz_cru", macarrao: "macarrao_cru", feijao_carioca: "feijao_cru" };
+const CRU = /(?:^| )crua?(?: |$)/;
 
 /** Lê um trecho com um único alimento ("2 colheres de sopa de arroz", "frango 150g", "pão de forma 2 fatias", "banana"). */
 function parseSingle(raw: string): { item: DietItem; leitura: LeituraItem } | null {
@@ -319,10 +376,20 @@ function parseSingle(raw: string): { item: DietItem; leitura: LeituraItem } | nu
     // Pacote sem peso e sem medida própria na base: usa 100 g por pacote e pede o peso.
     grams = n * 100;
     confira.push("Quantos gramas tem o pacote? Usei 100 g por pacote.");
-  } else if (u.unit) grams = n * unitGrams(u.unit, u.sub, food);
-  else if (qty !== null && qty > 20) grams = qty; // "150 frango" → gramas
-  else if (qty === null) grams = defaultGrams(food);
-  else grams = n * (food.unit?.g ?? 100);
+  } else if (u.unit) {
+    const m = unitGrams(u.unit, u.sub, food);
+    grams = n * m.g;
+    leitura.conversao = textoConversao(n, m, food, grams);
+  } else if (qty !== null && qty > 20) grams = qty; // "150 frango" → gramas
+  else if (qty === null) {
+    leitura.porcaoUsual = porcaoUsualDe(food);
+    grams = leitura.porcaoUsual.grams;
+  } else {
+    // Contagem sem medida ("2 ovos", "banana 2"): a medida caseira da base, à vista.
+    const m: MedidaUsada = food.unit ? { g: food.unit.g, nome: food.unit.label, usual: false } : { g: 100, nome: "porção", usual: true };
+    grams = n * m.g;
+    leitura.conversao = textoConversao(n, m, food, grams);
+  }
   // ml → g só quando 1 ml ≈ 1 g; senão o app não sabe o peso e pede para conferir.
   if (ml) {
     if (ML_IGUAL_G.has(food.id)) {
@@ -331,8 +398,12 @@ function parseSingle(raw: string): { item: DietItem; leitura: LeituraItem } | nu
     } else confira.push(`Medida em ml: confira quantos gramas de ${nome}.`);
   }
   // "cru" nunca vira "cozido" calado: sem entrada crua, o item lido é de preparo e a pessoa confere.
-  if (/(?:^| )crua?(?: |$)/.test(canon(t)) && !/(?:^| )crua?(?: |$)/.test(canon(food.name)) && PREPARO.test(canon(food.name)))
+  if (CRU.test(canon(t)) && !CRU.test(canon(food.name)) && PREPARO.test(canon(food.name)))
     confira.push(`Você escreveu “cru” e a base só tem ${nome}. Confira.`);
+  // "Pesou cru?" (R4-08 c): pesado em g/kg sem preparo escrito, e o par cru já está na base. Nunca troca sozinho.
+  const cru = PAR_CRU[food.id] ? getFood(PAR_CRU[food.id]!) : undefined;
+  const emGramas = u.unit === "g" || u.unit === "kg" || medida?.un === "g";
+  if (cru && emGramas && !CRU.test(canon(t)) && !PREPARO.test(canon(t))) leitura.parCru = { foodId: cru.id, nome: nomeNaFrase(cru) };
   if (grams > MAX_ITEM_G) confira.push(`Mais de ${kc(MAX_ITEM_G)} g num item: usei ${kc(MAX_ITEM_G)} g. Confira.`);
   // Aproximação: alguma palavra do que foi casado não está no nome lido ("frango frito" → "Filé de frango à milanesa").
   const doNome = new Set(canon(food.name.replace(/\(.*?\)/g, " ")).split(" "));
@@ -495,8 +566,10 @@ const PEDIDO_AMBOS = "Complete ou corrija os itens não lidos e confira os marca
  * presentes); sai tudo o que nasce da falta ou da comparação com a meta (calorias dentro, acima ou abaixo, "Faltam
  * cerca de…", "Distribua a proteína", "Não encontrei salada"), e entra o pedido para completar.
  */
-export function analyzeDiet(meals: Meal[], targets: MacroTargets, weightKg?: number, opts: { parcial?: boolean; pedido?: string } = {}): DietFeedback {
+export function analyzeDiet(meals: Meal[], targets: MacroTargets, weightKg?: number, opts: { parcial?: boolean; pedido?: string; porcaoUsual?: number } = {}): DietFeedback {
   const parcial = !!opts.parcial;
+  // R4-08 (a): conselho que compara com a meta e conta com porção presumida diz isso (o total não vira parcial).
+  const usual = opts.porcaoUsual && opts.porcaoUsual > 0 ? `com porção usual em ${plural(opts.porcaoUsual, "item", "itens")}` : "";
   const totals = sumItems(meals.flatMap((m) => m.items));
   const highlights: string[] = [];
   const adjustments: string[] = [];
@@ -507,20 +580,20 @@ export function analyzeDiet(meals: Meal[], targets: MacroTargets, weightKg?: num
   const fatRatio = pct(totals.fatG, targets.fatG);
 
   if (parcial) adjustments.push(opts.pedido ?? PEDIDO_PARCIAL);
-  if (protRatio >= 0.9) highlights.push(`Proteína em dia: ${Math.round(totals.proteinG)} g de ${targets.proteinG} g.`);
+  if (protRatio >= 0.9) highlights.push(`Proteína em dia: ${Math.round(totals.proteinG)} g de ${targets.proteinG} g${usual ? `, ${usual}` : ""}.`);
   else if (!parcial) {
     const gap = Math.round(targets.proteinG - totals.proteinG);
     const scoops = Math.max(1, Math.round(gap / 24));
     const eggs = Math.max(1, Math.round(gap / 6.5));
     adjustments.push(
-      `Faltam cerca de ${gap} g de proteína. Equivale a ${Math.max(30, Math.round((gap / 0.32) / 10) * 10)} g de frango grelhado, ${scoops} ${scoops === 1 ? "scoop" : "scoops"} de whey ou ${eggs} ${eggs === 1 ? "ovo" : "ovos"}.`,
+      `Faltam cerca de ${gap} g de proteína${usual ? ` (${usual})` : ""}. Equivale a ${Math.max(30, Math.round((gap / 0.32) / 10) * 10)} g de frango grelhado, ${scoops} ${scoops === 1 ? "scoop" : "scoops"} de whey ou ${eggs} ${eggs === 1 ? "ovo" : "ovos"}.`,
     );
   }
   if (parcial) {
     // Total parcial: nada de comparar calorias com a meta.
-  } else if (kcalRatio > 1.12) adjustments.push(`Calorias ${Math.round((kcalRatio - 1) * 100)}% acima da meta (${kc(totals.kcal)} de ${kc(targets.kcal)} kcal). Reduza primeiro as porções de carboidrato ou gordura.`);
-  else if (kcalRatio < 0.85) adjustments.push(`Calorias ${Math.round((1 - kcalRatio) * 100)}% abaixo da meta (${kc(totals.kcal)} de ${kc(targets.kcal)} kcal). Se o dia foi isso mesmo, falta comida para treinar e recuperar bem; se faltou anotar algo, complete.`);
-  else highlights.push(`Calorias dentro da faixa: ${kc(totals.kcal)} de ${kc(targets.kcal)} kcal.`);
+  } else if (kcalRatio > 1.12) adjustments.push(`Calorias ${Math.round((kcalRatio - 1) * 100)}% acima da meta (${kc(totals.kcal)} de ${kc(targets.kcal)} kcal${usual ? `, ${usual}` : ""}). Reduza primeiro as porções de carboidrato ou gordura.`);
+  else if (kcalRatio < 0.85) adjustments.push(`Calorias ${Math.round((1 - kcalRatio) * 100)}% abaixo da meta (${kc(totals.kcal)} de ${kc(targets.kcal)} kcal${usual ? `, ${usual}` : ""}). Se o dia foi isso mesmo, falta comida para treinar e recuperar bem; se faltou anotar algo, complete.`);
+  else highlights.push(`Calorias dentro da faixa: ${kc(totals.kcal)} de ${kc(targets.kcal)} kcal${usual ? `, ${usual}` : ""}.`);
   if (fatRatio > 1.3) adjustments.push(`Gordura alta (${Math.round(totals.fatG)} g). Atenção a frituras, queijos e óleos.`);
 
   const proteinMeals = meals.filter((m) => sumItems(m.items).proteinG >= 20).length;
@@ -562,6 +635,28 @@ export function itensAConferir(l: Pick<LeituraDieta, "meals"> & { leitura?: Leit
   return l.meals.flatMap((m) => m.items).filter((i) => !!leitura[i.uid]?.confira);
 }
 
+/** Itens das refeições lidos com a porção usual, sem quantidade no texto (R4-08 a). */
+export function itensComPorcaoUsual(l: Pick<LeituraDieta, "meals"> & { leitura?: LeituraDieta["leitura"] }): DietItem[] {
+  const leitura = l.leitura ?? {};
+  return l.meals.flatMap((m) => m.items).filter((i) => !!leitura[i.uid]?.porcaoUsual);
+}
+
+/** "Sem quantidade: usei 3 colheres de servir (135 g). Ajuste se foi diferente." (item lido e demonstração da landing). */
+export function textoPorcaoUsual(p: { rotulo: string; grams: number }): string {
+  return `Sem quantidade: usei ${p.rotulo} (${kc(p.grams)} g). Ajuste se foi diferente.`;
+}
+
+/** "1 item com porção usual" | "3 itens com porção usual" (resumo da análise e demonstração da landing). */
+export function contaPorcaoUsual(n: number): string {
+  return `${plural(n, "item", "itens")} com porção usual`;
+}
+
+/**
+ * Rodapé da análise e da demonstração (R4-08 d). A base não é só TACO (foods.ts: o que a TACO não traz vem da USDA ou
+ * de rótulos), então "da Tabela TACO" sozinho afirmaria demais.
+ */
+export const RODAPE_VALORES = "Valores aproximados, principalmente da Tabela TACO.";
+
 /** O total é parcial: alguma linha não foi reconhecida ou algum item lido pede conferência. */
 export function totalParcial(l: Pick<LeituraDieta, "meals" | "unknown"> & { leitura?: LeituraDieta["leitura"] }): boolean {
   return l.unknown.length > 0 || itensAConferir(l).length > 0;
@@ -593,12 +688,13 @@ export function analisarLeitura(l: Pick<LeituraDieta, "meals" | "unknown"> & { l
     };
   }
   const pedido = unknown.length && conferir ? PEDIDO_AMBOS : unknown.length ? PEDIDO_PARCIAL : PEDIDO_CONFERIR;
-  const fb = analyzeDiet(meals, targets, weightKg, { parcial, pedido });
+  const usual = itensComPorcaoUsual({ meals, leitura }).length;
+  const fb = analyzeDiet(meals, targets, weightKg, { parcial, pedido, porcaoUsual: usual });
   const pendencias = [
     unknown.length ? plural(unknown.length, "item não reconhecido", "itens não reconhecidos") : null,
     conferir ? plural(conferir, "item para conferir", "itens para conferir") : null,
   ].filter(Boolean);
-  const lidos = `${plural(count, "alimento lido", "alimentos lidos")} em ${plural(meals.length, "refeição", "refeições")}: ${kc(fb.totals.kcal)} kcal e ${Math.round(fb.totals.proteinG)} g de proteína (valores aproximados)`;
+  const lidos = `${plural(count, "alimento lido", "alimentos lidos")} em ${plural(meals.length, "refeição", "refeições")}: ${kc(fb.totals.kcal)} kcal e ${Math.round(fb.totals.proteinG)} g de proteína (valores aproximados)${usual ? ` · ${contaPorcaoUsual(usual)}` : ""}`;
   const summary = parcial ? `${lidos} · ${pendencias.join(" e ")}: total parcial.` : `${lidos}.`;
   const usadas = new Set(meals.flatMap((m) => m.items.map((i) => i.uid)));
   const leituraUsada = Object.fromEntries(Object.entries(leitura).filter(([uid]) => usadas.has(uid)));
@@ -641,6 +737,28 @@ export function editarItem<T extends Pick<LeituraDieta, "meals" | "unknown"> & {
   if (!achou) return { ...l, leitura };
   const antes = leitura[uid];
   leitura[uid] = { entrada: antes?.entrada ?? "", ...(antes?.aproximado ? { aproximado: true } : {}), ...(antes?.medida ? { medida: antes.medida } : {}), editado: true };
+  return { ...l, meals, leitura };
+}
+
+/**
+ * Revisão (R4-08 c, Q31): troca o alimento de um item ("Trocar" ou "Pesou cru?"), com os gramas que a pessoa confirmou
+ * (por padrão, os mesmos). Recalcula pelos valores do alimento novo, sem fator de rendimento cru↔cozido. A pessoa
+ * escolheu o alimento e a quantidade, então o item fica editado e sem "Confira" (como em `editarItem`). Mesma `uid`.
+ */
+export function trocarAlimento<T extends Pick<LeituraDieta, "meals" | "unknown"> & { leitura?: LeituraDieta["leitura"] }>(l: T, uid: string, food: Food, grams?: number): T & { leitura: LeituraDieta["leitura"] } {
+  const leitura = { ...(l.leitura ?? {}) };
+  let achou = false;
+  const meals = l.meals.map((m) => ({
+    ...m,
+    items: m.items.map((i) => {
+      if (i.uid !== uid) return i;
+      achou = true;
+      const g = Math.min(MAX_ITEM_G, Math.max(1, Math.round(grams !== undefined && Number.isFinite(grams) ? grams : i.grams)));
+      return { ...itemFromFood(food, g), uid: i.uid };
+    }),
+  }));
+  if (!achou) return { ...l, leitura };
+  leitura[uid] = { entrada: leitura[uid]?.entrada ?? "", editado: true };
   return { ...l, meals, leitura };
 }
 

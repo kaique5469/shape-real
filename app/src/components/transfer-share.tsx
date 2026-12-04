@@ -7,11 +7,11 @@ import { DeliveryLine, StatusRegion } from "@/components/delivery-status";
 import { Alert, Button, Dialog, Skeleton, Textarea } from "@/components/ui";
 import { reportError, type FichaLinkWhere } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
-import { fichaDeliveryLines, prepStatusText, TEXTO_REGISTRO_FICHA_FALHOU, type PrepVia } from "@/lib/domain/delivery";
+import { fichaDeliveryLines, iconeDoToqueDaFicha, textoDoToqueDaFicha, type PrepVia } from "@/lib/domain/delivery";
 import { firstName, fmtDayMonth, waLink } from "@/lib/domain/format";
 import { limparRecado, RECADO_MAX } from "@/lib/domain/recado";
-import type { Profile } from "@/lib/domain/types";
-import { useFichaDelivery, useFichaLink, type FichaLinkEstado, type FichaLinkToque } from "@/lib/use-ficha-link";
+import type { Profile, Recado } from "@/lib/domain/types";
+import { useFichaDelivery, useFichaLink, type FichaLinkEstado } from "@/lib/use-ficha-link";
 
 /** Envio da ficha por link e a situação do envio (U2b; hooks em @/lib/use-ficha-link). */
 export { useFichaDelivery, useFichaLink };
@@ -21,21 +21,6 @@ export { useFichaDelivery, useFichaLink };
  * Reexportados aqui para nenhum importador mudar.
  */
 export { SendToCoach, usePendingWorkouts, useSessionDelivery, type EnvioVia, type PendingWorkouts, type TreinoPreparado } from "@/components/send-to-coach";
-
-/**
- * Texto do `role="status"` depois do toque no envio da ficha: o que o aparelho viu ("Envio iniciado às …", "Mensagem
- * copiada às …") ou, se o registro não gravou (R4-03 3), TEXTO_REGISTRO_FICHA_FALHOU. null antes do toque.
- */
-export function textoDoToqueDaFicha(toque: FichaLinkToque | null, alunoFirst: string): string | null {
-  if (!toque) return null;
-  return toque.registrado ? prepStatusText(toque.via, toque.at, alunoFirst, "personal") : TEXTO_REGISTRO_FICHA_FALHOU;
-}
-
-/** Ícone da linha de estado do toque: o do canal; com o registro falhando, o de "pendente" (nada foi registrado). */
-export function iconeDoToqueDaFicha(toque: FichaLinkToque | null): "copia" | "whatsapp" | "pendente" {
-  if (toque && !toque.registrado) return "pendente";
-  return toque?.via === "copy" ? "copia" : "whatsapp";
-}
 
 /**
  * Personal → celular do aluno. Monta um link com a ficha ativa e a dieta (`useFichaLink`); o aluno abre e passa a
@@ -218,7 +203,7 @@ export function SendToStudent({
  * WhatsApp (só no pacote). Texto digitado: `ph-no-capture` no campo e no texto mostrado, e nada disso vai para a medição.
  * Nunca chama o recado de revisão ou aprovação: é só um recado.
  */
-export function RecadoDoEnvio({ student, recado: doLink, first, onSalvo }: { student: Profile; recado: { at: string; texto: string } | null; first: string; onSalvo: (p: Profile) => void }) {
+export function RecadoDoEnvio({ student, recado: doLink, first, onSalvo }: { student: Profile; recado: Recado | null; first: string; onSalvo: (p: Profile) => void }) {
   const { repo } = useApp();
   // O que está guardado: o que foi no link montado e, logo depois de salvar ou tirar, o que acabou de ser gravado (o link
   // novo chega em seguida com o mesmo recado).
@@ -242,7 +227,7 @@ export function RecadoDoEnvio({ student, recado: doLink, first, onSalvo }: { stu
 
   const limpo = limparRecado(texto);
 
-  async function gravar(novo: { at: string; texto: string } | null) {
+  async function gravar(novo: Recado | null) {
     setBusy(true);
     setErro(null);
     try {
@@ -266,87 +251,88 @@ export function RecadoDoEnvio({ student, recado: doLink, first, onSalvo }: { stu
   }
 
   return (
-    <div className="ph-no-capture space-y-2">
-      {editando ? (
-        <div className="space-y-2">
-          <label htmlFor={campoId} className="block text-sm font-semibold text-iron">
-            Recado para {first}
-          </label>
-          <Textarea
-            id={campoId}
-            value={texto}
-            maxLength={RECADO_MAX}
-            rows={3}
-            className="min-h-24"
-            aria-describedby={contadorId}
-            onChange={(e) => setTexto(e.target.value.slice(0, RECADO_MAX))}
-          />
-          <p id={contadorId} className="num text-xs text-steel">
-            {texto.length} de {RECADO_MAX} caracteres
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" className="flex-1" loading={busy} disabled={!limpo} onClick={() => limpo && void gravar({ at: new Date().toISOString(), texto: limpo })}>
-              Salvar recado
-            </Button>
-            <Button
-              variant="ghost"
-              className="flex-1"
-              disabled={busy}
-              onClick={() => {
-                setEditando(false);
-                setErro(null);
-                setFoco("acao");
-              }}
-            >
-              Cancelar
-            </Button>
+    <div className="ph-no-capture">
+      <div className="space-y-2">
+        {editando ? (
+          <div className="space-y-2">
+            <label htmlFor={campoId} className="block text-sm font-semibold text-iron">
+              Recado para {first}
+            </label>
+            <Textarea
+              id={campoId}
+              value={texto}
+              maxLength={RECADO_MAX}
+              rows={3}
+              className="min-h-24"
+              aria-describedby={contadorId}
+              onChange={(e) => setTexto(e.target.value.slice(0, RECADO_MAX))}
+            />
+            <p id={contadorId} className="num text-xs text-steel">
+              {texto.length} de {RECADO_MAX} caracteres
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" className="flex-1" loading={busy} disabled={!limpo} onClick={() => limpo && void gravar({ at: new Date().toISOString(), texto: limpo })}>
+                Salvar recado
+              </Button>
+              <Button
+                variant="ghost"
+                className="flex-1"
+                disabled={busy}
+                onClick={() => {
+                  setEditando(false);
+                  setErro(null);
+                  setFoco("acao");
+                }}
+              >
+                Cancelar
+              </Button>
+            </div>
           </div>
-        </div>
-      ) : recado ? (
-        <div className="space-y-2 rounded-[var(--radius-ficha)] border border-rule bg-paper px-3 py-2">
-          <p className="text-sm">
-            <span className="font-semibold">Seu recado ({fmtDayMonth(recado.at)}), vai junto no link:</span> <span className="break-words">{recado.texto}</span>
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              ref={acao}
-              variant="secondary"
-              className="flex-1 whitespace-nowrap"
-              disabled={busy}
-              onClick={() => {
-                setTexto(recado.texto);
-                setStatus(null);
-                setEditando(true);
-                setFoco("campo");
-              }}
-            >
-              Editar recado
-            </Button>
-            <Button variant="ghost" className="flex-1 whitespace-nowrap" loading={busy} onClick={() => void gravar(null)}>
-              Tirar recado
-            </Button>
+        ) : recado ? (
+          <div className="space-y-2 rounded-[var(--radius-ficha)] border border-rule bg-paper px-3 py-2">
+            <p className="text-sm">
+              <span className="font-semibold">Seu recado de {fmtDayMonth(recado.at)} vai junto no link:</span> <span className="break-words">{recado.texto}</span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                ref={acao}
+                variant="secondary"
+                className="flex-1 whitespace-nowrap"
+                disabled={busy}
+                onClick={() => {
+                  setTexto(recado.texto);
+                  setStatus(null);
+                  setEditando(true);
+                  setFoco("campo");
+                }}
+              >
+                Editar recado
+              </Button>
+              <Button variant="ghost" className="flex-1 whitespace-nowrap" loading={busy} onClick={() => void gravar(null)}>
+                Tirar recado
+              </Button>
+            </div>
           </div>
-        </div>
-      ) : (
-        <Button
-          ref={acao}
-          variant="ghost"
-          className="w-full justify-start px-3"
-          icon={<MessageSquareText className="size-4 shrink-0" aria-hidden />}
-          onClick={() => {
-            setTexto("");
-            setStatus(null);
-            setEditando(true);
-            setFoco("campo");
-          }}
-        >
-          Escrever um recado (opcional)
-        </Button>
-      )}
-      {erro ? <Alert tone="error">{erro}</Alert> : null}
-      <div role="status" className="text-sm text-steel empty:hidden">
-        {status}
+        ) : (
+          <Button
+            ref={acao}
+            variant="ghost"
+            className="w-full justify-start px-3"
+            icon={<MessageSquareText className="size-4 shrink-0" aria-hidden />}
+            onClick={() => {
+              setTexto("");
+              setStatus(null);
+              setEditando(true);
+              setFoco("campo");
+            }}
+          >
+            Escrever um recado (opcional)
+          </Button>
+        )}
+        {erro ? <Alert tone="error">{erro}</Alert> : null}
       </div>
+      {/* Região viva montada desde o início (só o texto muda), para o leitor de tela anunciar o "Recado salvo". */}
+      <StatusRegion className="mt-2" text={status} />
     </div>
   );
 }

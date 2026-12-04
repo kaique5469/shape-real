@@ -35,4 +35,11 @@ describe("BackupReminder em Conta (U7b)", () => {
   it("fora de Conta não aparece sem os dados carregados (o aviso depende da contagem)", () => {
     expect(renderToStaticMarkup(createElement(BackupReminder, { where: "alunos" }))).toBe("");
   });
+
+  it("rodada 4 (correção da revisão): com `forcar` (aviso do espaço no /alunos), a linha e o 'Fazer agora' aparecem fora do prazo", () => {
+    const out = renderToStaticMarkup(createElement(BackupReminder, { where: "alunos", forcar: true }));
+    expect(out).toContain("Fazer agora");
+    expect(out).toContain("<button");
+    expect(renderToStaticMarkup(createElement(BackupReminder, { where: "alunos", forcar: false }))).toBe("");
+  });
 });

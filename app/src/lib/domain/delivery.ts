@@ -478,9 +478,27 @@ export const TEXTO_REGISTRO_FALHOU = "Não deu para registrar neste aparelho; o 
 /**
  * Rodada 4 (R4-03 3), aparelho do personal: `markFichaPrepared` não gravou o toque do envio da ficha. No lugar de
  * "Mensagem copiada às …" e "Envio iniciado às …" (diálogo da página do aluno, painel e barra do editor, barra da Dieta).
- * O WhatsApp abriu ou a mensagem foi copiada do mesmo jeito; só o registro deste aparelho é que não mudou.
+ * O WhatsApp abriu ou a mensagem foi copiada do mesmo jeito; só o registro deste aparelho é que não mudou. Correção da
+ * revisão: "a ficha aparece como não enviada" era falso no REENVIO (a página continua com o envio anterior); "a situação
+ * do envio não mudou" vale nos dois casos.
  */
-export const TEXTO_REGISTRO_FICHA_FALHOU = "Não deu para registrar o envio neste aparelho; a ficha aparece como não enviada.";
+export const TEXTO_REGISTRO_FICHA_FALHOU = "Não deu para registrar este envio neste aparelho; a situação do envio não mudou.";
+
+/**
+ * Texto do `role="status"` depois do toque no envio da ficha (aparelho do personal): o que o aparelho viu ("Envio
+ * iniciado às …", "Mensagem copiada às …") ou, se o registro não gravou (R4-03 3), TEXTO_REGISTRO_FICHA_FALHOU. null
+ * antes do toque. O mesmo nos três envios (diálogo da página do aluno, painel e barra do editor, barra da Dieta).
+ */
+export function textoDoToqueDaFicha(toque: { via: PrepVia; at: string; registrado: boolean } | null, alunoFirst: string): string | null {
+  if (!toque) return null;
+  return toque.registrado ? prepStatusText(toque.via, toque.at, alunoFirst, "personal") : TEXTO_REGISTRO_FICHA_FALHOU;
+}
+
+/** Ícone da linha de estado do toque: o do canal; com o registro falhando, o de "pendente" (nada foi registrado). */
+export function iconeDoToqueDaFicha(toque: { via: PrepVia; at?: string; registrado: boolean } | null): Extract<DeliveryIcon, "copia" | "whatsapp" | "pendente"> {
+  if (toque && !toque.registrado) return "pendente";
+  return toque?.via === "copy" ? "copia" : "whatsapp";
+}
 
 /**
  * Decisão 1 (rodada 4): o aviso da R3-17 (`avisoDoLink`) diz também que o recado vai no link: "O link leva a ficha e a

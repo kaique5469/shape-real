@@ -17,17 +17,20 @@ const trecho = (de: string, ate: string, desde = 0) => {
 describe("R4-03 (1): rascunho que não coube", () => {
   it("o efeito que grava guarda o resultado só quando ele muda (sem laço de render)", () => {
     expect(fonte).toContain("const ok = saveDraft(user.id, { ...draft, openUid: open ?? undefined, tempo: tempo.current }, rest);");
-    expect(fonte).toMatch(/if \(ok === gravadoRef\.current\) return;\s*gravadoRef\.current = ok;\s*setRascunhoGravado\(ok\);/);
+    // Correção da revisão: na mesma virada, lê o que ficou guardado deste treino (uma vez, só quando o resultado muda).
+    expect(fonte).toMatch(
+      /if \(ok === gravadoRef\.current\) return;\s*gravadoRef\.current = ok;\s*setGuardado\(ok \? null : rascunhoGuardado\(user\.id, draft\.session\.startedAt\)\);\s*setRascunhoGravado\(ok\);/,
+    );
   });
 
   it("diálogo de sair: o texto vem de textoSairDoTreino (nenhum 'salvo' fixo) e o botão não promete 'depois' sem gravação", () => {
-    expect(fonte).toContain("{textoSairDoTreino(rascunhoGravado)}");
+    expect(fonte).toContain("{textoSairDoTreino(rascunhoGravado, guardado)}");
     expect(fonte).not.toContain("Seu progresso fica salvo neste aparelho");
     expect(fonte).toContain('{rascunhoGravado ? "Sair e continuar depois" : "Sair mesmo assim"}');
   });
 
   it("linha fixa no rodapé, numa região viva sempre montada; nunca 'Finalize para salvar'", () => {
-    expect(fonte).toMatch(/<div role="status">\s*\{!rascunhoGravado \? \(\s*<p [^>]*>\s*<TriangleAlert [^>]*\/>\s*\{RASCUNHO_NAO_COUBE\}/);
+    expect(fonte).toMatch(/<div role="status">\s*\{!rascunhoGravado \? \(\s*<p [^>]*>\s*<TriangleAlert [^>]*\/>\s*\{textoRascunhoNaoCoube\(guardado\)\}/);
     expect(fonte).not.toMatch(/Finalize para salvar/i);
   });
 });
@@ -38,7 +41,10 @@ describe("R4-03 (2): gravação do resumo que falha", () => {
   it("mesmo where no reportError, e o aviso com 'Tentar de novo' (nada de chave nova na medição)", () => {
     expect(resumo.match(/reportError\(e, "treino:salvar-resumo"\)/g)).toHaveLength(1);
     expect(resumo).toContain("{textoResumoNaoCoube(naoCoube, mode)}");
-    expect(resumo).toMatch(/onClick=\{\(\) => void persist\(naoCoube\)\}>\s*Tentar de novo/);
+    // Correção da revisão: "Tentar de novo" grava o resumo inteiro sem acrescentar parte (as que falharam continuam no
+    // aviso até uma gravação dar certo).
+    expect(resumo).toMatch(/onClick=\{\(\) => void persist\(null\)\}>\s*Tentar de novo/);
+    expect(resumo).toMatch(/naoCoubeRef\.current = \[\.\.\.naoCoubeRef\.current, parte\]/);
     expect(resumo).toMatch(/<div data-surface="light" className="ph-no-capture mt-4">/);
   });
 
@@ -77,6 +83,19 @@ describe("R4-11 a, b, c e R4-10/R4-15 b na tela", () => {
     expect(fonte).toContain("{colunaDasReps(log.exerciseId, unit)}");
     expect(fonte).toContain("const hit = recordSetOf(session, history, id);");
     expect(fonte).toContain("textoTipoRecorde(hit.kind, hit.set, hit.log.exerciseId, hit.log.unit)");
+  });
+
+  it("correção da revisão: o campo das repetições do unilateral é descrito pelo cabeçalho '(cada lado)' (leitor de tela)", () => {
+    expect(fonte).toMatch(/<span id=\{colRepsId\} className="col-head leading-tight text-steel">\s*\{colunaDasReps\(log\.exerciseId, unit\)\}/);
+    expect(fonte).toContain("describedBy={porLado ? colRepsId : undefined}");
+    expect(fonte).toContain("aria-describedby={describedBy}");
+    // O nome do campo não muda (os seletores do kit continuam valendo).
+    expect(fonte).toContain("label={`${UNIT_LABEL[unit].column} da série ${i + 1}`}");
+  });
+
+  it("correção da revisão: o subtítulo do bloco fechado quebra linha (sem truncate), para 'dor marcada' nunca sumir", () => {
+    expect(fonte).toMatch(/<span className="num block text-xs text-steel">\s*\{p \? fmtScheme\(/);
+    expect(fonte).not.toContain('<span className="num block truncate text-xs text-steel">');
   });
 
   it("troca: registrada só quando o exercício que sai é da ficha; a medição continua só contagem e tipo", () => {

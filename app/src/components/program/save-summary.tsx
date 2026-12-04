@@ -5,7 +5,7 @@ import { Check, Copy, Loader2, MessageCircle, X } from "lucide-react";
 import { DeliveryLine, StatusRegion } from "@/components/delivery-status";
 import { Alert, Button, IconButton, cx } from "@/components/ui";
 import type { FichaLinkWhere } from "@/lib/analytics";
-import { prepStatusText, TEXTO_REGISTRO_FICHA_FALHOU, type DeliveryIcon, type PrepVia } from "@/lib/domain/delivery";
+import { iconeDoToqueDaFicha, textoDoToqueDaFicha, TEXTO_REGISTRO_FICHA_FALHOU, type DeliveryIcon, type PrepVia } from "@/lib/domain/delivery";
 import { firstName, waLink } from "@/lib/domain/format";
 import type { Profile } from "@/lib/domain/types";
 import { useFichaLink } from "@/lib/use-ficha-link";
@@ -171,7 +171,7 @@ export function SendFichaLink({
       </div>
       {copyFailed ? <p className="mt-2 text-sm text-steel">Não consegui copiar automaticamente. Use “Enviar link no WhatsApp”.</p> : null}
       {status ? (
-        <StatusRegion className="mt-2" text={toque ? (falhou ? TEXTO_REGISTRO_FICHA_FALHOU : prepStatusText(toque.via, toque.at, first, "personal")) : null} icon={falhou ? "pendente" : toque?.via === "copy" ? "copia" : "whatsapp"} />
+        <StatusRegion className="mt-2" text={textoDoToqueDaFicha(toque, first)} icon={iconeDoToqueDaFicha(toque)} />
       ) : (
         // Sem a linha de estado daqui (a barra mostra o toque na região dela), só a falha do registro aparece aqui: a
         // região fica montada vazia (não ocupa espaço) para o leitor de tela anunciar quando o texto chegar.

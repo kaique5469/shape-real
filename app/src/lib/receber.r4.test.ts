@@ -69,7 +69,7 @@ describe("R4-10: troca de exercício na prévia do /receber", () => {
 describe("R4-06 e: treinos_link_received leva só a faixa de dias", () => {
   it("dias_desde_treino = faixaDeDias do treino mais recente até a abertura; data ilegível, chave fora", () => {
     expect(fonte).toMatch(/const maisRecente = sessions\[sessions\.length - 1\]\?\.startedAt;/);
-    expect(fonte).toMatch(/const diasDesde = maisRecente \? faixaDeDias\(maisRecente, abertoEm\.current\) : null;/);
+    expect(fonte).toMatch(/const diasDesde = maisRecente \? faixaDeDias\(maisRecente, abertoEm\) : null;/);
     expect(fonte).toMatch(/\.\.\.\(diasDesde \? \{ dias_desde_treino: diasDesde \} : \{\}\),/);
     // Nenhuma data no evento.
     const evento = fonte.slice(fonte.indexOf('track("treinos_link_received"'), fonte.indexOf("setDone({ ...r, studentId: target });"));

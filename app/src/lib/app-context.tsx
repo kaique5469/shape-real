@@ -13,6 +13,7 @@ import { CONTATOS_KEY, criadoresEContatos, perfisDeEntrada } from "@/lib/domain/
 import type { PlanId, Profile, Role } from "@/lib/domain/types";
 import { uid } from "@/lib/domain/ids";
 import { identify, resetIdentity, setContext, track } from "@/lib/analytics";
+import { shaDoBuild } from "@/lib/build-sha";
 
 /**
  * Sessão do app. Dois tipos de sessão convivem:
@@ -73,6 +74,16 @@ interface AppContextValue {
 }
 
 const Ctx = createContext<AppContextValue | null>(null);
+
+/**
+ * Rodada 4 (R4-06 c): `acompanhado` do contexto da medição. Aluno (ou perfil sem papel de personal) com personal, o do
+ * link (`remoteCoach`) ou o vínculo (`managedBy`): true; sozinho: false. Personal e visitante: undefined (a chave fica
+ * fora do contexto). Só o booleano: nunca o nome nem o id do personal.
+ */
+export function contextoAcompanhado(user: Pick<Profile, "role" | "remoteCoach" | "managedBy"> | null | undefined): boolean | undefined {
+  if (!user || user.role === "coach") return undefined;
+  return Boolean(user.remoteCoach || user.managedBy);
+}
 
 const localRepo = new LocalRepository();
 
@@ -560,14 +571,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // Contexto que acompanha todos os eventos: em que modo o app está e quem está usando (sem identificar a pessoa).
   const demo = Boolean(user?.id.startsWith("demo-"));
   const viewingAsStudent = Boolean(returnTo);
+  // Rodada 4 (R4-06 c): aluno com personal (o do link ou o vínculo) ou sozinho, só o booleano (nunca nome nem id do
+  // personal). Para o personal e para o visitante a chave fica AUSENTE (`undefined` → setContext a tira do contexto).
+  // Integração: em "Ver como aluno" quem usa é o personal (o aparelho é dele): a chave fica fora, como para o personal.
+  const acompanhado = viewingAsStudent ? undefined : contextoAcompanhado(user);
   useEffect(() => {
     if (!ready) return;
     setContext({
       app_mode: !role ? "visitante" : mode === "supabase" ? "conta" : isTester ? "teste" : demo ? "demo" : "local",
       app_role: role ?? null,
       viewing_as_student: viewingAsStudent,
+      acompanhado,
+      // O mesmo build do init (posthog-init.ts): de novo aqui porque o `reset` (sair da conta, "Apagar dados deste
+      // aparelho") apaga o contexto registrado, e o efeito roda outra vez com o perfil novo.
+      app_build: shaDoBuild(process.env.NEXT_PUBLIC_BUILD_SHA),
     });
-  }, [ready, role, mode, isTester, demo, viewingAsStudent]);
+  }, [ready, role, mode, isTester, demo, viewingAsStudent, acompanhado]);
 
   // Beta: sem conta na nuvem, tudo fica liberado para personal e aluno.
   const plan: PlanId = !user

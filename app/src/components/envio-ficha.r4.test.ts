@@ -19,8 +19,8 @@ vi.mock("@/lib/app-context", () => ({
 }));
 vi.mock("@/lib/analytics", () => ({ track: () => undefined, reportError: () => undefined }));
 
-const { iconeDoToqueDaFicha, RecadoDoEnvio, textoDoToqueDaFicha } = await import("./transfer-share");
-const { prepStatusText, TEXTO_REGISTRO_FICHA_FALHOU, TEXTO_REGISTRO_FALHOU } = await import("@/lib/domain/delivery");
+const { RecadoDoEnvio } = await import("./transfer-share");
+const { iconeDoToqueDaFicha, prepStatusText, textoDoToqueDaFicha, TEXTO_REGISTRO_FICHA_FALHOU, TEXTO_REGISTRO_FALHOU } = await import("@/lib/domain/delivery");
 
 const fonte = (rel: string) => readFileSync(path.resolve(__dirname, rel), "utf8");
 const AT = "2026-12-04T13:05:00.000Z";
@@ -28,7 +28,8 @@ const aluna = { id: "s1", name: "Marina Fictícia", role: "athlete" as const, pl
 
 describe("R4-03 (3): o registro do envio da ficha que não gravou", () => {
   it("texto novo, da ficha (o do treino, no aparelho do aluno, fica igual)", () => {
-    expect(TEXTO_REGISTRO_FICHA_FALHOU).toBe("Não deu para registrar o envio neste aparelho; a ficha aparece como não enviada.");
+    // Correção da revisão: "a ficha aparece como não enviada" era falso no reenvio (a página mostra o envio anterior).
+    expect(TEXTO_REGISTRO_FICHA_FALHOU).toBe("Não deu para registrar este envio neste aparelho; a situação do envio não mudou.");
     expect(TEXTO_REGISTRO_FALHOU).toBe("Não deu para registrar neste aparelho; o treino continua como para enviar.");
   });
 
@@ -43,15 +44,19 @@ describe("R4-03 (3): o registro do envio da ficha que não gravou", () => {
     expect(iconeDoToqueDaFicha({ via: "copy", at: AT, registrado: true })).toBe("copia");
     expect(iconeDoToqueDaFicha({ via: "whatsapp", at: AT, registrado: true })).toBe("whatsapp");
     expect(textoDoToqueDaFicha(null, "Marina")).toBeNull();
-    // Sem registro, quem chama não ouve "enviado".
-    expect(fonte("transfer-share.tsx")).toMatch(/if \(!t \|\| !t\.registrado\) return;/);
+    // Sem registro, quem chama não ouve "enviado"; a linha de estado do diálogo usa os dois textos acima.
+    const f = fonte("transfer-share.tsx");
+    expect(f).toMatch(/if \(!t \|\| !t\.registrado\) return;/);
+    expect(f).toMatch(/<StatusRegion className="mt-2" text=\{textoDoToqueDaFicha\(toque, first\)\} icon=\{iconeDoToqueDaFicha\(toque\)\} \/>/);
+    expect(f).not.toMatch(/prepStatusText/);
   });
 
   it("painel e barra do editor (SendFichaLink): sem registro, a falha na região dela (também com status={false}) e sem onSent", () => {
     const f = fonte("program/save-summary.tsx");
     expect(f).toMatch(/if \(t\?\.registrado\) onSent\?\.\(t\.via, t\.at\);/);
     expect(f).toMatch(/const falhou = toque !== null && !toque\.registrado;/);
-    expect(f).toMatch(/text=\{toque \? \(falhou \? TEXTO_REGISTRO_FICHA_FALHOU : prepStatusText\(toque\.via, toque\.at, first, "personal"\)\) : null\}/);
+    expect(f).toMatch(/<StatusRegion className="mt-2" text=\{textoDoToqueDaFicha\(toque, first\)\} icon=\{iconeDoToqueDaFicha\(toque\)\} \/>/);
+    expect(f).not.toMatch(/prepStatusText/);
     expect(f).toMatch(/<StatusRegion className="mt-2" text=\{falhou \? TEXTO_REGISTRO_FICHA_FALHOU : null\} icon="pendente" \/>/);
   });
 
@@ -75,7 +80,7 @@ describe("decisão 1: o recado no envio da ficha", () => {
   it("com recado: o texto, a data, 'Editar recado' e 'Tirar recado'; nunca 'revisado'", () => {
     const html = renderToStaticMarkup(createElement(RecadoDoEnvio, { student: aluna, recado: { at: "2026-12-03T12:00:00.000Z", texto: "Semana leve: segura a carga." }, first: "Marina", onSalvo: () => undefined }));
     const t = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    expect(t).toContain("Seu recado (03/12), vai junto no link: Semana leve: segura a carga.");
+    expect(t).toContain("Seu recado de 03/12 vai junto no link: Semana leve: segura a carga.");
     expect(t).toContain("Editar recado");
     expect(t).toContain("Tirar recado");
     expect(html).toMatch(/^<div class="ph-no-capture/);

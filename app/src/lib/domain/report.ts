@@ -1,4 +1,4 @@
-import { weeklyGoal } from "./attention";
+import { weeklyGoal } from "./attention-base";
 import { bestMarkOf, compareMarks, exerciseMarks, markDeltaPct, type Mark } from "./evolution";
 import { todayISO } from "./ids";
 import { completedSets, e1rmRaw, fmtKg, fmtMark, volumeDaSessao, weekStart } from "./progression";

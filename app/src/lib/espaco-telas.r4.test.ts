@@ -30,8 +30,8 @@ vi.mock("@/lib/app-context", () => ({
     startSolo: async () => undefined,
   }),
 }));
-vi.mock("@/lib/link-client", async (importOriginal) => {
-  const original = await importOriginal<typeof import("@/lib/link-client")>();
+vi.mock("@/lib/espaco-client", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/lib/espaco-client")>();
   return {
     ...original,
     useEspacoDoApp: (ligado: boolean, opts: { registrar?: boolean } = {}) => {
@@ -91,7 +91,7 @@ describe("/alunos: aviso do espaço do app", () => {
     expect(html).toMatch(/role="alert" data-alert="error"/);
   });
 
-  it("mede só no modo local e manda a faixa (1 vez por dia, no link-client) fora da demonstração", () => {
+  it("mede só no modo local e manda a faixa (1 vez por dia, no espaco-client) fora da demonstração", () => {
     renderToStaticMarkup(createElement(AlunosPage));
     expect(estado.ligado).toEqual([true]);
     expect(estado.registrar).toEqual([true]);
@@ -109,6 +109,13 @@ describe("Conta: o número do espaço (modo local, qualquer papel)", () => {
   });
 });
 
+describe("/alunos: o aviso do espaço tem o caminho da cópia (correção da revisão)", () => {
+  it("com o aviso, a linha da cópia com o 'Fazer agora' aparece mesmo fora do prazo (BackupReminder forcar)", () => {
+    const fonte = readFileSync(path.resolve(__dirname, "../app/(painel)/alunos/page.tsx"), "utf8");
+    expect(fonte).toContain('<BackupReminder where="alunos" forcar={Boolean(avisoEspaco && espaco !== null)} />');
+  });
+});
+
 describe("/receber: o aviso só depois de o link abrir, sem medir no render", () => {
   const fonte = readFileSync(path.resolve(__dirname, "../app/receber/page.tsx"), "utf8");
   it("useEspacoDoApp ligado só com o pacote pronto, no personal, no modo local e fora do 'Ver como aluno'", () => {
@@ -119,7 +126,7 @@ describe("/receber: o aviso só depois de o link abrir, sem medir no render", ()
   });
 
   it("o hook mede depois do load e em ocioso (requestIdleCallback; Safari, 1,5 s)", () => {
-    const lc = readFileSync(path.resolve(__dirname, "link-client.ts"), "utf8");
+    const lc = readFileSync(path.resolve(__dirname, "espaco-client.ts"), "utf8");
     const hook = lc.slice(lc.indexOf("function depoisDaPrimeiraTela"), lc.indexOf("export function textoDoAvisoDeEspaco"));
     expect(hook).toMatch(/document\.readyState === "complete"/);
     expect(hook).toMatch(/addEventListener\("load"/);

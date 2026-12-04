@@ -6,10 +6,11 @@ import { dietForLink } from "./diet-plan";
 import type { Food } from "./foods";
 import { nomeComTroca } from "./format";
 import { limparRecado, RECADO_MAX } from "./recado";
-import { cargaDeTrabalho, cargaParaEspelhar, completedSets } from "./sets";
+import { cargaParaEspelhar, cargasDoTreino } from "./espelho-carga";
+import { completedSets } from "./sets";
 import { isAssisted, volumeDaSessao } from "./volume";
 import { completudeLinha, duracaoDoTreino, duracaoTexto } from "./session-time";
-import type { BodyMetric, ConsentSource, DietPlan, Exercise, Profile, Program, Session } from "./types";
+import type { BodyMetric, ConsentSource, DietPlan, Exercise, Profile, Program, Recado, Session } from "./types";
 
 /**
  * Troca entre o celular do personal e o do aluno sem servidor: tudo viaja dentro de um link.
@@ -55,7 +56,7 @@ export interface FichaPacket {
    * demais, o link abre sem ele. Vem de `Profile.recadoParaAluno` (o registro do aluno no aparelho do personal), para todo
    * envio levar o mesmo recado. Nunca vai para a medição de uso nem para a mensagem do WhatsApp.
    */
-  recado?: { at: string; texto: string };
+  recado?: Recado;
 }
 
 /**
@@ -271,7 +272,7 @@ export function parsePacket(value: unknown): Packet | null {
  * Recado que pode ir no link ou entrar no aparelho (decisão 1): texto limpo (`limparRecado`: sem espaços sobrando; vazio
  * não vale) de até RECADO_MAX caracteres e data legível. Qualquer outra coisa → null (o link abre sem recado).
  */
-export function recadoValido(r: unknown): { at: string; texto: string } | null {
+export function recadoValido(r: unknown): Recado | null {
   if (!r || typeof r !== "object") return null;
   const { at, texto } = r as { at?: unknown; texto?: unknown };
   if (!isIsoDate(at) || typeof texto !== "string") return null;
@@ -312,6 +313,16 @@ function semSugerido(p: Program): Program {
 }
 
 /**
+ * Decisão 2 (rodada 4): a marca "Exemplo calculado pelo app" (`exemploDoApp`) é de quem gerou o cardápio, neste aparelho;
+ * não viaja no link (o esquema do aluno também a descartaria, mas o link nem a leva).
+ */
+function semMarcaDeExemplo(d: DietPlan): DietPlan {
+  if (!("exemploDoApp" in d)) return d;
+  const { exemploDoApp: _exemplo, ...resto } = d;
+  return resto;
+}
+
+/**
  * `recado` (decisão 1): o que está guardado no registro do aluno neste aparelho (`student.recadoParaAluno`); quem
  * chama pode passar outro (null = sem recado). Inválido não vai.
  */
@@ -322,7 +333,7 @@ export function buildFichaPacket(input: {
   diet: DietPlan | null;
   customExercises: Exercise[];
   customFoods: Food[];
-  recado?: { at: string; texto: string } | null;
+  recado?: Recado | null;
   now?: Date;
 }): FichaPacket {
   const usedEx = new Set(input.program?.days.flatMap((d) => d.exercises.map((e) => e.exerciseId)) ?? []);
@@ -336,7 +347,7 @@ export function buildFichaPacket(input: {
     student: { ref: input.student.id, ...pickStudent(input.student) },
     // `sugerido` (o que o gerador pré-preencheu, para o padrão aprendido da Entrega 2) fica no aparelho do personal.
     program: input.program ? semSugerido(input.program) : null,
-    diet: input.diet,
+    diet: input.diet ? semMarcaDeExemplo(input.diet) : null,
     exercises: input.customExercises.filter((e) => usedEx.has(e.id)),
     foods: input.customFoods.filter((f) => usedFood.has(f.id)),
     ...(recado ? { recado } : {}),
@@ -414,15 +425,7 @@ export function receivedVersions(packet: Pick<FichaPacket, "coach" | "program" |
  * Exercício sem carga (só repetições ou tempo) fica de fora.
  */
 export function topLoads(session: Session): Map<string, number> {
-  const top = new Map<string, number>();
-  for (const e of session.exercises) {
-    const assistida = isAssisted(e.exerciseId);
-    const kg = cargaDeTrabalho(e, { assistida });
-    if (!kg || kg <= 0) continue;
-    const antes = top.get(e.exerciseId);
-    top.set(e.exerciseId, antes === undefined ? kg : assistida ? Math.min(antes, kg) : Math.max(antes, kg));
-  }
-  return top;
+  return cargasDoTreino(session.exercises, isAssisted);
 }
 
 /**
@@ -432,24 +435,41 @@ export function topLoads(session: Session): Map<string, number> {
  * Devolve null quando nada muda. Não mexe em `updatedAt` (copiar a carga não é uma edição da ficha).
  * R4-07 b: carga acima do dobro da ficha (com mais de 20 kg na ficha) não é copiada (`cargaParaEspelhar`): é mais
  * provável erro de digitação que progressão, e a ficha do personal não deve mudar sozinha por isso.
+ * Correção da revisão da rodada 4: os treinos são aplicados UM A UM, na ordem, como o celular do aluno faz no fim de
+ * cada treino (`programWithFinishedLoads`), com a mesma confirmação do salto pelo treino anterior. Antes, só a carga do
+ * último treino do lote era comparada com a ficha de antes do lote (25 → 40 → 55 ficava em 25 aqui e 55 no aluno, e
+ * o reenvio da ficha fazia o aluno voltar a 25). `historico`: os outros treinos conhecidos desse aluno (de antes da
+ * alteração da ficha, de outra ficha), que só servem para achar a carga do treino anterior de cada exercício.
  */
-export function mirrorLoads(program: Program, sessions: Session[]): Program | null {
+export function mirrorLoads(program: Program, sessions: readonly Session[], historico: readonly Session[] = []): Program | null {
   const since = Date.parse(program.updatedAt);
   if (!Number.isFinite(since)) return null;
-  const relevant = sessions.filter((s) => s.programId === program.id && Date.parse(s.startedAt) > since).sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
-  if (!relevant.length) return null;
-  const load = new Map<string, number>();
-  for (const s of relevant) for (const [id, kg] of topLoads(s)) if (kg > 0) load.set(id, kg);
+  const relevantes = new Set(sessions.filter((s) => s.programId === program.id && Date.parse(s.startedAt) > since).map((s) => s.id));
+  if (!relevantes.size) return null;
+  // Todos os treinos conhecidos, sem repetir id (o que chegou agora vale), na ordem em que foram feitos.
+  const porId = new Map<string, Session>();
+  for (const s of [...historico, ...sessions]) porId.set(s.id, s);
+  const todos = [...porId.values()].filter((s) => Number.isFinite(Date.parse(s.startedAt))).sort((a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt));
+  // Para cada exercício, a carga de cada treino relevante e a do treino anterior a ele (qualquer ficha).
+  const passos = new Map<string, Array<{ kg: number; anterior: number | undefined }>>();
+  const ultima = new Map<string, number>();
+  for (const s of todos) {
+    for (const [id, kg] of topLoads(s)) {
+      if (relevantes.has(s.id)) passos.set(id, [...(passos.get(id) ?? []), { kg, anterior: ultima.get(id) }]);
+      ultima.set(id, kg);
+    }
+  }
   let changed = false;
   const days = program.days.map((d) => ({
     ...d,
     exercises: d.exercises.map((p) => {
-      const kg = load.get(p.exerciseId);
-      if (!kg) return p;
-      const nova = cargaParaEspelhar(p.loadKg ?? 0, kg);
-      if (nova === null || nova === p.loadKg) return p;
+      const lista = passos.get(p.exerciseId);
+      if (!lista) return p;
+      let atual = p.loadKg;
+      for (const { kg, anterior } of lista) atual = cargaParaEspelhar(atual ?? 0, kg, anterior) ?? atual;
+      if (atual === p.loadKg) return p;
       changed = true;
-      return { ...p, loadKg: nova };
+      return { ...p, loadKg: atual };
     }),
   }));
   return changed ? { ...program, days } : null;

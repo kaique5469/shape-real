@@ -39,7 +39,8 @@ import {
   type DecisoesRecepcao,
 } from "@/lib/questionario-receber";
 import { cameFromPaste, limparEndereco, packedFromHash, unpackData } from "@/lib/share-link";
-import { importTreinos, receivedFichaVersao, textoDoAvisoDeEspaco, useEspacoDoApp } from "@/lib/link-client";
+import { importTreinos, receivedFichaVersao } from "@/lib/link-client";
+import { textoDoAvisoDeEspaco, useEspacoDoApp } from "@/lib/espaco-client";
 import { hrefAluno } from "@/lib/rotas";
 
 /** Botão com nome no rótulo: a altura fixa (h-11/h-14) do Button vira mínima e o texto quebra sem vazar. */
@@ -626,7 +627,7 @@ function ReceberTreinos({
   const deadEnd = useRef(false);
   const confirmacaoId = useId();
   /** Quando o link abriu: a faixa de dias desde o treino mais recente (R4-06 e) conta até aqui. */
-  const abertoEm = useRef(new Date());
+  const [abertoEm] = useState(() => new Date());
   /** R4-16 a: a lista com mais treinos ("Ver mais N"). */
   const [aberta, setAberta] = useState(false);
   /** Depois de abrir a lista, o foco vai para o primeiro treino que apareceu. */
@@ -708,7 +709,7 @@ function ReceberTreinos({
       // R4-06 e: só a faixa de dias ("0", "1", "2-3", "4-7", ">7") do treino mais recente do link até a abertura, nunca a
       // data; data ilegível deixa a chave de fora.
       const maisRecente = sessions[sessions.length - 1]?.startedAt;
-      const diasDesde = maisRecente ? faixaDeDias(maisRecente, abertoEm.current) : null;
+      const diasDesde = maisRecente ? faixaDeDias(maisRecente, abertoEm) : null;
       track("treinos_link_received", {
         sessions: packet.sessions.length,
         added: r.added,

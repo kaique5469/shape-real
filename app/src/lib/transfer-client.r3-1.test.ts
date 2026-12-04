@@ -470,13 +470,21 @@ describe("Perfis neste aparelho (perfis de entrada lidos do aparelho)", () => {
   });
 
   it("celular do aluno: só o aluno (o contato do personal fica fora); dois alunos, o usado por último primeiro", async () => {
-    const a = await celularDoAlunoA();
-    const b = await importFicha(fichaDe(coach, sB, prog("pB", "sB")), a, { target: "new" });
-    await localRepo.saveSession({ ...sess("tB9", b.id), startedAt: "2026-12-01T18:00:00Z" });
-    const lista = await perfisNesteAparelho();
-    expect(lista.map((p) => p.profile.id)).toEqual([b.id, a.id]);
-    expect(lista.every((p) => p.rotulo === "Aluno")).toBe(true);
-    expect(lista.some((p) => p.profile.id === "c1")).toBe(false);
+    // Relógio fixo (rodada 4): o treino de B é de 01/12; com o relógio real depois dessa data, o `createdAt` "agora" do
+    // perfil A passava a ser o último uso mais novo e a ordem dependia do dia em que o teste rodava.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-25T12:00:00Z"));
+    try {
+      const a = await celularDoAlunoA();
+      const b = await importFicha(fichaDe(coach, sB, prog("pB", "sB")), a, { target: "new" });
+      await localRepo.saveSession({ ...sess("tB9", b.id), startedAt: "2026-12-01T18:00:00Z" });
+      const lista = await perfisNesteAparelho();
+      expect(lista.map((p) => p.profile.id)).toEqual([b.id, a.id]);
+      expect(lista.every((p) => p.rotulo === "Aluno")).toBe(true);
+      expect(lista.some((p) => p.profile.id === "c1")).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("nenhum perfil: lista vazia (só leitura, nada gravado)", async () => {

@@ -79,6 +79,43 @@ describe("grafo da M-B: módulos da raiz sem o motor", () => {
     for (const f of ["texto.ts", "grupos.ts", "sets.ts", "ids.ts", "../rotas.ts", "../destino-inicial.ts"]) expect(importsDeValor(path.join(DOMAIN, f)), f).toEqual([]);
   });
 
+  it("rodada 4 (F0): espaco.ts, faixas.ts, recado.ts e sets.ts sem import de valor de fora de format.ts (e format.ts sem nenhum)", () => {
+    const formato = path.join(DOMAIN, "format.ts");
+    for (const f of ["../espaco.ts", "faixas.ts", "recado.ts", "sets.ts"]) {
+      const arquivo = path.join(DOMAIN, f);
+      const fora = importsDeValor(arquivo).filter((i) => resolver(arquivo, i) !== formato);
+      expect(fora, f).toEqual([]);
+      const { arquivos, pacotes } = fecho(arquivo);
+      expect(rel(arquivos).filter((a) => a !== path.relative(SRC, arquivo) && a !== path.relative(SRC, formato)), f).toEqual([]);
+      expect([...pacotes], f).toEqual([]);
+    }
+    expect(importsDeValor(path.join(DOMAIN, "recado.ts"))).toEqual(["./format"]);
+  });
+
+  it("rodada 4 (integração, peso): a raiz não leva os textos do painel (attention.ts) e o /abrir não leva o medidor do espaço", () => {
+    // data/local.ts está na raiz de todas as telas (app-context): o resumo do aluno usa attention-base.ts, nunca attention.ts.
+    const raiz = fecho(path.join(SRC, "lib/data/local.ts")).arquivos;
+    expect(raiz.has(path.join(DOMAIN, "attention.ts")), rel(raiz).join(", ")).toBe(false);
+    expect(raiz.has(path.join(DOMAIN, "attention-base.ts"))).toBe(true);
+    expect(importsDeValor(path.join(DOMAIN, "attention-base.ts"))).toEqual(["./ids"]);
+    // link-client.ts vai no /abrir: o medidor do espaço (e o teto) só em espaco-client.ts (/alunos, /receber, Conta).
+    const abrir = fecho(path.join(SRC, "lib/link-client.ts")).arquivos;
+    for (const f of ["lib/espaco-client.ts", "lib/espaco.ts"]) expect(abrir.has(path.join(SRC, f)), f).toBe(false);
+  });
+
+  it("rodada 4 (correção, peso): o espelho da carga mora em espelho-carga.ts, fora da raiz; só importa sets.ts", () => {
+    // sets.ts está na raiz (completude.ts → repository.ts → local.ts); as contas do espelho só servem à sessão e aos links.
+    const raiz = fecho(path.join(SRC, "lib/data/local.ts")).arquivos;
+    expect(raiz.has(path.join(DOMAIN, "sets.ts"))).toBe(true);
+    expect(raiz.has(path.join(DOMAIN, "espelho-carga.ts")), rel(raiz).join(", ")).toBe(false);
+    expect(importsDeValor(path.join(DOMAIN, "espelho-carga.ts"))).toEqual(["./sets"]);
+    const { arquivos, pacotes } = fecho(path.join(DOMAIN, "espelho-carga.ts"));
+    expect(rel(arquivos).sort()).toEqual(["lib/domain/espelho-carga.ts", "lib/domain/sets.ts"]);
+    expect([...pacotes]).toEqual([]);
+    // Os dois caminhos usam o mesmo módulo.
+    for (const f of ["session-flow.ts", "transfer.ts"]) expect(importsDeValor(path.join(DOMAIN, f)), f).toContain("./espelho-carga");
+  });
+
   it("página inicial: o seletor de sistemas e a demonstração da dieta não levam o motor (RM-10.4b; o resto da raiz é da B1)", () => {
     for (const f of ["components/landing/system-picker.tsx", "components/landing/diet-demo.tsx"]) {
       const { arquivos } = fecho(path.join(SRC, f));

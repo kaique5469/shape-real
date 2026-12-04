@@ -12,6 +12,7 @@ import { GROUP_LABEL } from "@/lib/domain/exercises";
 import { comparisonDates, comparisonLabels, deltaLine, exerciseProgress, progressExercises, strengthIndicator, E1RM_MAX_REPS, type ExerciseChart, type ExerciseProgress, type NoChartReason, type SessionMark } from "@/lib/domain/evolution";
 import { firstName, fmtDayMonth } from "@/lib/domain/format";
 import { fmtMark, setsPerGroup, weeklyVolume } from "@/lib/domain/progression";
+import { TEXTO_VOLUME } from "@/lib/domain/volume";
 import { todayISO, uid } from "@/lib/domain/ids";
 import { PLANS } from "@/lib/domain/plans";
 import { consentConfirmed, consentFromCheckbox } from "@/lib/domain/transfer";
@@ -740,6 +741,8 @@ function Volume({ sessions }: { sessions: Parameters<typeof weeklyVolume>[0] }) 
           })}
           format={(v) => `${fmtNum(v / 1000, 1)} t`}
         />
+        {/* R4-11 d: o que entra e o que fica fora do volume (a convenção única de volume.ts). */}
+        <p className="mt-3 text-xs text-steel">{TEXTO_VOLUME}</p>
       </Panel>
       <Panel title="Séries por músculo — últimos 7 dias">
         <HBars rows={rows} target={[10, 20]} />

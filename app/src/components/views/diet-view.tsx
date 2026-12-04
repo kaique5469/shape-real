@@ -11,7 +11,7 @@ import { DietRead, NotesRead, PlanVsTargets } from "@/components/views/diet-read
 import { useApp } from "@/lib/app-context";
 import { OfflineError, aiAvailable, aiDietAnalyze, aiDietGenerate, useAI, type DietAnalysis } from "@/lib/ai/client";
 import { COACH_IDENTITY_HINT, needsCoachIdentity } from "@/lib/data/demo-ids";
-import { avisoDieta, pesoParaIA } from "@/lib/domain/anamnese-perfil";
+import { avisoDieta, pesoParaIA, restricoesParaDieta } from "@/lib/domain/anamnese-perfil";
 import {
   MACRO_LABEL,
   MACRO_ORDER,
@@ -21,9 +21,9 @@ import {
   canAdjust,
   dietOrigin,
   dietScreen,
+  editorOriginLine,
   itemsBand,
   mealsChanged,
-  originLine,
   screenMode,
   usePlanAction,
   type DietOrigin,
@@ -35,9 +35,9 @@ import { allFoods, getFood, type Food } from "@/lib/domain/foods";
 import { SOLO_TESTER_ID } from "@/lib/domain/ficha-context";
 import { firstName, fmtDayMonth, waLink, waPhone } from "@/lib/domain/format";
 import { uid } from "@/lib/domain/ids";
-import { ACTIVITY_LABEL, analyzeDietText, buildDietTemplate, descartarNaoLido, dietTotals, editarItem, itemFromFood, removerItem, revisarAnalise, sumItems, targetsForProfile, type LeituraDieta, type LeituraItem } from "@/lib/domain/nutrition";
+import { ACTIVITY_LABEL, RODAPE_VALORES, analyzeDietText, buildDietTemplate, descartarNaoLido, dietTotals, editarItem, itemFromFood, removerItem, revisarAnalise, sumItems, targetsForProfile, textoPorcaoUsual, trocarAlimento, type LeituraDieta, type LeituraItem } from "@/lib/domain/nutrition";
 import { coachSignature, signerFor } from "@/lib/domain/program-share";
-import { fichaDeliveryLines, prepStatusText, type PrepVia } from "@/lib/domain/delivery";
+import { fichaDeliveryLines, iconeDoToqueDaFicha, textoDoToqueDaFicha, type PrepVia } from "@/lib/domain/delivery";
 import { consentConfirmed } from "@/lib/domain/transfer";
 import { fmtDate, selectAllSoon, useStickyBarScrollPadding } from "@/lib/hooks";
 import { reportError, track, type DietAnalyzedProps } from "@/lib/analytics";
@@ -47,6 +47,16 @@ import type { ActivityLevel, DietItem, DietPlan, MacroTargets, Meal, Profile } f
 const CRN_KEY = "sr:crn";
 /** R3-12: sem trocar alimento grama por grama (a própria base desmente essa troca). */
 const NOTAS_PLACEHOLDER = "Ex.: horários, preferências, o que evitar";
+/** Decisão 2 (rodada 4): o cardápio automático é um exemplo calculado pelo app, não um plano individual. */
+const TEXTO_EXEMPLO_NAO_INDIVIDUAL = "É um exemplo calculado pelo app, não um plano individual: troque alimentos e ajuste as porções.";
+export const TEXTO_DIALOGO_EXEMPLO = `O app monta um exemplo com alimentos do dia a dia que fecha as metas de calorias e proteína. ${TEXTO_EXEMPLO_NAO_INDIVIDUAL}`;
+export const MSG_EXEMPLO_MONTADO = "Exemplo montado pelo app. Ajuste as porções e salve.";
+/** R4-08 (a): o exemplo do campo da análise ensina a escrever com quantidade (sem ela, o app usa a porção usual). */
+export const EXEMPLO_REFEICOES = [
+  "Café: 2 ovos, 1 pão francês com 1 colher de requeijão",
+  "Almoço: 4 colheres de arroz, 1 concha de feijão, 150g de frango e 1 prato de salada",
+  "Lanche: 1 scoop de whey com 1 banana",
+] as const;
 const int = (v: number) => Math.round(v).toLocaleString("pt-BR");
 const countItems = (meals: Meal[]) => meals.reduce((n, m) => n + m.items.length, 0);
 /** "24/11/2026" (impressão). */
@@ -143,6 +153,8 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
   const planAction = usePlanAction(mode, diet, owner.id);
   // Personal, modo local, aluno real: o envio principal é o link que atualiza o app do aluno (U2 R7).
   const linkPanel = coach && dataMode === "local" && !owner.sample;
+  // Origem no editor (decisão 2): plano do personal, ou "Exemplo calculado pelo app" no cardápio que o app montou.
+  const editorLine = diet ? editorOriginLine(origin, diet.exemploDoApp, fmtDayMonth) : null;
 
   useEffect(() => {
     let alive = true;
@@ -367,10 +379,11 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
   function generateLocal(offline: boolean) {
     if (!targets) return;
     const local = buildDietTemplate(targets, { ownerId: owner.id, createdBy: user!.id });
-    setDiet({ ...local, id: diet?.id ?? local.id, name: diet?.name ?? blankDiet(targets).name, targets, notes: local.notes ?? diet?.notes });
+    // Decisão 2: o cardápio montado pelo app é um exemplo calculado ("Exemplo calculado pelo app" na origem).
+    setDiet({ ...local, id: diet?.id ?? local.id, name: diet?.name ?? blankDiet(targets).name, targets, notes: local.notes ?? diet?.notes, exemploDoApp: true });
     setDirty(true);
     setGenOpen(false);
-    setMsg({ tone: "info", text: offline && ai.enabled ? "Sem conexão agora: este cardápio base foi montado pelo app, sem a IA. Ajuste as porções e salve." : "Cardápio montado. Ajuste as porções e salve." });
+    setMsg({ tone: "info", text: offline && ai.enabled ? "Sem conexão agora: este exemplo foi montado pelo app, sem a IA. Ajuste as porções e salve." : MSG_EXEMPLO_MONTADO });
     track("diet_generated", { source: offline ? "offline" : "motor", where: mode });
   }
 
@@ -381,10 +394,10 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
       // IA desligada para esta pessoa: nada vai ao servidor (nem peso nem metas). O motor roda aqui mesmo.
       if (!(await aiAvailable(dataMode === "supabase"))) return generateLocal(false);
       const r = await aiDietGenerate({ targets, goal: owner.goal, weightKg: pesoParaIA(owner), preferences: ai.enabled && prefs.trim() ? prefs.trim() : undefined, ownerId: owner.id, createdBy: user!.id }, await accessToken());
-      setDiet({ ...r.data, id: diet?.id ?? r.data.id, name: diet?.name ?? blankDiet(targets).name, targets, notes: r.data.notes ?? diet?.notes });
+      setDiet({ ...r.data, id: diet?.id ?? r.data.id, name: diet?.name ?? blankDiet(targets).name, targets, notes: r.data.notes ?? diet?.notes, exemploDoApp: true });
       setDirty(true);
       setGenOpen(false);
-      setMsg(r.notice?.trim() ? { tone: r.quota ? "warn" : "info", text: r.notice } : { tone: "info", text: "Cardápio montado. Ajuste as porções e salve." });
+      setMsg(r.notice?.trim() ? { tone: r.quota ? "warn" : "info", text: r.notice } : { tone: "info", text: MSG_EXEMPLO_MONTADO });
       track("diet_generated", { source: r.source, where: mode });
     } catch (e) {
       setGenOpen(false);
@@ -425,6 +438,14 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
     <Alert tone="warn" className="no-print ph-no-capture">
       {aviso}
     </Alert>
+  ) : null;
+  // R4-08 (b): restrições que o aluno informou no questionário (dado de saúde: só na tela, fora da medição). O cardápio
+  // automático não filtra alimento nenhum; a linha pede para revisar cada item.
+  const restricoes = coach ? restricoesParaDieta(owner) : null;
+  const linhaRestricoes = restricoes ? (
+    <p data-area="restricoes" className="no-print ph-no-capture rounded-[var(--radius-ficha)] border border-rule bg-paper px-3 py-2 text-sm text-iron">
+      {restricoes}
+    </p>
   ) : null;
   if (loading)
     return avisoFixo ? (
@@ -472,6 +493,7 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
   return (
     <div className="space-y-5">
       {avisoFixo}
+      {linhaRestricoes}
       {coach && !crnSeen ? (
         <Alert tone="info" className="no-print">
           <div className="flex items-start gap-2">
@@ -556,7 +578,8 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
                     className="h-11 w-full min-w-0 rounded border border-transparent bg-transparent text-lg font-bold hover:border-rule focus:border-iron focus:outline-none"
                   />
                 )}
-                {origin && origin.kind === "personal" ? <p className="text-sm text-steel">{originLine(origin, fmtDayMonth)}</p> : null}
+                {/* Decisão 2: além da origem do plano do personal, o cardápio montado pelo app diz que é um exemplo. */}
+                {editorLine ? <p className="text-sm text-steel">{editorLine}</p> : null}
               </div>
               {adjusting ? null : (
                 <Button variant="secondary" size="sm" className="self-start" icon={ai.enabled ? <Sparkles className="size-4" /> : <Wand2 className="size-4" />} onClick={() => setGenOpen(true)} disabled={!targets}>
@@ -644,7 +667,7 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
             title={coach ? `${who} ainda não tem cardápio` : "Monte seu cardápio"}
             body={
               targets
-                ? "Comece por um cardápio base com alimentos do dia a dia que fecha as metas de calorias e proteína, ou monte refeição por refeição."
+                ? "Comece por um exemplo calculado pelo app, com alimentos do dia a dia que fecham as metas de calorias e proteína, ou monte refeição por refeição."
                 : "Defina as metas acima para montar o cardápio."
             }
             action={
@@ -853,12 +876,16 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
 
       <Dialog open={genOpen} onClose={() => setGenOpen(false)} title={ai.enabled ? "Gerar cardápio com IA" : "Montar cardápio automático"}>
         {ai.enabled ? (
-          <Field label="Preferências e restrições" hint="Opcional. Ex.: “não come peixe”, “vegetariano”, “sem lactose”, “almoça no restaurante”, “orçamento apertado”.">
-            <Textarea value={prefs} onChange={(e) => setPrefs(e.target.value)} rows={3} maxLength={500} />
-          </Field>
+          <>
+            <Field label="Preferências e restrições" hint="Opcional. Ex.: “não come peixe”, “vegetariano”, “sem lactose”, “almoça no restaurante”, “orçamento apertado”.">
+              <Textarea value={prefs} onChange={(e) => setPrefs(e.target.value)} rows={3} maxLength={500} />
+            </Field>
+            <p className="mt-3 text-[0.9375rem] text-steel">{TEXTO_EXEMPLO_NAO_INDIVIDUAL}</p>
+          </>
         ) : (
-          <p className="text-[0.9375rem] text-steel">O app monta um cardápio base com alimentos do dia a dia que fecha as metas de calorias e proteína. Depois você troca alimentos e ajusta as porções.</p>
+          <p className="text-[0.9375rem] text-steel">{TEXTO_DIALOGO_EXEMPLO}</p>
         )}
+        {restricoes ? <p className="ph-no-capture mt-3 text-sm text-iron">{restricoes}</p> : null}
         {hasItems ? <p className="mt-3 text-sm font-semibold">O cardápio atual será substituído pelo novo.</p> : null}
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" onClick={() => setGenOpen(false)}>
@@ -970,7 +997,9 @@ function SendDietPanel({
   const off = dirty || !estado || empty;
 
   function sent(via: PrepVia) {
-    if (!aoEnviar(via)) return;
+    const t = aoEnviar(via);
+    // Registro que não gravou (R4-03 3): nada mudou no aparelho; a linha diz isso e quem chama não ouve "enviado".
+    if (!t || !t.registrado) return;
     setTick((n) => n + 1);
     onSent?.();
   }
@@ -1016,7 +1045,7 @@ function SendDietPanel({
         <CopyButton text={estado?.texto ?? ""} disabled={off} onCopied={() => sent("copy")} />
       </div>
       {/* Montada junto com os botões, antes de qualquer toque; só o texto muda. */}
-      <StatusRegion className="mt-2" text={toque ? prepStatusText(toque.via, toque.at, first, "personal") : null} icon={toque?.via === "copy" ? "copia" : "whatsapp"} />
+      <StatusRegion className="mt-2" text={textoDoToqueDaFicha(toque, first)} icon={iconeDoToqueDaFicha(toque)} />
       {/* R3-17: o que vai no link e quem consegue ler (o mesmo aviso do envio da ficha). */}
       {/* Só com o envio liberado: sem ficha nem cardápio (ou com alterações por salvar) o aviso falaria de outro link. */}
       {!off && estado ? <p className="mt-2 text-sm text-steel">{estado.aviso}</p> : null}
@@ -1257,7 +1286,11 @@ function TargetsDialog({ open, onClose, current, computed, onApply }: { open: bo
   );
 }
 
-function FoodPicker({ open, onClose, onAdd, swap }: { open: boolean; onClose: () => void; onAdd: (f: Food, g: number) => void; swap?: DietItem }) {
+/**
+ * Seletor de alimento (adicionar ou trocar). Na troca do cardápio, sugere a quantidade que mantém as calorias; na troca
+ * da análise (R4-08 c, `manterGramas`), começa com os mesmos gramas do item: o alimento muda, a quantidade comida não.
+ */
+function FoodPicker({ open, onClose, onAdd, swap, manterGramas, maxG = 2000 }: { open: boolean; onClose: () => void; onAdd: (f: Food, g: number) => void; swap?: DietItem; manterGramas?: boolean; maxG?: number }) {
   const { customVersion } = useApp();
   const [q, setQ] = useState("");
   const [sel, setSel] = useState<Food | null>(null);
@@ -1277,7 +1310,8 @@ function FoodPicker({ open, onClose, onAdd, swap }: { open: boolean; onClose: ()
 
   function select(f: Food) {
     setSel(f);
-    // Na troca, sugere a quantidade que mantém as calorias do alimento anterior.
+    // Na troca, sugere a quantidade que mantém as calorias do alimento anterior (ou, na análise, os mesmos gramas).
+    if (swap && manterGramas) return setGrams(String(swap.grams));
     const same = swap && f.kcal > 0 ? Math.max(5, Math.round(((swap.kcal / f.kcal) * 100) / 5) * 5) : null;
     setGrams(String(same ?? f.unit?.g ?? 100));
   }
@@ -1378,7 +1412,7 @@ function FoodPicker({ open, onClose, onAdd, swap }: { open: boolean; onClose: ()
               Voltar para a busca
             </Button>
             <Button
-              disabled={g < 1 || g > 2000}
+              disabled={g < 1 || g > maxG}
               onClick={() => {
                 onAdd(sel, g);
                 onClose();
@@ -1509,6 +1543,8 @@ function Analyzer({ owner, targets, coach, aiOn, useLabel, onUse }: { owner: Pro
   const [err, setErr] = useState<string | null>(null);
   /** Anúncio para o leitor de tela depois de uma correção (o total muda sem a pessoa sair do lugar). */
   const [aviso, setAviso] = useState<string | null>(null);
+  /** Item cujo alimento está sendo trocado no seletor (R4-08 c). */
+  const [trocando, setTrocando] = useState<DietItem | null>(null);
   const avisoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const resumoRef = useRef<HTMLParagraphElement>(null);
   const idBase = useId();
@@ -1594,6 +1630,20 @@ function Analyzer({ owner, targets, coach, aiOn, useLabel, onUse }: { owner: Pro
     focarDepois(qtdId(itemUid));
   }
 
+  /** "Trocar" (R4-08 c, Q31): outro alimento com os gramas confirmados no seletor; o foco volta ao "Trocar" (Dialog). */
+  function trocado(food: Food, grams: number) {
+    if (!res || !trocando) return;
+    revisar(trocarAlimento(res, trocando.uid, food, grams), `Trocado por ${food.name}.`);
+  }
+
+  /** "Pesou cru?": o par cru da base com os mesmos gramas, sem fator de rendimento. O botão some; o foco vai à quantidade. */
+  function pesouCru(item: DietItem, l: LeituraItem) {
+    const cru = l.parCru ? getFood(l.parCru.foodId) : undefined;
+    if (!res || !cru) return;
+    revisar(trocarAlimento(res, item.uid, cru, item.grams), `Trocado por ${cru.name}, com os mesmos ${int(item.grams)} g.`);
+    focarDepois(qtdId(item.uid));
+  }
+
   const recognized = res?.meals.filter((m) => m.items.length) ?? [];
   const dicasOcultas = res?.source === "ia" && res.revisado;
 
@@ -1618,7 +1668,7 @@ function Analyzer({ owner, targets, coach, aiOn, useLabel, onUse }: { owner: Pro
             rows={4}
             maxLength={4000}
             aria-label={coach ? "O que o aluno comeu" : "O que você comeu"}
-            placeholder={coach ? "Cole aqui o que o aluno mandou no WhatsApp.\nCafé: 2 ovos, 1 pão francês com requeijão\nAlmoço: arroz, feijão, 150g de frango e salada" : "Café: 2 ovos, 1 pão francês com requeijão\nAlmoço: arroz, feijão, 150g de frango e salada\nLanche: whey com banana"}
+            placeholder={coach ? `Cole aqui o que o aluno mandou no WhatsApp.\n${EXEMPLO_REFEICOES[0]}\n${EXEMPLO_REFEICOES[1]}` : EXEMPLO_REFEICOES.join("\n")}
           />
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button onClick={run} loading={busy} disabled={text.trim().length < 3} icon={aiOn ? <Sparkles className="size-4" /> : undefined}>
@@ -1693,6 +1743,11 @@ function Analyzer({ owner, targets, coach, aiOn, useLabel, onUse }: { owner: Pro
                               onGrams={(g) => revisar(editarItem(res, i.uid, g), "Quantidade alterada.", 800)}
                               onRemove={() => remover(i.uid)}
                               onConferido={(g, feito) => conferido(i.uid, g, feito)}
+                              onTrocar={() => setTrocando(i)}
+                              onCru={() => {
+                                const l = res.leitura?.[i.uid];
+                                if (l) pesouCru(i, l);
+                              }}
                             />
                           ))}
                         </ul>
@@ -1739,10 +1794,13 @@ function Analyzer({ owner, targets, coach, aiOn, useLabel, onUse }: { owner: Pro
                   </Button>
                 </div>
               ) : null}
+              {/* R4-08 (d): de onde vêm os valores, só na leitura do motor (a base de alimentos do app). */}
+              {res.leitura && recognized.length ? <p className="text-xs text-steel">{RODAPE_VALORES}</p> : null}
             </div>
           ) : null}
         </>
       ) : null}
+      <FoodPicker open={Boolean(trocando)} swap={trocando ?? undefined} manterGramas maxG={3000} onClose={() => setTrocando(null)} onAdd={trocado} />
     </Panel>
   );
 }
@@ -1753,7 +1811,27 @@ const fmtG = (v: number) => (Math.round(v * 10) / 10).toLocaleString("pt-BR");
  * Um item lido, na revisão (R3-5): nome, quantidade editável (g, ou ml quando 1 ml ≈ 1 g), remover, e o que a leitura
  * precisa mostrar: a aproximação ("você escreveu…"), a conversão de ml e o "Confira" com as opções ou "Está certo".
  */
-export function ItemLido({ item, leitura, inputId, onGrams, onRemove, onConferido }: { item: DietItem; leitura?: LeituraItem; inputId: string; onGrams: (g: number) => void; onRemove: () => void; onConferido: (g: number, feito: string) => void }) {
+export function ItemLido({
+  item,
+  leitura,
+  inputId,
+  onGrams,
+  onRemove,
+  onConferido,
+  onTrocar,
+  onCru,
+}: {
+  item: DietItem;
+  leitura?: LeituraItem;
+  inputId: string;
+  onGrams: (g: number) => void;
+  onRemove: () => void;
+  onConferido: (g: number, feito: string) => void;
+  /** R4-08 (c): abre o seletor para trocar o alimento, com os mesmos gramas. */
+  onTrocar?: () => void;
+  /** R4-08 (c): "Pesou cru?" troca para o par cru da base, com os mesmos gramas. */
+  onCru?: () => void;
+}) {
   const unit = leitura?.medida === "ml" ? "ml" : "g";
   return (
     <li className="py-2">
@@ -1771,6 +1849,8 @@ export function ItemLido({ item, leitura, inputId, onGrams, onRemove, onConferid
       </div>
       {leitura?.aproximado && leitura.entrada ? <p className="mt-1 text-sm text-steel [overflow-wrap:anywhere]">Você escreveu “{leitura.entrada}”. É o mais próximo na base.</p> : null}
       {leitura?.conversao ? <p className="num mt-1 text-sm text-steel">{leitura.conversao}</p> : null}
+      {/* R4-08 (a): sem quantidade no texto, o app diz qual porção usou. */}
+      {leitura?.porcaoUsual ? <p className="num mt-1 text-sm text-steel">{textoPorcaoUsual(leitura.porcaoUsual)}</p> : null}
       {leitura?.confira ? (
         <div className="mt-2 rounded-[6px] border border-warn-line bg-warn-surface px-3 py-2">
           <p className="flex items-start gap-1.5 text-sm">
@@ -1797,6 +1877,20 @@ export function ItemLido({ item, leitura, inputId, onGrams, onRemove, onConferid
               </Button>
             )}
           </div>
+        </div>
+      ) : null}
+      {onTrocar || (onCru && leitura?.parCru) ? (
+        <div className="-mb-2 flex flex-wrap items-center gap-x-3">
+          {onTrocar ? (
+            <button type="button" onClick={onTrocar} aria-label={`Trocar ${item.name}`} className="-ml-2 inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-semibold underline hover:text-iron">
+              <Replace className="size-4" aria-hidden /> Trocar
+            </button>
+          ) : null}
+          {onCru && leitura?.parCru ? (
+            <button type="button" onClick={onCru} className="-ml-2 inline-flex min-h-11 items-center px-2 text-left text-sm font-semibold underline hover:text-iron">
+              Pesou cru? Usar {leitura.parCru.nome}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </li>

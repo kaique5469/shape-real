@@ -36,8 +36,10 @@ export function backupDoneText(r: { via: "share" | "download"; fileName: string;
  * Em "hoje" (aluno sem personal) e "alunos" (personal), só com 14 dias ou mais sem cópia e dados que doeria
  * perder: 5 treinos ou mais, ou 1 aluno real (exemplos não contam). Ali, "Fazer agora" faz a cópia na hora.
  * Só no modo sem conta (com conta, os dados já ficam na nuvem), fora da demonstração e do "ver como aluno".
+ * `forcar` (rodada 4, correção da revisão): mostra a linha com o "Fazer agora" mesmo fora do prazo. No /alunos, com o
+ * aviso de espaço (70% ou mais), que pede uma cópia: sem isso, com uma cópia recente, a tela pedia a cópia sem caminho.
  */
-export function BackupReminder({ where, className }: { where: "hoje" | "alunos" | "conta"; className?: string }) {
+export function BackupReminder({ where, className, forcar = false }: { where: "hoje" | "alunos" | "conta"; className?: string; forcar?: boolean }) {
   const { ready, user, repo, mode, isDemo, returnTo } = useApp();
   const last = useLastBackupAt();
   const [counts, setCounts] = useState<{ sessions: number; realStudents: number } | null>(null);
@@ -72,7 +74,7 @@ export function BackupReminder({ where, className }: { where: "hoje" | "alunos" 
 
   if (!eligible || !user) return null;
   // Nunca fez cópia: os 14 dias contam da criação do perfil (o aviso não aparece no primeiro dia).
-  const due = where === "conta" || Boolean(counts && backupReminderDue({ lastBackupAt: last, since: user.createdAt, ...counts }));
+  const due = where === "conta" || forcar || Boolean(counts && backupReminderDue({ lastBackupAt: last, since: user.createdAt, ...counts }));
   if (!due && !msg) return null;
   const days = daysSince(last ?? (where === "conta" ? null : user.createdAt));
   const overdue = days === null || days >= BACKUP_REMIND_DAYS;

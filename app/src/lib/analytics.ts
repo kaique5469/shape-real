@@ -4,6 +4,8 @@ import type { PostHog } from "posthog-js";
 
 import type { Alimentacao, Atendimento, SecaoId } from "@/lib/domain/anamnese-types";
 import type { FichaSendSituation, FichaVersao, PrepVia } from "@/lib/domain/delivery";
+import type { FaixaDias } from "@/lib/domain/faixas";
+import type { FaixaEspaco } from "@/lib/espaco";
 import { CODIGO, ehTelaDeRespostas, TIPO } from "@/lib/questionario-base";
 
 /**
@@ -87,7 +89,10 @@ export type EventName =
   | "anamnese_received"
   | "anamnese_deleted"
   | "summary_viewed"
-  | "next_step_clicked";
+  | "next_step_clicked"
+  // Rodada 4 (propriedades fechadas em StrictEventProps)
+  | "storage_band"
+  | "treinos_send_confirmed";
 
 const enabled = Boolean(process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN ?? process.env.NEXT_PUBLIC_POSTHOG_KEY);
 
@@ -103,6 +108,13 @@ export type TreinosLinkWhere = "resumo" | "hoje" | "historico" | "historico_item
 /** `ficha_link_sent.where`: de onde o personal enviou a ficha/dieta (`editor_salvo` = barra depois de salvar). */
 export type FichaLinkWhere = "pagina_aluno" | "editor" | "dieta" | "editor_salvo";
 export type { FichaSendSituation, FichaVersao, PrepVia };
+/** Rodada 4 (R4-02 3): faixa do espaço do app no aparelho (`storage_band.faixa`, `faixaDoEspaco` em lib/espaco.ts). */
+export type { FaixaEspaco };
+/**
+ * Rodada 4 (R4-06 e): faixa de dias (`faixaDeDias` em domain/faixas.ts), nunca a data: `treinos_link_sent.dias_pendente`
+ * e `treinos_link_received.dias_desde_treino`. Data ilegível: a chave fica fora.
+ */
+export type { FaixaDias };
 /** `diet_analyzed.itens`: faixa de itens que o analisador reconheceu (no lugar da nota, que é dado de dieta). */
 export type DietItemsBand = "0" | "1-5" | "6+";
 /** `section_viewed.modo` com `area: "dieta"`. */
@@ -225,6 +237,14 @@ export interface StrictEventProps {
   anamnese_deleted: { com_cadastro: boolean };
   summary_viewed: { tem_questionario: boolean; origem: "aba" | "receber" | "junto" };
   next_step_clicked: { passo: PassoEvento };
+  // Rodada 4
+  /** Espaço do app neste aparelho, no máximo 1 vez por dia (R4-02 3). Só a faixa: nada de porcentagem, tamanho ou alunos. */
+  storage_band: { faixa: FaixaEspaco };
+  /**
+   * "Já enviei" ou "Dispensar" nos treinos pendentes do Hoje (R4-06 d), só quando a gravação deu certo e nunca em "Ver
+   * como aluno". `n`: treinos da linha. "Dispensar" nunca vira "ja_enviei".
+   */
+  treinos_send_confirmed: { resposta: "ja_enviei" | "dispensar"; where: "hoje"; n: number };
 }
 
 /** Chaves permitidas dos eventos com propriedades fechadas (as mesmas de StrictEventProps; teste em analytics.anamnese.test.ts). */
@@ -245,6 +265,8 @@ export const EVENT_PROPS = {
   anamnese_deleted: ["com_cadastro"],
   summary_viewed: ["tem_questionario", "origem"],
   next_step_clicked: ["passo"],
+  storage_band: ["faixa"],
+  treinos_send_confirmed: ["resposta", "where", "n"],
 } as const satisfies Partial<Record<EventName, readonly string[]>>;
 
 /**
@@ -263,13 +285,15 @@ export const EVENT_PROPS = {
  *  - workout_completed: desmarcadas, trocas, grupos_desfeitos;
  *  - questionário inicial: program_generated (ProgramGeneratedExtra), ficha_link_sent (FichaLinkExtra),
  *    student_created (StudentCreatedExtra); student_contacted.reason ganha o valor "questionario_pendente".
+ *  - rodada 4 (R4-06 e): treinos_link_sent.dias_pendente e treinos_link_received.dias_desde_treino (FaixaDias, nunca a
+ *    data; data ilegível deixa a chave fora).
  */
 export const EXTRA_PROPS = {
-  treinos_link_sent: ["where", "resend", "novos"],
+  treinos_link_sent: ["where", "resend", "novos", "dias_pendente"],
   ficha_link_sent: ["where", "situacao", "primeira", "horas_desde_cadastro", "questionario", "aluno_novo"],
   program_generated: ["from_anamnese", "ajustes_n"],
   student_created: ["modo"],
-  treinos_link_received: ["same", "ficha_versao"],
+  treinos_link_received: ["same", "ficha_versao", "dias_desde_treino"],
   diet_analyzed: ["itens"],
   diet_saved: ["origem"],
   section_viewed: ["modo", "proxima", "origem"],
@@ -511,9 +535,23 @@ export function resetIdentity({ aparelho = false }: { aparelho?: boolean } = {})
   if (aparelho && typeof window !== "undefined") apagarIdentidadeGuardada();
 }
 
-/** Contexto que acompanha todos os eventos seguintes (modo do app, papel, visão do personal como aluno). */
+/**
+ * Contexto que acompanha todos os eventos seguintes (modo do app, papel, visão do personal como aluno, aluno acompanhado e
+ * build). Só as chaves de CONTEXT_PROPS (analytics-props.ts; conferidas por analytics.r4.test.ts). Rodada 4 (R4-06 c):
+ * valor `undefined` TIRA a chave do contexto (`unregister`): o `register` não apaga o que já foi registrado, e o
+ * personal que abriu o app depois de um aluno neste aparelho levaria o `acompanhado` dele.
+ */
 export function setContext(props: Props) {
-  safely((p) => p.register(props), "estado");
+  safely((p) => {
+    const definidas: Props = {};
+    const tirar: string[] = [];
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined) tirar.push(k);
+      else definidas[k] = v;
+    }
+    p.register(definidas);
+    for (const k of tirar) p.unregister(k);
+  }, "estado");
 }
 
 /**

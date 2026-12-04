@@ -8,6 +8,7 @@ import {
   DOR_RECENTE_DIAS,
   pendingText,
   reasonLabel,
+  contatoParaMedicao,
   reasonParaMedicao,
   splitQueue,
   topReason,
@@ -89,12 +90,14 @@ describe("pendência e fila com a dor (R4-12 b)", () => {
     expect(m).not.toMatch(/pare|evite|gelo|médic|remédio|repouso/i);
   });
 
-  it("medição: student_contacted sai SEM reason quando o motivo é dor; os outros motivos continuam", () => {
+  it("medição: com o motivo dor, NENHUM student_contacted (a falta do reason revelaria a dor); os outros motivos continuam", () => {
     expect(reasonParaMedicao("dor_marcada")).toBeUndefined();
-    for (const r of ["sem_noticias", "ficha_vencendo", "questionario_pendente"] as ContactReason[]) expect(reasonParaMedicao(r)).toBe(r);
-    const props = { where: "alerta_parados", ...(reasonParaMedicao("dor_marcada") ? { reason: reasonParaMedicao("dor_marcada") } : {}) };
-    expect(props).toEqual({ where: "alerta_parados" });
-    expect(JSON.stringify(props)).not.toMatch(/dor/);
+    for (const r of ["sem_noticias", "ficha_vencendo", "questionario_pendente"] as ContactReason[]) {
+      expect(reasonParaMedicao(r)).toBe(r);
+      expect(contatoParaMedicao(r)).toEqual({ where: "alerta_parados", reason: r });
+    }
+    // Correção da revisão: antes saía { where: "alerta_parados" } sem reason, que só acontecia com dor.
+    expect(contatoParaMedicao("dor_marcada")).toBeNull();
   });
 
   it("a fila continua com no máximo 3 nomes", () => {

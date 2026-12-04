@@ -3,7 +3,7 @@ import { packData, unpackData } from "../share-link";
 import { avisoComRecado } from "./delivery";
 import { RECADO_MAX } from "./recado";
 import { buildFichaPacket, buildTreinosPacket, mirrorLoads, parsePacket, recadoValido, sessionToText, topLoads, TRANSFER_VERSION, type FichaPacket, type TreinosPacket } from "./transfer";
-import type { ExerciseLog, Profile, Program, Session } from "./types";
+import type { DietPlan, ExerciseLog, Profile, Program, Session } from "./types";
 
 /**
  * Rodada 4, trilha P: recado do personal no pacote da ficha (decisão 1), troca registrada no pacote de treinos (R4-10) e
@@ -110,6 +110,41 @@ describe("decisão 1: recado do personal no pacote da ficha", () => {
     expect(avisoComRecado(aviso, false)).toBe(aviso);
     expect(avisoComRecado(aviso, true)).toBe("O link leva a ficha e a dieta de Marina e o seu recado. Quem tiver o link consegue ler: mande só para Marina.");
     expect(avisoComRecado("Quem tiver o link consegue ler: não encaminhe.", true)).toBe("O link leva o seu recado. Quem tiver o link consegue ler: não encaminhe.");
+  });
+});
+
+describe("decisão 2: a marca 'Exemplo calculado pelo app' não viaja no link", () => {
+  const dieta: DietPlan = {
+    id: "d1",
+    ownerId: "s1",
+    createdBy: "c1",
+    name: "Plano alimentar de Marina",
+    targets: { kcal: 2000, proteinG: 130, carbsG: 220, fatG: 60 },
+    meals: [{ uid: "m1", name: "Café da manhã", time: "07:00", items: [{ uid: "i1", foodId: "ovo", name: "Ovo", grams: 100, kcal: 143, proteinG: 13, carbsG: 1, fatG: 10 }] }],
+    updatedAt: "2026-11-01T10:00:00Z",
+  };
+  const montar = (diet: DietPlan) => buildFichaPacket({ coach, student: aluna, program, diet, customExercises: [], customFoods: [] });
+
+  it("o pacote da ficha não leva exemploDoApp; o resto da dieta vai igual e a dieta do aparelho não muda", async () => {
+    const gerada = { ...dieta, exemploDoApp: true };
+    const p = montar(gerada);
+    expect(p.diet).not.toHaveProperty("exemploDoApp");
+    expect(p.diet).toEqual(dieta);
+    expect(gerada.exemploDoApp).toBe(true);
+    const lido = (await viaLink(clone(p))) as FichaPacket;
+    expect(lido.diet).not.toHaveProperty("exemploDoApp");
+    expect(lido.diet?.updatedAt).toBe(dieta.updatedAt);
+  });
+
+  it("dieta sem a marca: o mesmo objeto de antes (nada é copiado à toa)", () => {
+    expect(montar(dieta).diet).toBe(dieta);
+  });
+
+  it("um link montado à mão com a marca: o esquema do aluno descarta", async () => {
+    const p = clone(montar(dieta));
+    (p.diet as DietPlan).exemploDoApp = true;
+    const lido = (await viaLink(p)) as FichaPacket;
+    expect(lido.diet).not.toHaveProperty("exemploDoApp");
   });
 });
 

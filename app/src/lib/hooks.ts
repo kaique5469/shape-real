@@ -2,11 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { reportError } from "@/lib/analytics";
-import { calendarDaysSince, sessionsThisWeek, weeklyGoal } from "@/lib/domain/attention";
+import { calendarDaysSince, sessionsThisWeek, weeklyGoal } from "@/lib/domain/attention-base";
 import { crefLabel } from "@/lib/domain/cref";
 import { getExercise } from "@/lib/domain/exercises";
 import { firstName, waLink, waPhone } from "@/lib/domain/format";
 import { todayISO } from "@/lib/domain/ids";
+import { RECADO_MAX, textoDoRecado } from "@/lib/domain/recado";
+import { hrefTreino } from "@/lib/rotas";
 import { RETURN_AFTER_DAYS, bestSet, completedSets, fmtMark, recordSetOf, volumeDaSessao, weekStart } from "@/lib/domain/progression";
 import { revealAfterResize, scrollDeltaToReveal } from "@/lib/domain/session-flow";
 import { completude } from "@/lib/domain/completude";
@@ -275,6 +277,46 @@ export function dispensarRetomar(userId: string, ultimoId: string): boolean {
 /** O convite de retomar aparece: pausa de 7 a 13 dias e não dispensado para o último treino de agora. */
 export function mostraRetomar(aviso: AvisoDePausa | null, ultimoId: string | null, dispensadoPara: string | null): boolean {
   return aviso?.tipo === "retomar" && (ultimoId === null || dispensadoPara !== ultimoId);
+}
+
+/** Rodada 4 (R4-13): o caminho do convite de retomar ("ajustar a rotina?"). */
+export type AcaoDoConvite = { tipo: "ficha" | "whatsapp"; href: string; rotulo: string };
+
+export const ROTULO_AJUSTAR_FICHA = "Ajustar a ficha";
+
+/**
+ * Link secundário do convite de retomar (R4-13), para a pergunta "ajustar a rotina?" ter caminho:
+ *  - com personal (`contato` de coachContact) e telefone válido: "Falar com {primeiro}" (WhatsApp, o mesmo do cartão);
+ *  - com personal sem telefone: null (só o texto; o app não inventa contato);
+ *  - sozinho, com ficha ativa: "Ajustar a ficha" (a ficha própria, rotas.ts); sem ficha: null (o estado vazio já tem
+ *    "Montar ficha");
+ *  - "Ver como aluno" (`vendoComoAluno`): null (é o aparelho do personal).
+ * Sem evento novo (o link não mede nada).
+ */
+export function acaoDoConvite(contato: Pick<CoachContact, "href" | "cta"> | null, fichaAtivaId: string | null, vendoComoAluno = false): AcaoDoConvite | null {
+  if (vendoComoAluno) return null;
+  if (contato) return contato.href ? { tipo: "whatsapp", href: contato.href, rotulo: contato.cta } : null;
+  return fichaAtivaId ? { tipo: "ficha", href: hrefTreino(fichaAtivaId), rotulo: ROTULO_AJUSTAR_FICHA } : null;
+}
+
+/** "Semanas seguidas" no Hoje só a partir de 2 (R4-13): 0 e 1 não contam sequência (o fim do treino usa a mesma regra). */
+export const SEMANAS_SEGUIDAS_MIN = 2;
+
+export function mostraSemanasSeguidas(streak: number): boolean {
+  return Number.isFinite(streak) && streak >= SEMANAS_SEGUIDAS_MIN;
+}
+
+/**
+ * Decisão 1 do dono (rodada 4): a linha do recado do personal no Hoje do aluno, "Recado de {primeiro} ({dd/mm}): …"
+ * (`textoDoRecado`). `nomeDoPersonal`: o nome do cartão (null no nome provisório "Personal": "Recado do seu personal").
+ * null sem recado, ou com recado vazio, longo demais ou estragado (o link já recusa o inválido; isto cobre a cópia de
+ * segurança).
+ * Texto digitado pelo personal: a tela mostra com `ph-no-capture` e nada vai para a medição de uso.
+ */
+export function linhaDoRecado(remoto: Profile["remoteCoach"] | null | undefined, nomeDoPersonal: string | null): string | null {
+  const r = remoto?.recado;
+  if (!r || typeof r.texto !== "string" || !r.texto.trim() || r.texto.length > RECADO_MAX) return null;
+  return textoDoRecado(r, nomeDoPersonal);
 }
 
 /** Card "Treino de hoje registrado": o dia já está fechado, o próximo aparece só como secundário. */

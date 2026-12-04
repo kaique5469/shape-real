@@ -1,6 +1,7 @@
 import posthog, { type PostHog } from "posthog-js";
 import { anexarPosthog, type ErroCedo, type InicioDaPagina } from "@/lib/analytics";
 import { filtrarProps } from "@/lib/analytics-props";
+import { shaDoBuild } from "@/lib/build-sha";
 import { limparEventoPosthog, type LocalPagina } from "@/lib/questionario-base";
 
 /**
@@ -138,6 +139,10 @@ export function iniciarPosthog(token: string, abertura: LocalPagina, persistence
       return limparEventoPosthog(event, { pathname, hash, temPerfilPersonal: abertura.temPerfilPersonal, persistencia: persistence });
     },
   });
+  // Rodada 4 (R4-06 c): o build em todo evento e erro, inclusive os que esperaram na fila e os erros de antes do SDK
+  // (anexarPosthog, logo abaixo, só os manda depois disto). `process.env.NEXT_PUBLIC_BUILD_SHA` por extenso: o build troca
+  // o acesso literal pelo valor. Nunca versao.ts aqui (traz transfer.ts e zod): build-sha.ts não importa nada.
+  posthog.register({ app_build: shaDoBuild(process.env.NEXT_PUBLIC_BUILD_SHA) });
   semPageviewDoInit(posthog);
   // Rodada 3 (R3-19): o filtro por evento vai com o SDK, então as listas não pesam no primeiro carregamento.
   anexarPosthog(posthog, inicio, cedo, filtrarProps);

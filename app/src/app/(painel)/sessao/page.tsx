@@ -10,7 +10,7 @@ import { ActionSheet, Alert, Button, Dialog, Field, IconButton, Input, Skeleton,
 import { useApp } from "@/lib/app-context";
 import { UNIT_LABEL, getExercise, unitOf } from "@/lib/domain/exercises";
 import { firstName, fmtRest } from "@/lib/domain/format";
-import { colunaDasReps, fmtScheme } from "@/lib/domain/format-scheme";
+import { colunaDasReps, ehPorLado, fmtScheme } from "@/lib/domain/format-scheme";
 import { TECHNIQUE_LABEL } from "@/lib/domain/tecnicas";
 import { uid } from "@/lib/domain/ids";
 import {
@@ -99,16 +99,18 @@ import {
   marcarDorNoRascunho,
   marcarRetomado,
   parseDraft,
-  RASCUNHO_NAO_COUBE,
+  rascunhoGuardado,
   restDelayBand,
   resumeOpenUid,
   saveDraft,
   splitCompareLine,
   suggestionEdit,
   swapInDraft,
+  textoRascunhoNaoCoube,
   textoSairDoTreino,
   tween,
   unmarkBand,
+  type RascunhoGuardado,
   type WorkoutDraft,
 } from "@/lib/workout-draft";
 import { StatusRegion } from "@/components/delivery-status";
@@ -180,6 +182,9 @@ function Sessao() {
   // de sair diz o que se perde). Só muda o estado quando o resultado muda: o efeito que grava roda a cada série.
   const [rascunhoGravado, setRascunhoGravado] = useState(true);
   const gravadoRef = useRef(true);
+  // Correção da revisão: com a gravação falhando, a última versão deste treino que coube (o que o Hoje oferece em
+  // "Continuar"); null = nada dele guardado. Lida uma vez, quando a gravação passa a falhar.
+  const [guardado, setGuardado] = useState<RascunhoGuardado | null>(null);
   // Diálogos do "Finalizar": a contagem fica guardada enquanto o diálogo fecha (sem piscar "null séries").
   const [pendingAsk, setPendingAsk] = useState({ open: false, count: 0 });
   const [filledAsk, setFilledAsk] = useState({ open: false, count: 0 });
@@ -323,6 +328,7 @@ function Sessao() {
     const ok = saveDraft(user.id, { ...draft, openUid: open ?? undefined, tempo: tempo.current }, rest);
     if (ok === gravadoRef.current) return;
     gravadoRef.current = ok;
+    setGuardado(ok ? null : rascunhoGuardado(user.id, draft.session.startedAt));
     setRascunhoGravado(ok);
   }, [draft, rest, user, summary, open]);
 
@@ -781,7 +787,9 @@ function Sessao() {
       const saved = await repo.saveSession(s);
       // A ficha passa a mostrar a carga atual de cada exercício. Copiar a carga não é edição: a data de edição da
       // ficha não muda (U5 A4), e o personal continua vendo "ficha atual" em vez de "mudou depois do último envio".
-      const updated = program ? programWithFinishedLoads(program, exercises) : null;
+      // Os treinos de antes deste confirmam um salto grande de carga (R4-07 b, a mesma regra do espelho do link).
+      const inicio = Date.parse(s.startedAt);
+      const updated = program ? programWithFinishedLoads(program, exercises, history.filter((h) => h.id !== s.id && Date.parse(h.startedAt) < inicio)) : null;
       if (updated) await repo.saveProgram(updated, { keepUpdatedAt: true }).catch(() => undefined);
       clearDraft(user.id);
       const counts = setCounts(src);
@@ -1138,7 +1146,7 @@ function Sessao() {
             {!rascunhoGravado ? (
               <p className="mb-2 flex items-start gap-2 rounded-[6px] border border-warn-line bg-warn-surface px-3 py-2 text-sm leading-snug text-iron">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn-ink" aria-hidden />
-                {RASCUNHO_NAO_COUBE}
+                {textoRascunhoNaoCoube(guardado)}
               </p>
             ) : null}
           </div>
@@ -1290,7 +1298,7 @@ function Sessao() {
 
       <Dialog open={confirmExit} onClose={() => setConfirmExit(false)} title="Sair do treino?">
         {/* R4-03 (1): "salvo" só com o rascunho gravado; sem, o que se perde ao sair (e o botão não promete "depois"). */}
-        <p className="text-[0.9375rem] text-steel">{textoSairDoTreino(rascunhoGravado)}</p>
+        <p className="text-[0.9375rem] text-steel">{textoSairDoTreino(rascunhoGravado, guardado)}</p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
           <Button variant="danger" onClick={discard} icon={<Trash2 className="size-4" />}>
             Descartar treino
@@ -1370,6 +1378,10 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
       ? rawTechnique.replace("com o próximo", "com o anterior").replace("com os próximos", "com os anteriores").replace("(antagonista)", "(com o anterior)")
       : rawTechnique;
   const nextPending = log.sets.findIndex((s) => !s.done);
+  // Correção da revisão (R4-11 b): o leitor de tela ouve "(cada lado)" no campo das repetições do unilateral, pela
+  // descrição apontando para o cabeçalho da coluna (o nome do campo continua "Reps da série N").
+  const colRepsId = useId();
+  const porLado = ehPorLado(log.exerciseId, unit);
   // Linha acima das séries (C1, R4-01 a): com "Senti dor" marcado agora, nenhum texto de carga; desmarcar volta ao de antes.
   // As séries não feitas com a carga pré-preenchida ficam vazias no mesmo toque (marcarDorNoRascunho, no onPain).
   const linha = linhaDaSugestao(suggestion, { dorAgora: pain, unit });
@@ -1396,7 +1408,9 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
         </span>
         <span className="min-w-0 flex-1">
           <span className={cx("block font-bold", !open && "truncate")}>{log.name}</span>
-          <span className="num block truncate text-xs text-steel">
+          {/* Correção da revisão (R4-11 b): o subtítulo quebra linha em vez de cortar. Com "por lado", a 320 px (ou com a
+              letra maior) o corte escondia "dor marcada" e "feitas". */}
+          <span className="num block text-xs text-steel">
             {p ? fmtScheme({ ...p, exerciseId: log.exerciseId, unit }) : `${log.sets.length} séries`}
             {technique ? ` · ${technique}` : ""} · {doneCount}/{log.sets.length} feitas
             {pain ? " · dor marcada" : ""}
@@ -1450,7 +1464,9 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
             <span className="col-head text-steel">#</span>
             {showLoad ? <span className="col-head truncate text-steel">{optionalLoad ? "Extra (kg)" : "Carga (kg)"}</span> : null}
             {/* R4-11 b: unilateral diz "Reps (cada lado)"; o cabeçalho quebra em 2 linhas em vez de vazar. */}
-            <span className="col-head leading-tight text-steel">{colunaDasReps(log.exerciseId, unit)}</span>
+            <span id={colRepsId} className="col-head leading-tight text-steel">
+              {colunaDasReps(log.exerciseId, unit)}
+            </span>
             <span className="col-head text-center text-steel">Feito</span>
           </div>
           <ol className="mt-1.5 space-y-2">
@@ -1483,6 +1499,7 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
                       onLimit={(rejected) => onLimit(i, rejected)}
                       step={unit === "seg" ? 5 : 1}
                       label={`${UNIT_LABEL[unit].column} da série ${i + 1}`}
+                      describedBy={porLado ? colRepsId : undefined}
                       placeholder={String(defaultReps(log, i, last) ?? "")}
                       fallback={defaultReps(log, i, last)}
                     />
@@ -1626,6 +1643,7 @@ function NumberCell({
   onLimit,
   step,
   label,
+  describedBy,
   placeholder,
   fallback,
   confirmed = false,
@@ -1636,6 +1654,8 @@ function NumberCell({
   onLimit?: (rejected: boolean) => void;
   step: number;
   label: string;
+  /** id do texto que descreve o campo (o cabeçalho "Reps (cada lado)" do unilateral). */
+  describedBy?: string;
   placeholder?: string;
   fallback?: number | null;
   confirmed?: boolean;
@@ -1662,6 +1682,7 @@ function NumberCell({
         </button>
         <input
           aria-label={label}
+          aria-describedby={describedBy}
           inputMode="decimal"
           placeholder={placeholder}
           value={shown}
@@ -1768,9 +1789,10 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
   const chain = useRef<Promise<unknown>>(Promise.resolve());
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feelingTracked = useRef(false);
-  // R4-03 (2): o que não coube na última gravação do resumo (null = tudo gravado). A ref acompanha para o "Concluir".
-  const [naoCoube, setNaoCoube] = useState<ParteDoResumo | null>(null);
-  const naoCoubeRef = useRef<ParteDoResumo | null>(null);
+  // R4-03 (2): o que não coube desde a última gravação do resumo que deu certo (vazio = tudo gravado). Acumula: uma falha
+  // nova não apaga a anterior do aviso (correção da revisão). A ref acompanha para o "Concluir".
+  const [naoCoube, setNaoCoube] = useState<readonly ParteDoResumo[]>([]);
+  const naoCoubeRef = useRef<readonly ParteDoResumo[]>([]);
   const retryBtn = useRef<HTMLButtonElement>(null);
   // "{feitas} de {planejadas} séries · {min} min ativos" (R3-4): minutos e completude pelas regras únicas, nunca fim −
   // início nem `sets.length`; sem `plannedSets` (rascunho antigo), só as feitas.
@@ -1788,9 +1810,10 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
 
   /**
    * Grava sentimento e anotação já (o treino em si já está salvo): fechar o app no resumo não perde nada. R4-03 (2): a
-   * falha deixa de ficar só no reportError (mesmo `where`): o resumo diz o que não foi salvo (`parte`) e oferece "Tentar
-   * de novo". Cada gravação leva o resumo inteiro, então uma que dá certo tira o aviso. `parte` null (gravar de novo no
-   * envio, sem mudança na tela): uma falha não cria aviso, só mantém o que já estava.
+   * falha deixa de ficar só no reportError (mesmo `where`): o resumo diz o que não foi salvo (`parte`, somada às que já
+   * tinham falhado) e oferece "Tentar de novo". Cada gravação leva o resumo inteiro, então uma que dá certo tira o aviso
+   * todo. `parte` null (gravar de novo no envio ou no "Tentar de novo", sem mudança na tela): uma falha não acrescenta
+   * nada, só mantém o que já estava.
    */
   const persist = useCallback(
     (parte: ParteDoResumo | null) => {
@@ -1803,14 +1826,15 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
         .then(() => repo.saveSession(s))
         .then(
           () => {
-            naoCoubeRef.current = null;
-            setNaoCoube(null);
+            if (!naoCoubeRef.current.length) return;
+            naoCoubeRef.current = [];
+            setNaoCoube([]);
           },
           (e) => {
             reportError(e, "treino:salvar-resumo");
-            if (!parte) return;
-            naoCoubeRef.current = parte;
-            setNaoCoube(parte);
+            if (!parte || naoCoubeRef.current.includes(parte)) return;
+            naoCoubeRef.current = [...naoCoubeRef.current, parte];
+            setNaoCoube(naoCoubeRef.current);
           },
         );
       return chain.current;
@@ -1879,15 +1903,16 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
   };
 
   /**
-   * "Concluir": espera as gravações. Se uma falhou agora (o aviso ainda não estava na tela), fica no resumo para a pessoa
-   * ver o que não foi salvo; com o aviso já visto, um novo toque sai (o treino em si está salvo, nada prende a pessoa).
+   * "Concluir": espera as gravações. Se uma parte nova falhou agora (ainda não estava no aviso), fica no resumo para a
+   * pessoa ver o que não foi salvo; com o aviso já visto, um novo toque sai (o treino em si está salvo, nada prende a
+   * pessoa).
    */
   const conclude = async () => {
-    const jaVisto = naoCoubeRef.current !== null;
+    const jaVistas = naoCoubeRef.current;
     setSaving(true);
     if (noteTimer.current) void persist("anotacao");
     await chain.current;
-    if (naoCoubeRef.current !== null && !jaVisto) {
+    if (naoCoubeRef.current.some((p) => !jaVistas.includes(p))) {
       setSaving(false);
       requestAnimationFrame(() => retryBtn.current?.focus());
       return;
@@ -2057,11 +2082,11 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
 
         {/* R4-03 (2): gravação do resumo que falhou. Caixa clara sobre o fundo escuro (data-surface="light": anel de foco
             azul). `ph-no-capture`: o texto pode falar da marca de dor. Some quando uma gravação seguinte dá certo. */}
-        {naoCoube ? (
+        {naoCoube.length ? (
           <div data-surface="light" className="ph-no-capture mt-4">
             <Alert tone="error">
               <p>{textoResumoNaoCoube(naoCoube, mode)}</p>
-              <Button ref={retryBtn} size="md" variant="secondary" className="mt-2" onClick={() => void persist(naoCoube)}>
+              <Button ref={retryBtn} size="md" variant="secondary" className="mt-2" onClick={() => void persist(null)}>
                 Tentar de novo
               </Button>
             </Alert>

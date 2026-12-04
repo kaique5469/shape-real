@@ -121,18 +121,25 @@ function usableName(name: string | null | undefined): string | null {
  *    `adjustedAt`: quando a pessoa ajustou o cardápio neste aparelho.
  */
 export type DietOrigin =
-  | { kind: "proprio" }
+  | { kind: "proprio"; exemploDoApp?: true }
   | { kind: "personal"; coachFirstName: string | null; coachFullName: string | null; versionAt: string | null; adjustedAt: string | null };
 
+/**
+ * Decisão 2 (rodada 4): origem do cardápio que o app montou (motor ou IA) para quem segue o próprio plano. É um exemplo
+ * calculado, não um plano individual. "Montado por você" continua para o que a pessoa montou à mão ou pelo texto.
+ */
+export const ORIGEM_EXEMPLO_DO_APP = "Exemplo calculado pelo app";
+
 export function dietOrigin(
-  diet: Pick<DietPlan, "createdBy" | "adjustedAt">,
+  diet: Pick<DietPlan, "createdBy" | "adjustedAt"> & Partial<Pick<DietPlan, "exemploDoApp">>,
   ownerId: string,
   ctx: {
     remoteCoach?: Pick<NonNullable<Profile["remoteCoach"]>, "id" | "name" | "recebido"> | null;
     returnTo?: { id: string; name: string } | null;
   } = {},
 ): DietOrigin {
-  if (!diet.createdBy || diet.createdBy === ownerId) return { kind: "proprio" };
+  // A marca só existe no próprio plano: o cardápio do personal chega pelo link, e o link não leva `exemploDoApp`.
+  if (!diet.createdBy || diet.createdBy === ownerId) return diet.exemploDoApp ? { kind: "proprio", exemploDoApp: true } : { kind: "proprio" };
   const rc = ctx.remoteCoach && ctx.remoteCoach.id === diet.createdBy ? ctx.remoteCoach : null;
   const full = usableName(rc?.name) ?? (ctx.returnTo && ctx.returnTo.id === diet.createdBy ? usableName(ctx.returnTo.name) : null);
   return {
@@ -173,15 +180,25 @@ export function screenMode(screen: Exclude<DietScreen, "coach">): "leitura" | "l
 
 /**
  * Linha de origem do cardápio (formato de data dd/mm por quem chama):
- * "Montado por você" | "Cardápio de Rafael · ajustado por você em 24/11" | "Cardápio de Rafael · versão de 10/11" |
- * "Cardápio de Rafael" | "Cardápio do personal".
+ * "Montado por você" | "Exemplo calculado pelo app" (decisão 2) | "Cardápio de Rafael · ajustado por você em 24/11" |
+ * "Cardápio de Rafael · versão de 10/11" | "Cardápio de Rafael" | "Cardápio do personal".
  */
 export function originLine(o: DietOrigin, day: (iso: string) => string): string {
-  if (o.kind === "proprio") return "Montado por você";
+  if (o.kind === "proprio") return o.exemploDoApp ? ORIGEM_EXEMPLO_DO_APP : "Montado por você";
   const base = o.coachFirstName ? `Cardápio de ${o.coachFirstName}` : "Cardápio do personal";
   if (o.adjustedAt) return `${base} · ajustado por você em ${day(o.adjustedAt)}`;
   if (o.versionAt) return `${base} · versão de ${day(o.versionAt)}`;
   return base;
+}
+
+/**
+ * Linha de origem no editor do cardápio (decisão 2). Plano do personal no aparelho do aluno: a mesma linha da leitura.
+ * Plano montado pelo app (próprio, ou o que o personal gerou para o aluno, `origin` null): "Exemplo calculado pelo app".
+ * Montado à mão: nenhuma linha (no editor, "Montado por você" seria óbvio).
+ */
+export function editorOriginLine(o: DietOrigin | null, exemploDoApp: boolean | undefined, day: (iso: string) => string): string | null {
+  if (o?.kind === "personal") return originLine(o, day);
+  return exemploDoApp ? ORIGEM_EXEMPLO_DO_APP : null;
 }
 
 /** Quem definiu as metas, só no plano do personal. No próprio, nenhuma linha (as metas não vêm do cardápio). */

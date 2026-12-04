@@ -1,5 +1,5 @@
 import type { Food } from "@/lib/domain/foods";
-import { dorRecente, sessionsThisWeek, weeklyGoal } from "@/lib/domain/attention";
+import { dorRecente, sessionsThisWeek, weeklyGoal } from "@/lib/domain/attention-base";
 import { completude, parciaisNaSemana } from "@/lib/domain/completude";
 import type {
   BodyMetric,

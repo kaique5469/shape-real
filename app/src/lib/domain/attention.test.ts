@@ -286,8 +286,10 @@ describe("newsSince e programCreatedAt (U4a)", () => {
 describe("topReason: pendência do cartão (U4a)", () => {
   const soon = { state: "soon" as const };
   const expired = { state: "expired" as const };
-  it("ordem: sem ficha → sem notícias → vencida → vencendo", () => {
-    expect(ATTENTION_ORDER).toEqual(["sem_ficha", "sem_noticias", "ficha_vencida", "ficha_vencendo"]);
+  // Rodada 4 (R4-12 b): "dor_marcada" entrou logo depois de "sem_ficha"; a ordem dos outros quatro não mudou. Os casos de
+  // dor estão em attention.r4.test.ts.
+  it("ordem: sem ficha → (dor marcada) → sem notícias → vencida → vencendo", () => {
+    expect(ATTENTION_ORDER).toEqual(["sem_ficha", "dor_marcada", "sem_noticias", "ficha_vencida", "ficha_vencendo"]);
     expect(topReason({ hasProgram: false, quiet: true, validity: null })).toBe("sem_ficha");
     expect(topReason({ hasProgram: true, quiet: true, validity: expired })).toBe("sem_noticias");
     expect(topReason({ hasProgram: true, quiet: false, validity: expired })).toBe("ficha_vencida");

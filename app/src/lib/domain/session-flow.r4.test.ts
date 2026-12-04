@@ -120,4 +120,16 @@ describe("R4-03 (2): o resumo diz o que não foi salvo", () => {
     expect(textoResumoNaoCoube("dor")).toBe("Não coube neste aparelho: a marca de dor não foi salva.");
     expect(textoResumoNaoCoube("anotacao", "supabase")).toBe("Não deu para salvar agora: a anotação não foi salva.");
   });
+
+  it("correção da revisão: várias partes que falharam aparecem juntas, na ordem da tela e com a concordância do plural", () => {
+    // Uma parte em lista dá o mesmo texto de antes.
+    expect(textoResumoNaoCoube(["dor"])).toBe("Não coube neste aparelho: a marca de dor não foi salva.");
+    // A dor marcada antes não some quando a anotação também falha.
+    expect(textoResumoNaoCoube(["dor", "anotacao"])).toBe("Não coube neste aparelho: a anotação e a marca de dor não foram salvas.");
+    expect(textoResumoNaoCoube(["dor", "sentimento"])).toBe("Não coube neste aparelho: o sentimento e a marca de dor não foram salvos.");
+    expect(textoResumoNaoCoube(["dor", "minutos", "anotacao", "sentimento"])).toBe(
+      "Não coube neste aparelho: o sentimento, a anotação, os minutos e a marca de dor não foram salvos.",
+    );
+    expect(textoResumoNaoCoube(["anotacao", "dor"], "supabase")).toBe("Não deu para salvar agora: a anotação e a marca de dor não foram salvas.");
+  });
 });

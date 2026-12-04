@@ -151,7 +151,14 @@ export interface Profile {
    * personal, gravado antes de o app sobrescrever o `updatedAt` local. Volta ao personal com os treinos, para ele
    * saber qual versão o aluno tem (eco por conteúdo, nunca pelo horário do envio). Recomeça se o personal mudar.
    */
-  remoteCoach?: { id: string; name: string; phone?: string; cref?: string; studentRef: string; recebido?: { programAt?: string; dietAt?: string } };
+  remoteCoach?: { id: string; name: string; phone?: string; cref?: string; studentRef: string; recebido?: { programAt?: string; dietAt?: string }; recado?: Recado };
+  /**
+   * Rodada 4 (decisão 1 do dono), só no aparelho do personal, no registro do aluno: o recado que vai em TODO envio da
+   * ficha para este aluno (diálogo, barra do editor, Dieta), até que o personal o tire. No aparelho do aluno o recado
+   * que chegou fica em `remoteCoach.recado` (um link sem recado o tira). Texto digitado: nunca vai para a medição de uso.
+   * Entra na cópia de segurança e sai com "Remover aluno" (está no perfil).
+   */
+  recadoParaAluno?: Recado;
   /** CREF do personal, como ele informou (ex.: "012345-G/SP"). Opcional e não conferido pelo app. */
   cref?: string;
   /** Plano que vale agora (inclui o período de teste e o personal pagante). */
@@ -193,6 +200,15 @@ export interface Profile {
    */
   saudeRevogadaEm?: string;
   respostasApagadasEm?: string;
+}
+
+/**
+ * Recado do personal para o aluno (rodada 4, decisão 1): `at` = quando o personal salvou (ISO), `texto` = até
+ * RECADO_MAX caracteres (lib/domain/recado.ts, `limparRecado`). Não é revisão da ficha e não promete revisão.
+ */
+export interface Recado {
+  at: string;
+  texto: string;
 }
 
 export interface PlannedExercise {
@@ -271,6 +287,12 @@ export interface ExerciseLog {
    * Opcional: treinos antigos e links antigos não têm.
    */
   pain?: boolean;
+  /**
+   * Rodada 4 (R4-10): o exercício da ficha que a pessoa trocou por este no treino (`exerciseId` e `name` passam a ser os
+   * do substituto). Duas trocas guardam o original da ficha; voltar ao original apaga. Opcional: treinos, cópias e links
+   * antigos não têm, e um app antigo descarta o campo. Nome de exercício: nunca vai para a medição de uso.
+   */
+  trocadoDe?: { exerciseId: string; name: string };
 }
 
 export interface Session {
@@ -368,6 +390,12 @@ export interface DietPlan {
    * Não viaja no link (o esquema do pacote descarta).
    */
   adjustedAt?: string;
+  /**
+   * Rodada 4 (decisão 2 do dono): o cardápio foi montado pelo app (motor ou IA) e é um exemplo calculado, não um plano
+   * individual ("Exemplo calculado pelo app" na origem). Ausente ao montar à mão ou pelo texto analisado. Não viaja no
+   * link (o esquema do pacote descarta); vai na cópia de segurança.
+   */
+  exemploDoApp?: boolean;
 }
 
 /** Dados que o personal informa ao cadastrar um aluno sem conta. */
@@ -401,4 +429,14 @@ export interface StudentSummary {
   weeklyGoal: number | null;
   /** Treinos parciais da semana corrente (R3-4: abaixo de metade das séries planejadas, só com `plannedSets`). */
   partialWeek: number;
+  /**
+   * Rodada 4 (R4-12 a): o último treino, quando foi parcial (séries feitas e planejadas); null quando não foi. Desempate
+   * em /alunos, nunca motivo de "Chamar". Opcional: quem monta o resumo sem o campo mantém o resultado de antes.
+   */
+  ultimoParcial?: { feitas: number; planejadas: number } | null;
+  /**
+   * Rodada 4 (R4-12 b): dor marcada ("Senti dor") num treino recente: o exercício e a data do treino; null sem dor na
+   * janela (`dorRecente` em attention.ts). Dado de saúde: só na tela do personal, nunca na medição de uso.
+   */
+  dorRecente?: { exercicio: string; at: string } | null;
 }

@@ -45,6 +45,8 @@ vi.mock("@/lib/analytics", () => ({ track: (nome: string, props: unknown) => voi
 
 const { buildFichaPacket } = await import("@/lib/domain/transfer");
 const L = await import("./link-client");
+// Integração da rodada 4: o espaço do app saiu de link-client.ts para espaco-client.ts (peso do /abrir).
+const E = await import("./espaco-client");
 
 const coach: Profile = { id: "c1", name: "Rafael Fictício", role: "coach", plan: "coach", onboarded: true, createdAt: "2026-10-01T10:00:00Z", phone: "11900000000" };
 const aluna: Profile = { id: "s1", name: "Marina Fictícia", role: "athlete", plan: "free", onboarded: true, createdAt: "2026-11-01T10:00:00Z", managedBy: "c1" };
@@ -111,36 +113,36 @@ describe("R4-03 (3): markFichaPrepared diz se o toque ficou registrado", () => {
 
 describe("R4-02: espaço do app neste aparelho", () => {
   it("storage_band: duas aberturas no mesmo dia → 1 evento, só com a faixa; no dia seguinte, outro", () => {
-    expect(L.registrarFaixaDoEspaco(75, "2026-12-04")).toBe(true);
-    expect(L.registrarFaixaDoEspaco(76, "2026-12-04")).toBe(false);
+    expect(E.registrarFaixaDoEspaco(75, "2026-12-04")).toBe(true);
+    expect(E.registrarFaixaDoEspaco(76, "2026-12-04")).toBe(false);
     expect(eventos).toEqual([{ nome: "storage_band", props: { faixa: "70-90" } }]);
-    expect(storage.getItem(L.ESPACO_MEDIDO_KEY)).toBe("2026-12-04");
-    expect(L.ESPACO_MEDIDO_KEY.startsWith("sr:v1:")).toBe(true);
-    expect(L.registrarFaixaDoEspaco(92, "2026-12-05")).toBe(true);
+    expect(storage.getItem(E.ESPACO_MEDIDO_KEY)).toBe("2026-12-04");
+    expect(E.ESPACO_MEDIDO_KEY.startsWith("sr:v1:")).toBe(true);
+    expect(E.registrarFaixaDoEspaco(92, "2026-12-05")).toBe(true);
     expect(eventos.map((e) => e.props)).toEqual([{ faixa: "70-90" }, { faixa: ">90" }]);
   });
 
   it("sem conseguir gravar o dia, não manda (1 por dia vale mais que o dado)", () => {
     storage.quebrado = true;
-    expect(L.registrarFaixaDoEspaco(95, "2026-12-04")).toBe(false);
+    expect(E.registrarFaixaDoEspaco(95, "2026-12-04")).toBe(false);
     expect(eventos).toEqual([]);
   });
 
   it("medirEspacoDoApp: chaves e valores somados contra o teto do navegador (WebKit menor)", () => {
     storage.setItem("sr:v1:x", "a".repeat(1_249_993)); // 7 + 1.249.993 = 1.250.000 caracteres
     vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36", maxTouchPoints: 5 });
-    expect(L.medirEspacoDoApp()).toBeCloseTo(25, 5);
+    expect(E.medirEspacoDoApp()).toBeCloseTo(25, 5);
     vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", maxTouchPoints: 5 });
-    expect(L.medirEspacoDoApp()).toBeCloseTo(50, 5);
+    expect(E.medirEspacoDoApp()).toBeCloseTo(50, 5);
   });
 
   it("textos: Conta com o número para baixo; avisos de 70% e de 90% (nunca '100%')", () => {
-    expect(L.textoDoEspacoNaConta(62.9)).toBe("Espaço do app neste aparelho: 62%");
-    expect(L.textoDoEspacoNaConta(104)).toBe("Espaço do app neste aparelho: 99%");
-    expect(L.textoDoAvisoDeEspaco(70, "atencao")).toBe("Espaço do app neste aparelho: 70%. Faça uma cópia de segurança. Perto de 100%, o app para de registrar treinos recebidos.");
-    expect(L.textoDoAvisoDeEspaco(93.7, "forte")).toBe(
+    expect(E.textoDoEspacoNaConta(62.9)).toBe("Espaço do app neste aparelho: 62%");
+    expect(E.textoDoEspacoNaConta(104)).toBe("Espaço do app neste aparelho: 99%");
+    expect(E.textoDoAvisoDeEspaco(70, "atencao")).toBe("Espaço do app neste aparelho: 70%. Faça uma cópia de segurança. Perto de 100%, o app para de registrar treinos recebidos.");
+    expect(E.textoDoAvisoDeEspaco(93.7, "forte")).toBe(
       "O espaço do app neste aparelho está quase cheio (93%). Faça uma cópia de segurança agora: quando encher, o app para de registrar treinos recebidos e alunos novos.",
     );
-    expect(L.textoDoAvisoDeEspaco(100.5, "forte")).toContain("(99%)");
+    expect(E.textoDoAvisoDeEspaco(100.5, "forte")).toContain("(99%)");
   });
 });

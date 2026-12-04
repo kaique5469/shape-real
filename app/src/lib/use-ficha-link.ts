@@ -9,7 +9,7 @@ import { avisoComRecado, fichaSendSituation, type FichaDelivery, type PrepVia } 
 import { firstName, waPhone } from "@/lib/domain/format";
 import { avisoDoLink, oQueVaiNaFicha } from "@/lib/domain/link-aviso";
 import { buildFichaPacket, fichaLinkItems, fichaLinkMessage } from "@/lib/domain/transfer";
-import type { DietPlan, Profile, Program } from "@/lib/domain/types";
+import type { DietPlan, Profile, Program, Recado } from "@/lib/domain/types";
 import { packData } from "@/lib/share-link";
 import { fichaSendRecord, markFichaPrepared, readFichaDelivery } from "@/lib/link-client";
 
@@ -29,7 +29,7 @@ export interface FichaLinkEstado {
   programa: Program | null;
   dieta: DietPlan | null;
   /** Decisão 1 (rodada 4): o recado que foi no pacote (o guardado no registro do aluno); null sem recado. */
-  recado: { at: string; texto: string } | null;
+  recado: Recado | null;
   /**
    * R3-17: o que o link leva e o aviso de que quem tiver o link consegue ler ("O link leva a ficha e a dieta e o peso,
    * a altura e as limitações de Marina. Quem tiver o link consegue ler: mande só para Marina."). Montado do pacote.
