@@ -2,8 +2,9 @@
 
 **Para quem:** profissional de educação física com CREF (partes A, B, C, D e F) e nutricionista com CRN (parte E e os
 itens B4 e B5). O item B3 tem uma linha (transtorno alimentar) que vale para os dois.
-**Data do pacote:** 04/12/2026. **Versão do app:** rodada 4 (publicada em 04/12/2026; o número aparece no rodapé da
-tela Conta). Textos copiados do código da rodada 4 nessa data.
+**Data do pacote:** 04/12/2026. **Versão do app:** rodada 4, publicada em 04/12/2026 (o rodapé da tela Conta mostra
+"Versão {código} · 04/12 · links v1"; se a data for outra, o app no ar não é o deste pacote). Textos copiados do código
+da rodada 4 nessa data.
 **Quem preparou:** a equipe do app, sem formação em educação física ou nutrição. Por isso este pacote existe.
 
 ## Como responder
@@ -17,10 +18,11 @@ tela Conta). Textos copiados do código da rodada 4 nessa data.
 - Nas tabelas, escreva na última coluna, ou responda citando o número ("C1-14: muda para …").
 - O app é usado no celular, muitas vezes na academia: frase curta funciona melhor. Dica tem no máximo 90 caracteres.
 - Nada do que está marcado como **proposta** vai para o app sem a sua resposta.
-- Os itens marcados **No app desde a rodada 4** já estão no ar porque só acrescentam aviso, mostram a conta ou deixam a
-  sugestão mais conservadora; o link "Falar com {primeiro}" do A4 e o A5, porque só abrem a conversa entre aluno e
-  personal, sem orientação de saúde (a frase do A4 no momento de marcar continua proposta). Revise o texto no ar do
-  mesmo jeito: o que voltar como "muda" ou "tira" é aplicado numa rodada seguinte.
+- Os itens marcados **No app desde a rodada 4** já estão no ar porque só acrescentam aviso, mostram a conta, deixam a
+  sugestão mais conservadora, ensinam a escrever com quantidade (o exemplo da caixa de texto do E4) ou oferecem uma
+  troca de alimento que a pessoa decide (o "Pesou cru?" do E3); o link "Falar com {primeiro}" do A4 e o A5, porque
+  só abrem a conversa entre aluno e personal, sem orientação de saúde (a frase do A4 no momento de marcar continua
+  proposta). Revise o texto no ar do mesmo jeito: o que voltar como "muda" ou "tira" é aplicado numa rodada seguinte.
 
 ## O app em poucas linhas
 
@@ -39,8 +41,10 @@ nunca deduz dor pela anotação. Quando a pessoa marca: (1) a sugestão de carga
 começa sem sugestão de carga; (4) se a pessoa tem personal, a marca vai junto na mensagem dos treinos ("Dor marcada:
 Supino reto com barra (20/11)"); (5) desde a rodada 4, se o personal mandou o telefone, aparece o link "Falar com
 {primeiro}" (A4); (6) desde a rodada 4, quando o treino com a dor chega ao personal, a lista de alunos dele mostra
-"Dor marcada: {exercício} ({dd/mm})" e oferece uma mensagem pronta de WhatsApp (A5). A marca de dor nunca vai para a
-medição de uso do app.
+"Dor marcada: {exercício} ({dd/mm})" e oferece uma mensagem pronta de WhatsApp (A5). A marca de dor não vai para a
+medição de uso do app, com uma exceção ainda a corrigir: o toque do personal em "Chamar {nome}" pela dor (A5) gera um
+evento de clique, sem nome, texto nem motivo; como nos outros motivos o mesmo toque vem com o motivo, a falta dele
+deixa deduzir a dor.
 
 ### A1 · Dor marcada da última vez
 - **Onde:** tela do treino, acima das séries do exercício, no treino seguinte ao que teve "Senti dor".
@@ -506,8 +510,9 @@ segundos; "(versão de casa)" = versão sem máquina ou com elástico; "(um lado
 (valores por 100 g, na maior parte da Tabela TACO 4ª ed.; o que a TACO não traz, como whey e pizza, vem da tabela
 americana USDA ou da média de rótulos), estima calorias e macros e compara com as metas. Antes das dicas, a pessoa
 confere item por item e pode corrigir a quantidade. E1 e E2 são **propostas** (não estão no app). E3 a E7 e E9 estão
-**no app desde a rodada 4**, porque só acrescentam aviso ou mostram a conta: revise o texto no ar. E8 é decisão do
-dono, também no app.
+**no app desde a rodada 4**, porque só acrescentam aviso, mostram a conta, ensinam a escrever com quantidade (o
+exemplo da caixa de texto, E4) ou oferecem uma troca de alimento que a pessoa decide (o "Pesou cru?", E3): revise o
+texto no ar. E8 é decisão do dono, também no app.
 
 ### E1 · Peito de frango cru (proposta, não está no app)
 - **Por quê:** hoje só existe "Peito de frango grelhado". Quem escreve "200 g de frango cru" recebe "Confira: Você
@@ -846,7 +851,7 @@ Caminhos a partir de src/.
 - A1: lib/domain/progression.ts:315-316 (PAIN_SUGGESTION_TEXT)
 - A2: lib/domain/session-flow.ts:447 (PAIN_NOW_SUGGESTION_TEXT); botão "Senti dor": app/(painel)/sessao/page.tsx:1611-1622
 - A3: lib/domain/session-flow.ts:441 (PAIN_MARKED_NOTE) e :524-530 (painSummaryNote); resumo: app/(painel)/sessao/page.tsx:2057 (bloco) e :2081 (frase)
-- A4: Termos, app/(site)/termos/page.tsx:26; mensagem do personal: lib/domain/transfer.ts:592-597; link "Falar com {primeiro}": lib/domain/session-flow.ts:478-482 (falarComNaDor), lib/hooks.ts:422-423 (texto e "Oi, {primeiro}!") e app/(painel)/sessao/page.tsx:1451-1460 (tela)
+- A4: Termos, app/(site)/termos/page.tsx:26; linha "Dor marcada" na mensagem dos treinos para o personal: lib/domain/transfer.ts:592-597 (painLines; o texto em :597), usada em treinosMessage (:601-609); link "Falar com {primeiro}": lib/domain/session-flow.ts:478-482 (falarComNaDor), lib/hooks.ts:422-423 (texto e "Oi, {primeiro}!") e app/(painel)/sessao/page.tsx:1451-1460 (tela)
 - A5: lib/domain/attention.ts:109-110 ("Dor marcada: …"), :126 (dor antes dos outros motivos de chamar), :198-199 (no cartão, só "Sem ficha ativa" antes) e :150-156 (mensagem); 14 dias: lib/domain/attention-base.ts:38-55; tela: app/(painel)/alunos/page.tsx:517-543 (aviso e "Chamar") e :668 (cartão)
 - B1: lib/domain/resumo.ts:22-24 · B2: lib/domain/resumo.ts:32-35
 - B3: lib/domain/triagem.ts:60-64 (nível e base), :284-313 (título e recomendado), :20-21 (sinais para parar), :16 (rótulo "Cuidado"); tela: components/anamnese/resumo-aluno.tsx:168-204

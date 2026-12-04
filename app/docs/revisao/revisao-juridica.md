@@ -11,14 +11,16 @@ pistas para você conferir, não conclusões nossas.
 - Cada item tem **onde aparece**, o **texto de hoje** (o que está no app), a **proposta** quando ainda não está no app, o
   que o código faz de fato e uma **pergunta**.
 - Nada do que está marcado como **proposta** vai para o app sem a sua resposta. Os itens marcados **No app desde a
-  rodada 4** já estão no ar: o recado do personal (J5), os dados novos da medição (J9) e os textos de apagar e remover
-  (J14, J15) por decisão do dono em 04/12, por delegação; a mensagem pronta sobre dor e o registro da troca de
-  exercício (os dois no J5) entraram no escopo da própria rodada 4. Os textos de apagar e remover só acrescentam aviso.
-  O recado, a mensagem sobre dor, a troca de exercício e os dados novos da medição **acrescentam dado**: o recado é um
-  texto livre novo dentro do link, a mensagem sobre dor leva ao WhatsApp o exercício em que o aluno marcou dor e a
-  data, a troca leva no link dos treinos o nome do exercício da ficha que saiu (sem o motivo), e a medição leva chaves
-  novas ao PostHog. Olhe esses quatro com mais atenção. Revise o texto no ar do mesmo jeito: o que voltar como "Muda
-  para" ou "Tira" é aplicado numa rodada seguinte.
+  rodada 4** já estão no ar: o recado do personal (J5), os dados novos da medição (J9), a limpeza do endereço que vai
+  para a medição (J9; tira os códigos do aluno e da ficha) e os textos de apagar e remover (J14, J15) por decisão do
+  dono em 04/12, por delegação; a mensagem pronta sobre dor e o registro da troca de exercício (os dois no J5)
+  entraram no escopo da própria rodada 4. Os textos de apagar e remover só acrescentam aviso. A limpeza do endereço não
+  acrescenta dado, tira; ela se liga à Pergunta 4 do J9 (o que fazer com os eventos de antes). O recado, a mensagem
+  sobre dor, a troca de exercício e os dados novos da medição **acrescentam dado**: o recado é um texto livre novo
+  dentro do link, a mensagem sobre dor leva ao WhatsApp o exercício em que o aluno marcou dor e a data, a troca leva no
+  link dos treinos o nome do exercício da ficha que saiu (sem o motivo), e a medição leva chaves novas ao PostHog. Olhe
+  esses quatro com mais atenção. Revise o texto no ar do mesmo jeito: o que voltar como "Muda para" ou "Tira" é
+  aplicado numa rodada seguinte.
 - Responda com uma de três: **Aprova** · **Muda para:** (escreva o texto novo) · **Tira**. Nas perguntas de
   múltipla escolha, marque a opção.
 - Onde houver **[PREENCHER]**, é informação que só o dono tem; a lista completa está no fim.
@@ -159,8 +161,12 @@ pistas para você conferir, não conclusões nossas.
     com o mesmo exercício sem dor), "Dor marcada: {exercício} ({dd/mm})" no cartão do aluno (só "Sem ficha ativa" vem
     antes) e põe o aluno no aviso "{nome} precisa de uma mensagem", com o botão "Chamar {nome}". O botão abre o
     WhatsApp do personal com a mensagem abaixo, para o telefone do aluno quando ele está no cadastro; o personal pode
-    editar ou não mandar. A mensagem sai do celular do personal pelo WhatsApp, fora do app. O toque em "Chamar" por dor
-    não gera evento de medição (o motivo revelaria a dor), e a linha da dor fica fora da captura automática de toques.
+    editar ou não mandar. A mensagem sai do celular do personal pelo WhatsApp, fora do app. A linha da dor fica fora da
+    captura automática de toques, e o toque em "Chamar" por dor não gera o evento de contato da medição
+    (`student_contacted`; o motivo revelaria a dor). Mas o botão "Chamar" não fica fora da captura automática: o toque
+    gera um clique, sem texto, sem atributos, sem o nome do aluno e sem o motivo. Como o "Chamar" pelos outros motivos
+    gera também o evento de contato, com o motivo, um clique nesse botão sem o evento de contato junto deixa deduzir que
+    o motivo era dor. É uma exceção ainda não corrigida no código (detalhe no J9).
   - **Texto no app** ({nome} = primeiro nome do aluno, ou o nome inteiro se dois alunos têm o mesmo primeiro nome;
     {primeiro} = primeiro nome do aluno; {exercício} = nome do exercício; {dd/mm} = data do treino):
     > (personal, cartão do aluno e aviso) Dor marcada: {exercício} ({dd/mm}) · botão "Chamar {nome}"
@@ -263,16 +269,20 @@ pistas para você conferir, não conclusões nossas.
     /alunos/ver/ficha?id=…&pid=…, /treinos/ver?id=…, /sessao?p=…) e o código do link de teste. Nos endereços antigos
     que levam o código no próprio caminho (/alunos/{código}, /alunos/{código}/ficha/{código}, /treinos/{código},
     /convite/{código}), ele é trocado por ":id", ":pid" ou ":codigo". Vale também para a página anterior e a primeira
-    página da visita (LIDO; conferido por teste automático). **No app desde a rodada 4** (decidido em 04/12 pelo dono,
-    por delegação): antes, a limpeza tirava só o "#" e o código do link de teste, e esses códigos iam para a medição,
-    sem nome;
+    página da visita (LIDO; conferido por teste automático). Essa limpeza roda no navegador: os erros das rotas do
+    servidor, que o servidor do app manda direto ao PostHog (J11), levam o endereço sem a busca, mas, nos endereços
+    antigos, com o código no caminho (só quando dá erro no servidor ao abrir um deles; LIDO). **No app desde a
+    rodada 4** (decidido em 04/12 pelo dono, por delegação): antes, a limpeza tirava só o "#" e o código do link de
+    teste, e esses códigos iam para a medição, sem nome;
   - dados técnicos que o PostHog manda por padrão, como tipo de aparelho, sistema e navegador (HIPÓTESE pelo
     comportamento do SDK);
   - um código aleatório guardado no navegador (chaves "ph_…" no armazenamento local; sem cookie), que muda ao apagar os
     dados do app. Sem conta, o PostHog não cria perfil de pessoa.
-- **O que nunca vai (LIDO):** dado de saúde ou derivado dele (a marca de dor incluída), nome, telefone, e-mail, carga,
-  texto digitado (o recado do personal incluído), o conteúdo dos links e, desde a rodada 4, os códigos do aluno e da
-  ficha que alguns endereços levam. Gravação de tela, mapa de calor e "clique morto" estão desligados.
+- **O que nunca vai (LIDO):** dado de saúde ou derivado dele (a marca de dor incluída; exceção: o clique no "Chamar"
+  da mensagem sobre dor, no fim desta seção), nome, telefone, e-mail, carga, texto digitado (o recado do personal
+  incluído), o conteúdo dos links e, desde a rodada 4, nos eventos e erros do navegador, os códigos do aluno e da ficha
+  que alguns endereços levam (os erros das rotas do servidor levam o caminho sem a busca, e nos endereços antigos com
+  o código; ver acima). Gravação de tela, mapa de calor e "clique morto" estão desligados.
 - **Aluno que abre o questionário pelo link (LIDO):** o código fica só na memória da página (some ao fechar) e o IP é
   enviado vazio. No projeto do PostHog, "Discard client IP data" está ligado desde 21/11 (registrado; o dono deve
   reconferir no painel).
@@ -300,8 +310,12 @@ pistas para você conferir, não conclusões nossas.
     (do treino mais antigo do envio até o toque) e `dias_desde_treino` quando o personal registra os treinos recebidos
     (do treino mais recente do link até a abertura). Valores: "0", "1", "2-3", "4-7" ou ">7". Sem data legível, a chave
     não vai.
-  - O botão "Chamar" da mensagem sobre dor (J5, novo na rodada 4) não gera evento (o motivo revelaria a dor). O
-    "Chamar" pelos outros motivos (sem notícias, ficha vencendo, questionário pendente) continua contado, com o motivo.
+  - O botão "Chamar" da mensagem sobre dor (J5, novo na rodada 4) não gera o evento de contato (`student_contacted`; o
+    motivo revelaria a dor). O "Chamar" pelos outros motivos (sem notícias, ficha vencendo, questionário pendente)
+    continua contado, com o motivo. **Exceção ainda não corrigida no código:** o botão não fica fora da captura
+    automática, então todo toque em "Chamar" gera também um clique (sem texto, sem atributos, sem nome e sem motivo, na
+    lista de alunos). Um clique nesse botão sem o evento de contato junto deixa deduzir que o motivo era dor (não qual
+    aluno nem qual exercício).
 - **Pergunta 1:** o código aleatório é dado pessoal (pseudônimo)? Os textos de hoje descrevem bem a medição?
 - **Pergunta 2:** os dados novos da rodada 4 precisam ser citados na política?
 - **Pergunta 3:** aprova os dados novos da rodada 4 (`app_build`, `acompanhado`, os eventos `storage_band` e
@@ -419,9 +433,11 @@ pistas para você conferir, não conclusões nossas.
 
 ## J16 · Feedback pelo WhatsApp
 
-- **Fato (LIDO):** "Dar feedback" abre o WhatsApp com a mensagem pronta para um número do projeto, definido na
-  publicação do app (não escrito aqui). Quem manda revela o próprio número e escreve texto livre. A medição registra só
-  o tema escolhido e o tamanho do texto, nunca o texto.
+- **Fato (LIDO):** "Dar feedback" abre o WhatsApp com a mensagem pronta. O número que recebe é opcional: o app só usa
+  um número se ele for configurado na publicação (HIPÓTESE: o dono confirma se está configurado; item 6 da lista no
+  fim). Com número, o WhatsApp abre direto na conversa com ele. Sem número, a pessoa escolhe o contato, e é esse o caso
+  que o rodapé abaixo descreve. Quem manda revela o próprio número a quem recebe e escreve texto livre. A medição
+  registra só o tema escolhido e o tamanho do texto, nunca o texto.
 - **Texto de hoje (rodapé do diálogo):** "Abre o WhatsApp com a mensagem pronta — é só escolher quem te mandou o link."
 - **Pergunta:** a política precisa citar esse canal e o que acontece com as mensagens?
 - **Sua resposta:**
@@ -468,7 +484,8 @@ pistas para você conferir, não conclusões nossas.
 4. **PostHog, no painel:** confirmar a região do projeto (EUA), que "Discard client IP data" continua ligado, o prazo de
    guarda dos eventos e se há contrato de tratamento de dados aceito. [PREENCHER]
 5. **Vercel, no painel:** a região onde o app roda e se há contrato de tratamento de dados aceito. [PREENCHER]
-6. **Número do WhatsApp de feedback:** de quem é (pessoa ou empresa). Não precisa escrever o número. [PREENCHER]
+6. **Número do WhatsApp de feedback:** se há número configurado na publicação e, se houver, de quem é (pessoa ou
+   empresa). Não precisa escrever o número. [PREENCHER]
 7. **Idade mínima** para usar o app sem personal. [PREENCHER]
 8. **Foro** (cidade e estado) para os Termos. [PREENCHER]
 9. **Data de vigência** das versões revisadas da política e dos Termos. [PREENCHER]
@@ -485,8 +502,8 @@ Caminhos a partir de src/. (next.config.ts fica fora de src/.)
 - J6: components/student-form.tsx:433; app/abrir/page.tsx:201-202; components/views/diet-view.tsx:1102 (caixa dos dados do corpo da Dieta); components/views/evolution-view.tsx:302, :314 (a caixa da Evolução só aparece para o personal) e :466-472 (aviso para quem usa sozinho); política de quem usa sozinho: app/(site)/privacidade/page.tsx:82; app/(painel)/conta/page.tsx:322-323; app/(site)/privacidade/page.tsx:69-88; campos gravados: lib/domain/types.ts:176-178
 - J7: lib/questionario-flow.ts:430-431, :452-465, :485 (primeiro nome por :309; as caixas usam o nome inteiro: components/anamnese/questionario-form.tsx:1261 e :1270); versão "c1": lib/domain/anamnese-types.ts:12; tela: components/anamnese/questionario-form.tsx:1240-1275
 - J8: app/(site)/privacidade/page.tsx:69
-- J9: app/(site)/privacidade/page.tsx:27-28, :61-65, :99-102; app/(painel)/conta/page.tsx:416 e :432; rodapé do questionário: lib/questionario-flow.ts:413; configuração: lib/posthog-init.ts; lista fechada de propriedades: lib/analytics-props.ts:17; limpeza do endereço (rodada 4): lib/url-da-medicao.ts:15-53 (busca, "#" e códigos dos caminhos; testes em lib/url-da-medicao.test.ts e lib/analytics.fila.test.ts), chamada por lib/posthog-init.ts:21-26 (cleanUrl e as chaves de endereço, inclusive `pathname`); endereços que levam os códigos: lib/rotas.ts:6-7 e lib/entry-points.ts:19 (/sessao)
-- J9, rodada 4: chaves novas em lib/analytics-props.ts:66-68 e :91-93; contexto de todos os eventos: lib/analytics-props.ts:109; tipos: lib/analytics.ts:240-247; `app_build`: lib/posthog-init.ts:138 e lib/app-context.tsx:587; `acompanhado`: lib/app-context.tsx:83-86 e :577-584; `storage_band`: lib/espaco-client.ts:36-45, faixas em lib/espaco.ts:21; porcentagem na tela: lib/espaco-client.ts:94-103 (avisos e linha da Conta), app/(painel)/conta/page.tsx:502, app/(painel)/alunos/page.tsx:377 e app/receber/page.tsx:878; `treinos_send_confirmed`: app/(painel)/hoje/page.tsx:170; faixas de dias: lib/domain/faixas.ts:6-27, components/send-to-coach.tsx:241, app/receber/page.tsx:709-723; dor sem evento: lib/domain/attention.ts:94-106 e app/(painel)/alunos/page.tsx:537-538; lembrete "Você copiou…": lib/domain/delivery.ts:430 e app/(painel)/hoje/page.tsx:441-468
+- J9: app/(site)/privacidade/page.tsx:27-28, :61-65, :99-102; app/(painel)/conta/page.tsx:416 e :432; rodapé do questionário: lib/questionario-flow.ts:413; configuração: lib/posthog-init.ts; lista fechada de propriedades: lib/analytics-props.ts:17; limpeza do endereço (rodada 4): lib/url-da-medicao.ts:15-53 (busca, "#" e códigos dos caminhos; testes em lib/url-da-medicao.test.ts e lib/analytics.fila.test.ts), chamada por lib/posthog-init.ts:21-26 (cleanUrl e as chaves de endereço, inclusive `pathname`); endereços que levam os códigos: lib/rotas.ts:6-7 e lib/entry-points.ts:19 (/sessao); erros das rotas do servidor, sem essa limpeza: instrumentation.ts:11 (createOnRequestError, sem limpeza do caminho)
+- J9, rodada 4: chaves novas em lib/analytics-props.ts:66-68 e :91-93; contexto de todos os eventos: lib/analytics-props.ts:109; tipos: lib/analytics.ts:240-247; `app_build`: lib/posthog-init.ts:143 e lib/app-context.tsx:587; `acompanhado`: lib/app-context.tsx:83-86 e :577-584; `storage_band`: lib/espaco-client.ts:36-45, faixas em lib/espaco.ts:21; porcentagem na tela: lib/espaco-client.ts:94-103 (avisos e linha da Conta), app/(painel)/conta/page.tsx:502, app/(painel)/alunos/page.tsx:377 e app/receber/page.tsx:878; `treinos_send_confirmed`: app/(painel)/hoje/page.tsx:170; faixas de dias: lib/domain/faixas.ts:6-27, components/send-to-coach.tsx:241, app/receber/page.tsx:709-723; dor sem o evento de contato: lib/domain/attention.ts:94-106 e app/(painel)/alunos/page.tsx:537-538; o clique do "Chamar" na captura automática: app/(painel)/alunos/page.tsx:531-544 (sem ph-no-capture, que só a linha da dor tem, em :527) e lib/posthog-init.ts:125 (captura automática ligada); lembrete "Você copiou…": lib/domain/delivery.ts:430 e app/(painel)/hoje/page.tsx:441-468
 - J10 e J11: next.config.ts:51-55 (caminho até o PostHog nos EUA); lib/posthog-server.ts; app/(site)/privacidade/page.tsx:99
 - J12: app/(site)/privacidade/page.tsx:31-32 e :117
 - J13: app/(site)/termos/page.tsx:9-34
@@ -495,7 +512,7 @@ Caminhos a partir de src/. (next.config.ts fica fora de src/.)
   respostas": components/anamnese/apagar-respostas-dialog.tsx:55-71 (texto em :58), título e caixa em
   lib/domain/anamnese-perfil.ts:383-384, botões em components/anamnese/resumo-aluno.tsx:365-366 e
   components/aluno/aluno-pagina.tsx:331
-- J16: components/tester.tsx:89-105
+- J16: components/tester.tsx:89-105 (o número configurado na publicação em :90); link sem número: lib/domain/format.ts:35-38
 - J17: app/(site)/privacidade/page.tsx:92-95
 - J18: app/(site)/privacidade/page.tsx:13 e :15; app/(site)/termos/page.tsx:9-10
 - J19: app/(painel)/conta/page.tsx:191 e :541; lib/app-context.tsx:592-603
