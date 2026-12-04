@@ -2592,3 +2592,24 @@ Conferência do release 148293e (29/11, a partir das 13:58 UTC, MEDIDO no endere
   emulado): /abrir 2.708 → 2.352 ms (−13%); /questionario 3.080 → 2.352 (−24%); /receber 2.944 → 2.528 (−14%); /entrar
   2.352 → 2.240 (−5%; primeira pintura 2,26 → 0,70 s); / 916 → 904 (−1%); /testar até a lista do personal 3.760 → 3.940
   (+4,8%, dentro do teto de +10%; primeira pintura 2,1 → 0,7 s; é o exemplo baixado sob demanda, "Peso 3" acima).
+
+Conferência do release 233719a (04/12, a partir das 21:03 UTC, MEDIDO no endereço público, medição de uso abortada ou
+respondida na máquina; nada chegou ao PostHog):
+- `/api/versao`: 200, exatamente `{"sha":"233719a","at":"2026-12-04T21:03:26.590Z","protocolo":1,"copia":2}`, com
+  `cache-control: no-store`. `Referrer-Policy: strict-origin` no cabeçalho.
+- `sw.js` publicado com o mesmo sha256 do commit (cd315535…, igual ao da M-B), `VERSION = "v5"`.
+- Rodapé da Conta: "Versão 233719a · 04/12 · links v1". Política com "Atualizado em 28/11/2026" (não mudou na rodada 4).
+- Roteiros das rodadas anteriores: tester3 7/7, questionario 27/27, beta 9/9 (kit e cópia), tester 10/10, tester2 7/7,
+  pwa 4/4, leitor-de-tela 18/18, restaurar-dois-contextos 15/15, leitor nas telas novas 34/34, CORE 18/18 no cache do SW,
+  caronas 9/9 (35 /ingest lidos aqui, nenhum termo proibido), 0 erros de página. PostHog ~3,0 s depois do load.
+- `r4.js` ao vivo: 15 cenários, 264/264 conferências, 0 erros de página. R4-17: 327 endereços sem busca (fora `utm_*`),
+  sem "#" e sem id; nenhum corpo com os ids dos dados fictícios; 18 cliques, todos com a posição "0"; o toque na linha do
+  Histórico não gera clique automático. Sem `/flags` nem `/array/…/config`; um erro lançado na página vira `$exception`.
+  Duas conferências do roteiro esperavam `app_build` "local" (o valor do build local); ao vivo o roteiro passou a
+  comparar com o sha publicado, e todo evento do app chegou com `233719a`.
+- LCP ao vivo, M-B (148293e) × R4 (233719a), intercalado no mesmo horário (3 rodadas × 3, mediana de 9; Android médio
+  emulado): /abrir 2.444 → 2.344 ms (−4,1%); /questionario 2.484 → 2.452 (−1,3%); /receber 2.556 → 2.552 (−0,2%);
+  /entrar 2.232 → 2.164 (−3,0%); / 860 → 836 (−2,8%); /testar até a lista do personal 3.752 → 3.924 (+4,6%, dentro do
+  teto de +10%; JS até 8 s +9 KB, os textos novos da rodada). JS antes do load igual (±2 KB) em todas.
+- Rollback: promover o dpl_F4gGwwtjXyy2k187A2PL1oJ1uiK5 (148293e). O formato dos links ("links v1") e o do armazenamento
+  não mudaram; o recado e a troca de exercício são campos opcionais que a M-B ignora (cenário compat 8/8).
