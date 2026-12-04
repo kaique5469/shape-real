@@ -2178,7 +2178,8 @@ de `rodada4/e2e/*.part.js`).
   menos dado, não mais (LGPD, necessidade). `lib/url-da-medicao.ts` (puro, sem import) deixa só o caminho e os `utm_*`:
   sai a busca inteira (ids e `?k=`) e o `#`, e os ids dos caminhos antigos e do convite viram `:id`, `:pid` e `:codigo`.
   O `cleanUrl` do `before_send` passa a usá-lo, e as chaves limpas incluem `pathname` (`$pathname`, `$initial_pathname`,
-  `$prev_pageview_pathname`). Ponto único: todo evento passa pelo `before_send`, inclusive os da fila de antes do SDK.
+  `$prev_pageview_pathname`). No navegador, todo evento passa pelo `before_send`, inclusive os da fila de antes do SDK
+  (os erros do servidor e o `/flags` ficavam de fora: ver abaixo).
   Texto que não é endereço (`$direct`) passa como está. Testes: `url-da-medicao.test.ts` (15) e um caso novo no
   `before_send` de `analytics.fila.test.ts` (com `$set_once`).
   **Segundo vazamento, achado pela conferência contra o build local:** o pedido de feature flags do SDK (`/ingest/flags/`)
@@ -2190,8 +2191,30 @@ de `rodada4/e2e/*.part.js`).
   nenhum `/flags` nem `/array`, `$pageview` e `$exception` chegam (erro lançado na página), e o `r4.js` (sessão, painel,
   receber, decisão 1, hoje e privacidade) passa com a conferência nova: 278 endereços lidos, nenhum com busca fora de
   `utm_*`, `#` ou id; nenhum corpo com os ids dos dados fictícios (antes do corte do `/flags`, 1 falha: o id do aluno no
-  `person_properties`). Fica para o advogado (J9, Pergunta 4): apagar no PostHog o que foi gravado antes com esses
-  códigos.
+  `person_properties`).
+  **Verificação final (duas lentes de código, só leitura, com o posthog-js 1.453.2 de verdade e o `before_send` real):**
+  mais quatro saídas, todas corrigidas:
+  (1) o SDK manda os ids de clique de anúncio que lê do endereço cru (`fbclid`, `gclid`, `msclkid`… e o `$fbc`) em
+  chaves próprias, e o termo buscado tirado do referrer de buscador (`ph_keyword` e variantes): `mask_personal_data_properties:
+  true` (os ids viram "<masked>", o `$fbc` some) e o `before_send` apaga o `ph_keyword` (o `$search_engine` fica);
+  (2) os erros do servidor (`onRequestError` do @posthog/next) levavam o caminho com id das rotas antigas desenhadas no
+  servidor: `beforeCapture` com `enderecoDoErroDoServidor` (mesma limpeza, `url-da-medicao.ts`);
+  (3) o cabeçalho Referer do envio do fim da página (sendBeacon) e do script de erros levava o endereço inteiro para o
+  `/ingest` (mesma origem): `Referrer-Policy: strict-origin` em todo o site, em vez de `disable_beacon` (que trocaria o
+  beacon por fetch no pagehide, caminho que já escapava da rede de segurança dos roteiros de teste);
+  (4) o toque em "Chamar" pela dor na fila do painel virava `$autocapture` (sem texto), e só ele ficava sem o
+  `student_contacted`: dava para deduzir a dor. O link "Chamar" passa a ter `ph-no-capture` em todos os motivos (os
+  outros continuam contados pelo `student_contacted`, com o motivo).
+  E três reforços na limpeza: caminho sem a barra inicial com "?" ou "#" é cortado ali (como antes da R4-17), barras
+  repetidas contam como uma, e o ramo do `catch` também troca os ids e tira usuário e senha.
+  Achado da mesma verificação sobre o passado: antes da R4-17, além dos códigos, o endereço podia levar o **nome do
+  personal** (`/hoje?personal=<nome>` depois de aceitar um convite; no modo local, só com personal e aluno no mesmo
+  aparelho). MEDIDO: posthog-js real com o `before_send` real, nada vaza (ids, nomes, busca, ids de clique, termo
+  buscado); a biblioteca do servidor com o `beforeCapture` real, nenhum id; build local: `Referrer-Policy: strict-origin`
+  no cabeçalho, nenhum `/flags`, `$exception` chega, `r4.js` (sessão, painel, receber, decisão 1, hoje, privacidade) passa
+  com as conferências novas (278 endereços sem id nem busca; nenhum `$autocapture` do "Chamar"). `vitest` 174 arquivos e
+  2.979 testes; `tsc` 0. Fica para o advogado (J9, Pergunta 4): apagar no PostHog o que foi gravado antes com esses
+  códigos e, se houver, com o nome do personal.
 
 ### O que mudou (por item)
 
