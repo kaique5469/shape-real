@@ -18,7 +18,7 @@
   "@type": "Article",
   "headline": "{{TITLE}}",
   "description": "{{META_DESCRIPTION}}",
-  "author": {"@type": "Person", "name": "{{AUTHOR_NAME}}"},
+  "author": {"@type": "Organization", "name": "Shape Real"},
   "datePublished": "{{DATE}}",
   "publisher": {"@type": "Organization", "name": "Shape Real"}
 }
@@ -34,7 +34,6 @@
       <li><a href="../index.html#comparativo">Comparativo</a></li>
       <li><a href="../index.html#artigos">Artigos</a></li>
       <li><a href="../index.html#suplementos">Suplementos</a></li>
-      <li><a href="../index.html#equipe">Equipe</a></li>
     </ul>
   </div>
 </header>
@@ -58,7 +57,6 @@
 
 <hr>
 <p style="color:var(--muted);font-size:13px">
-  <strong>Revisão técnica:</strong> {{AUTHOR_NAME}}.<br>
   <strong>Aviso:</strong> conteúdo educativo. Não substitui consulta com profissional de saúde, nutricionista ou educador físico.
 </p>
 
@@ -67,7 +65,7 @@
 
 <footer class="site">
   <div class="container">
-    <strong>Shape Real</strong> · Conteúdo independente revisado por nutricionistas esportivos parceiros. © 2026.
+    <strong>Shape Real</strong> · Conteúdo independente. © 2026.
   </div>
 </footer>
 

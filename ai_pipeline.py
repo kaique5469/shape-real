@@ -219,12 +219,9 @@ def gerar_artigo() -> dict:
 def render_artigo(artigo: dict) -> Path:
     tpl = (TEMPLATES / "article.html.tpl").read_text(encoding="utf-8")
     hoje_pt = TODAY.strftime("%d de %B de %Y")
-    autor = {
-        "guia":    ("Dra. Marina Costa", "MC", "Nutricionista esportiva"),
-        "estudo":  ("Dra. Marina Costa", "MC", "Nutricionista esportiva"),
-        "review":  ("Rafael Andrade",    "RA", "Editor-chefe"),
-        "noticia": ("Rafael Andrade",    "RA", "Editor-chefe"),
-    }.get(artigo["categoria"], ("Equipe Shape Real", "SR", "Equipe editorial"))
+    # Sem autor pessoa: os textos saem do pipeline, sem revisão de nutricionista nem de educador físico. Nunca pôr nome
+    # ou registro profissional (CRN, CREF, MTB) de quem não escreveu nem revisou o texto.
+    autor = AUTOR
 
     html = (tpl
         .replace("{{TITLE}}", artigo["titulo"])
@@ -415,15 +412,13 @@ def _fmt_data(iso: str) -> str:
     return f"{d.day} {meses[d.month-1]} {d.year}"
 
 
+# Autor de todos os textos (nome, avatar, papel). Ver o comentário em render_artigo.
+AUTOR = ("Equipe Shape Real", "SR", "Equipe editorial")
+
+
 def _autor_por_categoria(cat: str) -> tuple:
-    """Mapa autor → (nome, papel) para o hero card."""
-    mapa = {
-        "guia":    ("Dra. Marina Costa", "nutricionista esportiva"),
-        "estudo":  ("Dra. Marina Costa", "nutricionista esportiva"),
-        "review":  ("Rafael Andrade",    "editor-chefe"),
-        "noticia": ("Rafael Andrade",    "editor-chefe"),
-    }
-    return mapa.get(cat.lower(), ("Equipe Shape Real", "equipe editorial"))
+    """(nome, papel) para o hero card: o mesmo autor em todas as categorias."""
+    return (AUTOR[0], AUTOR[2].lower())
 
 
 def _publicado_label(iso: str) -> str:
