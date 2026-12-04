@@ -2613,3 +2613,25 @@ respondida na máquina; nada chegou ao PostHog):
   teto de +10%; JS até 8 s +9 KB, os textos novos da rodada). JS antes do load igual (±2 KB) em todas.
 - Rollback: promover o dpl_F4gGwwtjXyy2k187A2PL1oJ1uiK5 (148293e). O formato dos links ("links v1") e o do armazenamento
   não mudaram; o recado e a troca de exercício são campos opcionais que a M-B ignora (cenário compat 8/8).
+
+## 2026-12-04 · Blog (branch main): sem autores nem revisores inventados
+
+Autorizado pelo dono ("pode mexer na main"). Commit 750f774 na main, empurrado às ~22h UTC de sexta, fora do horário
+do bot (seg–qui 09:00 UTC).
+- O que saiu: "Dra. Marina Costa" (CRN-4) e "Rafael Andrade" (MTB) como autores de 83 posts, a seção "Quem assina o
+  conteúdo" com três pessoas e registros fictícios (CRN, MTB, CREF), "3 nutricionistas revisores", a linha "Revisão
+  técnica" e todo "revisado por nutricionistas" (topo, hero, rodapé, meta description). Autor agora é "Equipe Shape
+  Real", e o JSON-LD é Organization. O aviso educativo continua.
+- Gerador: ai_pipeline.py usa um autor só (`AUTOR`) para todas as categorias; o template não tem mais "Revisão técnica"
+  nem o link "Equipe". Conferido com a API trocada por um dublê: o post renderiza com "Equipe Shape Real", e a página
+  inicial regenerada pelo pipeline sai idêntica à editada, então o bot não traz nada de volta.
+- Não conferido ao vivo: o proxy deste ambiente bloqueia shapereal.com.br e *.netlify.app. O "Vercel failure" no
+  commit é antigo (todos os commits da main falham lá, porque a main não tem `app/`) e não toca a produção do app
+  (`/api/versao` continua 233719a).
+- Link do blog no app (site-chrome.tsx) continua fora. Condição nova para voltar, além de o dono confirmar o domínio
+  no ar: os 83 posts mostram ao leitor 530 marcadores "[VERIFICAR FONTE: …]" (1 a 10 por post). O prompt pede ao modelo
+  que marque citação incerta, mas nada barra a publicação, e seg–qua o bot publica direto na main. Decisão do dono:
+  (a) barrar no pipeline post com marcador (vai para PR em vez da main) e (b) revisar ou despublicar os 83.
+- Fica com o dono (afirmações sem comprovação no blog, fora do recorte): "+42k leitores/mês", "128 reviews honestos",
+  "preços conferidos diariamente pela nossa equipe", "notas baseadas em testes da equipe", "nossa equipe monitora 14
+  fontes", "por uma equipe que treina e estuda" (og:description).
