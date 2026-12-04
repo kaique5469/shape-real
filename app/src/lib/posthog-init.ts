@@ -81,6 +81,26 @@ function stripLinkTargets(props: Record<string, unknown> | undefined) {
 }
 
 /**
+ * R4-17 (verificação final dos pacotes): cliques sem a posição de cada elemento. A captura automática manda, para o
+ * elemento tocado e cada ancestral, quantos irmãos vêm antes dele (`nth_child`, `nth_of_type`). Uma linha que só existe
+ * com dor ("Dor marcada…" no Histórico, em /receber e no "Último treino" da página do aluno) ou com uma condição de saúde
+ * empurra a posição dos vizinhos, e o `ph-no-capture` da linha não protege os vizinhos: a posição de um toque em "Ver
+ * mais" ou "Registrar" denunciava a dor. Sai de todo clique, em qualquer tela. No `$elements_chain` vira "0", o valor
+ * que o próprio SDK escreve quando não sabe a posição; a análise não usa seletores por posição (nada depende do painel).
+ */
+const POSICAO_NA_CADEIA = /(nth-child|nth-of-type)="\d+"/g;
+function semPosicaoDosElementos(props: Record<string, unknown> | undefined) {
+  if (!props) return;
+  if (typeof props.$elements_chain === "string") props.$elements_chain = props.$elements_chain.replace(POSICAO_NA_CADEIA, '$1="0"');
+  if (Array.isArray(props.$elements))
+    for (const el of props.$elements)
+      if (el && typeof el === "object") {
+        delete (el as Record<string, unknown>).nth_child;
+        delete (el as Record<string, unknown>).nth_of_type;
+      }
+}
+
+/**
  * A $pageview da abertura sai por anexarPosthog, com a URL e o horário de quando a página abriu. A do próprio SDK, que
  * ele dispara logo depois do init como `capture("$pageview", { title }, { send_instantly: true })`, levaria a URL e a
  * hora do init (3 s ou mais depois do load, às vezes depois de um redirecionamento): só essa chamada é descartada, uma
@@ -141,6 +161,7 @@ export function iniciarPosthog(token: string, abertura: LocalPagina, persistence
       if (EVENTOS_DESCARTADOS.has(event.event)) return null;
       const props = event.properties as Record<string, unknown> | undefined;
       stripLinkTargets(props);
+      semPosicaoDosElementos(props);
       // Recursivo: alcança `$set`, `$set_once` e os objetos aninhados das propriedades.
       cleanBag(props);
       cleanBag(event.$set);

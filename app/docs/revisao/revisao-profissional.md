@@ -18,11 +18,12 @@ da rodada 4 nessa data.
 - Nas tabelas, escreva na última coluna, ou responda citando o número ("C1-14: muda para …").
 - O app é usado no celular, muitas vezes na academia: frase curta funciona melhor. Dica tem no máximo 90 caracteres.
 - Nada do que está marcado como **proposta** vai para o app sem a sua resposta.
-- Os itens marcados **No app desde a rodada 4** já estão no ar porque só acrescentam aviso, mostram a conta, deixam a
-  sugestão mais conservadora, ensinam a escrever com quantidade (o exemplo da caixa de texto do E4) ou oferecem uma
-  troca de alimento que a pessoa decide (o "Pesou cru?" do E3); o link "Falar com {primeiro}" do A4 e o A5, porque
-  só abrem a conversa entre aluno e personal, sem orientação de saúde (a frase do A4 no momento de marcar continua
-  proposta). Revise o texto no ar do mesmo jeito: o que voltar como "muda" ou "tira" é aplicado numa rodada seguinte.
+- Os itens marcados **No app desde a rodada 4** já estão no ar por decisão do dono do app (04/12, por delegação): E3
+  a E9 e F7 porque só acrescentam aviso, mostram a conta, deixam a sugestão mais conservadora, ensinam a escrever com
+  quantidade (o exemplo da caixa de texto do E4) ou oferecem uma troca de alimento que a pessoa decide (o "Pesou
+  cru?" do E3); o link "Falar com {primeiro}" do A4 e o A5 porque só abrem a conversa entre aluno e personal, sem
+  orientação de saúde (a frase do A4 no momento de marcar continua proposta). Revise o texto no ar do mesmo jeito: o
+  que voltar como "muda" ou "tira" é aplicado numa rodada seguinte.
 
 ## O app em poucas linhas
 
@@ -37,26 +38,40 @@ feijão e 150 g de frango"). No beta, tudo fica no celular de cada pessoa; o app
 
 **Como funciona hoje.** "Senti dor" é um botão opcional em cada exercício, durante o treino e no resumo do fim. O app
 nunca deduz dor pela anotação. Quando a pessoa marca: (1) a sugestão de carga daquele exercício some no treino de hoje;
-(2) as séries ainda não feitas ficam com o campo de carga vazio; (3) da próxima vez que o exercício aparecer, ele
-começa sem sugestão de carga; (4) se a pessoa tem personal, a marca vai junto na mensagem dos treinos ("Dor marcada:
+(2) se a marca é feita durante o treino, num exercício por repetições, as séries ainda não feitas que continuam com a
+carga que o app preencheu (a sugerida ou, quando a sugestão não traz número, a da ficha) ficam com o campo de carga
+vazio. Série já feita e carga digitada pela pessoa não mudam (só uma carga digitada igual à preenchida, que o app não
+distingue, também fica vazia). Desmarcar devolve a carga preenchida às séries não feitas que estiverem vazias. Em
+exercício por tempo ou de cardio, com a dor da última vez (as séries já começam vazias) e no resumo do fim (o treino já
+está salvo), as séries não mudam; (3) da próxima vez que o exercício aparecer, ele começa sem sugestão de carga; (4) se a pessoa tem personal, a marca vai junto na mensagem dos treinos ("Dor marcada:
 Supino reto com barra (20/11)"); (5) desde a rodada 4, se o personal mandou o telefone, aparece o link "Falar com
 {primeiro}" (A4); (6) desde a rodada 4, quando o treino com a dor chega ao personal, a lista de alunos dele mostra
 "Dor marcada: {exercício} ({dd/mm})" e oferece uma mensagem pronta de WhatsApp (A5). A marca de dor não vai para a
-medição de uso do app, com uma exceção ainda a corrigir: o toque do personal em "Chamar {nome}" pela dor (A5) gera um
-evento de clique, sem nome, texto nem motivo; como nos outros motivos o mesmo toque vem com o motivo, a falta dele
-deixa deduzir a dor.
+medição de uso do app: o botão "Senti dor", o link
+"Falar com {primeiro}" e a linha "Dor marcada" na lista do personal ficam fora da captura automática de toques, e o
+toque do personal em "Chamar {nome}" pela dor não gera nenhum evento. O "Chamar" fica fora da captura automática em
+todos os motivos; nos outros (sem notícias, ficha vencendo, questionário pendente), o toque gera só o evento de
+contato, com o motivo. Até a rodada 4, o toque ia para a medição (sem texto e sem atributos) com a posição de cada
+elemento na página, e em três lugares uma linha que só aparece com dor mudava essa posição: o Histórico (desde a
+rodada 3), o painel "Último treino" da página do aluno, no aparelho do personal (desde a rodada 3), e a tela em que o
+personal registra os treinos recebidos (linha nova da rodada 4, que nunca foi ao ar com a posição). Na rodada 4 a
+posição saiu de todo toque, em todas as telas, e o botão de cada treino do Histórico ficou inteiro fora da captura
+automática, com ou sem dor (detalhes no J9 do pacote jurídico, bloco "Posição dos toques").
 
 ### A1 · Dor marcada da última vez
-- **Onde:** tela do treino, acima das séries do exercício, no treino seguinte ao que teve "Senti dor".
+- **Onde:** tela do treino, acima das séries do exercício, da próxima vez que o exercício aparecer depois do treino em
+  que teve "Senti dor" (numa ficha dividida, A/B, pode ser dias depois). Continua no lugar se a pessoa marcar dor de
+  novo nesse treino (A2).
 - **No app hoje:**
   > Sem sugestão de carga hoje: você marcou dor neste exercício da última vez. Se a dor aparecer, pare este exercício e fale com seu personal ou um profissional de saúde.
 - **Pergunta:** aprova / muda para … / tira?
 - **Sua resposta:**
 
 ### A2 · O momento de marcar dor
-- **Onde:** tela do treino. Ao tocar em "Senti dor" (embaixo das séries), a linha de cima troca a sugestão de carga
-  (por exemplo "Subir para 42,5 kg: você fechou 12 reps em todas as séries.") por este texto. Desmarcar volta ao
-  texto de antes.
+- **Onde:** tela do treino. Ao tocar em "Senti dor" (embaixo das séries), num exercício por repetições, a linha de
+  cima troca a sugestão de carga (por exemplo "Subir para 42,5 kg: você fechou 12 reps em todas as séries.") por este
+  texto. Desmarcar volta ao texto de antes. Exceção: se o exercício já tinha dor marcada da última vez, a linha de cima
+  continua com o texto do A1 (que já diz "pare este exercício e fale com…") e este texto não aparece.
 - **No app hoje:**
   > Sem sugestão de carga hoje: você marcou dor neste exercício.
 - **Pergunta:** aprova / muda para … / tira?
@@ -77,10 +92,12 @@ deixa deduzir a dor.
 - **Sua resposta:**
 
 ### A4 · O momento de marcar deve dizer "pare este exercício e fale com…"? (a frase é proposta; o link "Falar com {primeiro}" já está no app desde a rodada 4)
-- **Hoje:** não diz. A orientação "pare… e fale com…" só aparece no treino seguinte (A1) e nos Termos de uso, que
-  dizem: "Interrompa o exercício em caso de dor e procure um profissional." Na rodada anterior decidimos não dar
-  orientação nova nesse momento sem revisão profissional. A frase abaixo, no momento de marcar, é **proposta**: ao
-  marcar, ela não aparece no app (a opção 1 repete o texto que o A1 já mostra no treino seguinte).
+- **Hoje:** não diz, salvo quando o exercício já tinha dor marcada da última vez: aí a linha do A1 (com "pare… e fale
+  com…") continua acima das séries e o texto do A2 não aparece. Fora esse caso, a orientação "pare… e fale com…" só
+  aparece da próxima vez que o exercício aparecer (A1) e nos Termos de uso, que dizem: "Interrompa o exercício em caso
+  de dor e procure um profissional." Na rodada anterior decidimos não dar orientação nova nesse momento sem revisão
+  profissional. A frase abaixo, no momento de marcar, é **proposta**: sem dor marcada da última vez, ela não aparece
+  no app (a opção 1 repete o texto que o A1 já mostra da próxima vez que o exercício aparecer).
 - **No app desde a rodada 4 (é só o contato com o personal, sem orientação de saúde):** com "Senti dor" marcado agora
   ou da última vez, e só quando o personal mandou o telefone, aparece acima das séries, logo abaixo da linha "Sem
   sugestão de carga hoje…" (ou de "Última vez", quando essa linha não aparece, como na dor marcada agora num exercício
@@ -104,9 +121,12 @@ deixa deduzir a dor.
 - **No app desde a rodada 4** (é só o contato com o aluno, sem orientação de saúde): revise o texto que está no ar.
 - **Onde:** aparelho do personal, lista de alunos. Por 14 dias depois do treino com a dor (ou até chegar um treino
   mais novo com o mesmo exercício sem dor), o cartão do aluno mostra "Dor marcada: {exercício} ({dd/mm})" (só "Sem
-  ficha ativa" vem antes), e o aluno entra no aviso "{nome} precisa de uma mensagem", com o botão "Chamar {nome}". A
-  dor passa na frente dos outros motivos de chamar. O botão abre o WhatsApp com a mensagem abaixo, que o personal
-  pode editar antes de enviar.
+  ficha ativa" vem antes), e o aluno entra na fila do aviso "{nome} precisa de uma mensagem". Para esse aluno, a dor
+  passa na frente dos outros motivos de chamar. O aviso mostra até 3 nomes, cada um com o botão "Chamar {nome}", em
+  ordem de urgência (que também conta sem ficha, ficha vencida ou vencendo e sem notícias; sem ficha pesa mais que a
+  dor); os outros entram em "e mais N", sem o botão, e um aluno com dor nessa situação fica só com a linha "Dor
+  marcada" no cartão (sem ficha ativa, o cartão mostra "Sem ficha ativa" e a dor não aparece na lista). O botão abre o
+  WhatsApp com a mensagem abaixo, que o personal pode editar antes de enviar.
 - **Texto no app** ({primeiro} é o primeiro nome do aluno):
   > Oi, {primeiro}! Vi que você marcou dor no exercício {exercício} no treino de {dd/mm}. Como está? Me conta que a gente ajusta.
 - **Pergunta:** aprova / muda para … / tira?
@@ -119,17 +139,21 @@ deixa deduzir a dor.
 **Contexto.** O aluno responde um questionário (PAR-Q e perguntas de saúde, dor e rotina). O personal vê um Resumo com
 cartões de alerta por nível: "Não começar agora", "Pedir liberação antes de começar", "Começar com limite", "Cuidado" e
 "Lembrete". Cada cartão mostra título, "Por quê" (a resposta do aluno, literal), "Recomendado" e "Base" (a fonte). Os
-itens B1 a B3 tratam do nível "Cuidado" e da frase que aparece quando não há alerta.
+itens B1 a B3 tratam do nível "Cuidado" e da frase que aparece quando não há alerta além de "Lembrete".
 
 ### B1 · Quando não há alerta (CREF)
-- **Onde:** aparelho do personal, página do aluno → aba Resumo → topo do questionário.
+- **Onde:** aparelho do personal, página do aluno → aba Resumo → topo do questionário, quando não há cartão "Não
+  começar agora", "Pedir liberação antes de começar", "Começar com limite" nem "Cuidado". Cartões "Lembrete"
+  aparecem logo abaixo da frase: "70 anos ou mais" (Recomendado: "Em academias de SP, a lei pede atestado médico a
+  partir de 70 anos.") e "Menor de 18 anos".
 - **No app hoje:**
   > Nenhum sinal de alerta nas respostas de {dd/mm}. Isso não substitui a avaliação presencial.
 - **Pergunta:** aprova / muda para … / tira?
 - **Sua resposta:**
 
-### B2 · Quando só há cartões "Cuidado" (CREF)
-- **Onde:** o mesmo lugar do B1, no lugar dele, quando os únicos alertas são do nível "Cuidado".
+### B2 · Quando há cartões "Cuidado" e nenhum mais forte (CREF)
+- **Onde:** o mesmo lugar do B1, no lugar dele, quando há cartão "Cuidado" e nenhum "Não começar agora", "Pedir
+  liberação antes de começar" ou "Começar com limite" (pode haver "Lembrete").
 - **No app hoje:**
   > Há cuidados para revisar nas respostas de {dd/mm} (veja abaixo). Nenhum deles trava ou limita a ficha. Isso não substitui a avaliação presencial.
 - **Variante (gestante liberada pelo obstetra, porque esse cartão ajusta a ficha):**
@@ -138,7 +162,8 @@ itens B1 a B3 tratam do nível "Cuidado" e da frase que aparece quando não há 
 - **Sua resposta:**
 
 ### B3 · Os cartões "Cuidado" (CREF; a linha B3-4 também para o CRN)
-- **Onde:** aparelho do personal, Resumo do questionário, abaixo da frase do B2. O rótulo do nível é "Cuidado".
+- **Onde:** aparelho do personal, Resumo do questionário, abaixo da frase do B2 ou, quando há cartões mais fortes
+  (que aparecem sem a frase do B2), abaixo deles. O rótulo do nível é "Cuidado".
 
 | Nº | Título (no app hoje) | Recomendado (no app hoje) | Base (no app hoje) | Sua resposta |
 |---|---|---|---|---|
@@ -509,10 +534,10 @@ segundos; "(versão de casa)" = versão sem máquina ou com elástico; "(um lado
 **Contexto.** A pessoa escreve o que comeu ("arroz, feijão e bife"). O app reconhece os alimentos numa base própria
 (valores por 100 g, na maior parte da Tabela TACO 4ª ed.; o que a TACO não traz, como whey e pizza, vem da tabela
 americana USDA ou da média de rótulos), estima calorias e macros e compara com as metas. Antes das dicas, a pessoa
-confere item por item e pode corrigir a quantidade. E1 e E2 são **propostas** (não estão no app). E3 a E7 e E9 estão
-**no app desde a rodada 4**, porque só acrescentam aviso, mostram a conta, ensinam a escrever com quantidade (o
-exemplo da caixa de texto, E4) ou oferecem uma troca de alimento que a pessoa decide (o "Pesou cru?", E3): revise o
-texto no ar. E8 é decisão do dono, também no app.
+confere item por item e pode corrigir a quantidade. E1 e E2 são **propostas** (não estão no app). E3 a E9 estão
+**no app desde a rodada 4**, por decisão do dono do app (04/12, por delegação), porque só acrescentam aviso (no E8, o
+rótulo de exemplo), mostram a conta, ensinam a escrever com quantidade (o exemplo da caixa de texto, E4) ou oferecem
+uma troca de alimento que a pessoa decide (o "Pesou cru?", E3): revise o texto no ar.
 
 ### E1 · Peito de frango cru (proposta, não está no app)
 - **Por quê:** hoje só existe "Peito de frango grelhado". Quem escreve "200 g de frango cru" recebe "Confira: Você
@@ -688,9 +713,9 @@ como porção usual (MEDIDO).
   rótulos e da tabela americana (USDA)." ( ) muda para outro: … ( ) tira
 - **Sua resposta:**
 
-### E8 · Rótulo "Exemplo calculado pelo app" no cardápio automático (decisão do dono)
-- **No app desde a rodada 4** (decisão 2 do dono, 04/12): o cardápio que o app monta (de quem treina sozinho, ou pelo
-  personal na aba Dieta do aluno) continua, com o rótulo **"Exemplo calculado pelo app"** na linha de origem do
+### E8 · Rótulo "Exemplo calculado pelo app" no cardápio automático
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): o cardápio que o app monta (de quem
+  treina sozinho, ou pelo personal na aba Dieta do aluno) continua, com o rótulo **"Exemplo calculado pelo app"** na linha de origem do
   cardápio (no editor e na leitura; no aparelho do personal, no editor), e os textos abaixo dizem que é um exemplo. O
   rótulo fica no aparelho de quem montou: não vai no link para o aluno.
 - **Texto no app, no cardápio vazio** (com as metas definidas):
@@ -721,11 +746,17 @@ como porção usual (MEDIDO).
   {primeiro} é o primeiro nome do aluno ("Este aluno" sem nome). {restrições} sai das respostas: vegetariano(a),
   vegano(a), intolerância à lactose, alergia alimentar ({o que o aluno escreveu}). Exemplo: "… informou em {dd/mm}:
   vegetariano(a), alergia alimentar (amendoim). O cardápio automático não considera restrições: revise cada item."
-  Doença celíaca não entra nessa linha: ela já liga o aviso fixo da aba, que existia antes da rodada 4.
+  Doença celíaca não entra nessa linha: ela já liga o aviso fixo da aba, abaixo.
+- **Aviso fixo da mesma aba (no app desde antes da rodada 4; mostrado para você saber o que já existe):** no aparelho
+  do personal, no topo da aba Dieta do aluno, sem botão de fechar, quando o aluno autorizou os dados de saúde e
+  informou diabetes tipo 1 ou 2, doença nos rins, transtorno alimentar, gravidez ("Estou grávida"), injeção para
+  emagrecer ou para diabetes (semaglutida, tirzepatida) ou doença celíaca. Não nomeia a condição:
+  > {primeiro} informou uma condição em que o plano alimentar é do nutricionista. Use esta aba só para registrar as metas que o nutricionista passar.
 - O app não filtra alimentos; só avisa.
-- **Pergunta 1:** aprova / muda para … / tira?
-- **Pergunta 2 (opcional):** falta algum aviso (por exemplo, gestante ou diabetes)? Quem treina sozinho não vê este
-  aviso de restrição.
+- **Pergunta 1:** aprova / muda para … / tira? (vale para a linha de restrições; se quiser, responda também sobre o
+  aviso fixo)
+- **Pergunta 2 (opcional):** falta algum aviso? Nenhum dos dois cobre hoje, por exemplo, pressão alta, pré-diabetes ou
+  bebê há menos de 1 ano. Quem treina sozinho não vê nenhum dos dois.
 - **Sua resposta:**
 
 ---
@@ -747,12 +778,20 @@ na rodada 4, em 04/12 (MEDIDO; 3 séries de 8 a 12 repetições no supino reto c
 - **Regra:** se da última vez a pessoa fez todas as séries pedidas com a mesma carga e chegou ao topo da faixa em todas
   (3×8–12 → 12, 12, 12), sobe um degrau.
 - **Degraus:** barra e Smith +2,5 kg (exercício de perna a partir de 70 kg: +5 kg) · halteres +1 kg até 10 kg, depois
-  +2 kg (só números pares) · kettlebell +2 kg até 12 kg, depois +4 kg · máquina +5 kg ("próxima placa"); leg press,
-  hack e panturrilha no leg press +10 kg · polia +2,5 kg até 30 kg, depois +5 kg · caneleira +1 kg · séries fixas
-  (5×5) no agachamento: +2,5 kg.
+  +2 kg (só números pares) · kettlebell +2 kg até 12 kg, depois +4 kg · máquina +5 kg ("próxima placa"), também no
+  leg press horizontal e na panturrilha no leg press horizontal; leg press 45° (também o unilateral), agachamento hack
+  e panturrilha no leg press +10 kg · polia +2,5 kg até 30 kg, depois +5 kg · caneleira +1 kg · séries fixas (5×5) em
+  qualquer exercício de agachar (agachamento, goblet, búlgaro, leg press, hack, afundo, passada…): +2,5 kg, salvo com
+  halteres (abaixo). Na máquina, o texto continua com "(próxima placa)": leg press 45° 100 kg × 5 nas 5 séries →
+  "Subir para 102,5 kg (próxima placa): você fechou 5 reps em todas as séries." Com halteres, o app soma 2,5 kg e
+  fica no halter que existe logo abaixo do resultado (de 1 em 1 kg até 10 kg, números pares depois), desde que passe
+  da carga atual: goblet 5×5: 8 → 10 → 12; 20 → 22 → 24. Goblet 20 kg × 5 nas 5 séries → "Subir para 22 kg: você
+  fechou 5 reps em todas as séries." (MEDIDO) Até a verificação final da rodada 4, a conta saía em cargas de halter
+  que não existem (20 → 21,5; 8 → 9,5); foi corrigida no app.
 - **Exemplos:** 40 kg × 12, 12, 12 → "Subir para 42,5 kg: você fechou 12 reps em todas as séries." · cadeira extensora
   50 kg × 15, 15, 15 (3×10–15) → "Subir para 55 kg (próxima placa): você fechou 15 reps em todas as séries."
-- **Pergunta:** concorda com a regra e com os degraus? / muda: …
+- **Pergunta:** concorda com a regra e com os degraus (inclusive os +2,5 kg do 5×5 na máquina e, no 5×5 com halteres,
+  o halter que existe logo abaixo da carga + 2,5 kg: +2 kg acima de 10 kg)? / muda: …
 - **Sua resposta:**
 
 ### F3 · Manter
@@ -848,12 +887,29 @@ na rodada 4, em 04/12 (MEDIDO; 3 séries de 8 a 12 repetições no supino reto c
 ## Apêndice 1 · Onde está cada texto no código (arquivo:linha, na árvore da rodada 4, em 04/12/2026)
 
 Caminhos a partir de src/.
-- A1: lib/domain/progression.ts:315-316 (PAIN_SUGGESTION_TEXT)
-- A2: lib/domain/session-flow.ts:447 (PAIN_NOW_SUGGESTION_TEXT); botão "Senti dor": app/(painel)/sessao/page.tsx:1611-1622
+- Parte A, "Como funciona hoje": séries ao marcar no treino: lib/workout-draft.ts:295-311 (marcarDorNoRascunho),
+  chamada em app/(painel)/sessao/page.tsx:1008; no resumo, só a marca: app/(painel)/sessao/page.tsx:1883-1888
+  (togglePain). Fora da medição (`ph-no-capture`): botão "Senti dor" app/(painel)/sessao/page.tsx:1616 e, no resumo,
+  :2055; link "Falar com {primeiro}" :1456 (sem evento); linha "Dor marcada" na fila e no cartão
+  app/(painel)/alunos/page.tsx:530 e :669; "Chamar {nome}" :543, em todos os motivos. Evento de contato só fora da dor:
+  app/(painel)/alunos/page.tsx:538-541 e lib/domain/attention.ts:94-106. Posição dos toques (corrigido na rodada 4):
+  lib/posthog-init.ts:91-101 (semPosicaoDosElementos) e :164 (no before_send); botão de cada treino do Histórico fora
+  da captura em components/views/history-view.tsx:136 (`ph-no-capture`, com ou sem dor; a linha da dor em :148-152).
+  Os lugares de antes: (1) o Histórico, acima;
+  (2) painel "Último treino" da página do aluno, components/aluno/aluno-pagina.tsx:614-619 (linha da dor), :620-624
+  (recordes), :625 (anotação) e :626-628 ("Ver todos os treinos"), sem `ph-no-capture` (o único do arquivo está em
+  :487); (3) /receber, app/receber/page.tsx:839-844 (linha da dor dos treinos fora da lista, com `ph-no-capture` só
+  nela), :845-856 ("Ver mais"), :857 ("E mais {K} anteriores.") e :859-921 (bloco das ações; "Registrar no painel" em
+  :912), irmãos dentro do bloco de :786, sem `ph-no-capture`; 8 treinos com a lista fechada e 20 aberta em
+  lib/domain/delivery.ts:765-768, e a linha da dor só com dor nos treinos de fora, em :781-785 (dorNosEscondidos).
+  A posição (nth-child) é contada pela biblioteca do PostHog (posthog-js 1.453.2) pelos elementos anteriores de cada
+  elemento, do toque até o body; captura automática ligada em lib/posthog-init.ts:158
+- A1: lib/domain/progression.ts:315-316 (PAIN_SUGGESTION_TEXT) e :558-564 (painOnLastSession: a última sessão em que o exercício apareceu)
+- A2: lib/domain/session-flow.ts:447 (PAIN_NOW_SUGGESTION_TEXT) e :465-471 (linhaDaSugestao; a dor da última vez vem antes, em :467); botão "Senti dor": app/(painel)/sessao/page.tsx:1611-1622
 - A3: lib/domain/session-flow.ts:441 (PAIN_MARKED_NOTE) e :524-530 (painSummaryNote); resumo: app/(painel)/sessao/page.tsx:2057 (bloco) e :2081 (frase)
 - A4: Termos, app/(site)/termos/page.tsx:26; linha "Dor marcada" na mensagem dos treinos para o personal: lib/domain/transfer.ts:592-597 (painLines; o texto em :597), usada em treinosMessage (:601-609); link "Falar com {primeiro}": lib/domain/session-flow.ts:478-482 (falarComNaDor), lib/hooks.ts:422-423 (texto e "Oi, {primeiro}!") e app/(painel)/sessao/page.tsx:1451-1460 (tela)
-- A5: lib/domain/attention.ts:109-110 ("Dor marcada: …"), :126 (dor antes dos outros motivos de chamar), :198-199 (no cartão, só "Sem ficha ativa" antes) e :150-156 (mensagem); 14 dias: lib/domain/attention-base.ts:38-55; tela: app/(painel)/alunos/page.tsx:517-543 (aviso e "Chamar") e :668 (cartão)
-- B1: lib/domain/resumo.ts:22-24 · B2: lib/domain/resumo.ts:32-35
+- A5: lib/domain/attention.ts:109-110 ("Dor marcada: …"), :126 (dor antes dos outros motivos de chamar), :198-199 (no cartão, só "Sem ficha ativa" antes) e :150-156 (mensagem); até 3 nomes no aviso: lib/domain/attention.ts:16 (ALERT_MAX_NAMES) e :317-320 (splitQueue), urgência em :274-276; 14 dias: lib/domain/attention-base.ts:38-55; tela: app/(painel)/alunos/page.tsx:198-209 (ordem), :222 (fila), :517-546 (aviso e "Chamar") e :671 (cartão)
+- B1: lib/domain/resumo.ts:22-24 · B2: lib/domain/resumo.ts:32-35 · qual frase aparece: lib/domain/resumo.ts:42-45 (casoSemAlertas; "Lembrete" não conta); cartões "Cuidado" e "Lembrete" abaixo da frase ou dos cartões mais fortes: components/anamnese/resumo-aluno.tsx:107-108 e :231-244; cartões "Lembrete": lib/domain/triagem.ts:65-66 e :94-99
 - B3: lib/domain/triagem.ts:60-64 (nível e base), :284-313 (título e recomendado), :20-21 (sinais para parar), :16 (rótulo "Cuidado"); tela: components/anamnese/resumo-aluno.tsx:168-204
 - B4 e B5: lib/domain/nutrition-base.ts:48-49 (NOTA_CARDAPIO_BASE)
 - C: lib/domain/exercises.ts (uma linha por exercício, abaixo); limite de 90 caracteres: lib/domain/engine.test.ts:98
@@ -865,8 +921,8 @@ Caminhos a partir de src/.
 - E6: lib/domain/nutrition.ts:160-163 (valores genéricos), :183-210 (medidas) e :313-317 (texto)
 - E7: lib/domain/nutrition.ts:658 (RODAPE_VALORES); tela: components/views/diet-view.tsx:1798 e components/landing/diet-demo.tsx:83
 - E8: components/views/diet-view.tsx:51-53 (textos), :670 (cardápio vazio), :383 e :397 (marca ao montar), :386 (sem conexão) e :877-888 (diálogo); rótulo: lib/domain/diet-plan.ts:131 e :196-201; fora do link: lib/domain/transfer.ts:316-321
-- E9: lib/domain/anamnese-perfil.ts:241-260; tela: components/views/diet-view.tsx:444-447 e :888
-- F: lib/domain/progression.ts:268-288 (degraus), :328 (14 dias), :384-541 (regras e textos; F7 em :457-472); tela Hoje: lib/hooks.ts:240
+- E9: lib/domain/anamnese-perfil.ts:241-260; tela: components/views/diet-view.tsx:444-447 e :888; aviso fixo: lib/domain/anamnese-perfil.ts:226-231 (avisoDieta), o que o liga em lib/domain/anamnese.ts:1374-1384 (gatilhoNutricionista); tela: components/views/diet-view.tsx:436-441 e :495
+- F: lib/domain/progression.ts:268-288 (degraus; máquinas de anilhas em :261), :507 (+2,5 kg no 5×5 de agachar), :508-515 (halter só nas cargas que existem, com proximoHalterAcima em :365-369), :328 (14 dias), :390-552 (regras e textos; F7 em :463-478); tela Hoje: lib/hooks.ts:240
 - No app desde a rodada 4 (linhas acima): o link do A4, A5, E3 a E9 e F7.
 - Propostas sem linha no código: a frase do A4 no momento de marcar (o mesmo texto já existe no A1, lib/domain/progression.ts:316), C (as 65 dicas), D (a seção "Parecidos", a regra e as listas), E1 e E2, F9 (rest-pause e cluster).
 

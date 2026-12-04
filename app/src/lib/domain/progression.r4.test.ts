@@ -93,3 +93,34 @@ describe("R4-11 c: por que a série é recorde", () => {
     expect(recordSetOf({ ...hoje, exercises: [log([feita(80, 5)])] }, hist, "supino_reto_barra")).toBeNull();
   });
 });
+
+describe("Verificação final da rodada 4: halter só em cargas que existem", () => {
+  const cincoPorCinco = { sets: 5, repsMin: 5, repsMax: 5 };
+  const fechou = (kg: number, id: string) => log(Array.from({ length: 5 }, () => feita(kg, 5)), id, cincoPorCinco);
+  it.each([
+    [20, 22],
+    [8, 10],
+    [12, 14],
+    [24, 26],
+    [10, 12],
+    [7, 9],
+  ])("5×5 de agachar com halter: %s kg → %s kg (antes saíam 21,5, 10,5, 14,5…)", (de, para) => {
+    for (const id of ["agachamento_goblet", "afundo"]) {
+      const s = suggestNext(fechou(de, id), cincoPorCinco, id);
+      expect(s.kind).toBe("aumentar");
+      expect(s.loadKg, `${id} ${de}`).toBe(para);
+      expect(Number.isInteger(s.loadKg!) && (s.loadKg! <= 10 || s.loadKg! % 2 === 0)).toBe(true);
+    }
+  });
+  it("faixa de repetições com halter: os degraus de sempre (11 → 12, 14 → 16, 6 → 7)", () => {
+    const faixa = { sets: 3, repsMin: 8, repsMax: 12 };
+    const topo = (kg: number) => log([feita(kg, 12), feita(kg, 12), feita(kg, 12)], "supino_reto_halter", faixa);
+    expect(suggestNext(topo(11), faixa, "supino_reto_halter").loadKg).toBe(12);
+    expect(suggestNext(topo(14), faixa, "supino_reto_halter").loadKg).toBe(16);
+    expect(suggestNext(topo(6), faixa, "supino_reto_halter").loadKg).toBe(7);
+  });
+  it("barra no 5×5 continua com +2,5 kg", () => {
+    const s = suggestNext(log(Array.from({ length: 5 }, () => feita(60, 5)), "agachamento_livre", { sets: 5, repsMin: 5, repsMax: 5 }), { sets: 5, repsMin: 5, repsMax: 5 }, "agachamento_livre");
+    expect(s.loadKg).toBe(62.5);
+  });
+});

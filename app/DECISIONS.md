@@ -2215,6 +2215,27 @@ de `rodada4/e2e/*.part.js`).
   com as conferências novas (278 endereços sem id nem busca; nenhum `$autocapture` do "Chamar"). `vitest` 174 arquivos e
   2.979 testes; `tsc` 0. Fica para o advogado (J9, Pergunta 4): apagar no PostHog o que foi gravado antes com esses
   códigos e, se houver, com o nome do personal.
+  **Verificação final dos pacotes (20 agentes, 3 rodadas por pacote, contra o código e o posthog-js real):** achou um
+  vazamento de dor que o texto não previa, pela **posição dos elementos tocados**. A captura automática manda, para o
+  elemento tocado e cada ancestral, `nth_child`/`nth_of_type`; uma linha que só existe com dor empurra os vizinhos, e o
+  `ph-no-capture` da linha não os protege. Três lugares: o Histórico (desde a R3-7: a linha "Dor marcada em N
+  exercícios" fica dentro do botão de cada treino), o painel "Último treino" da página do aluno (desde a R3-7: "Ver
+  todos os treinos" ia de 3 a 6, e 6 só com dor) e /receber (novo na R4-16 a: a linha da dor dos treinos escondidos
+  empurrava "Ver mais" e o bloco do "Registrar"). Opções: (a) declarar nos pacotes como pontos abertos (o que o
+  workflow fez); (b) `ph-no-capture` em cada lugar; (c) tirar a posição de todo clique no `before_send`. Escolhida (c)
+  + `ph-no-capture` no botão do Histórico, com ou sem dor: (c) fecha a classe inteira, inclusive linhas condicionais de
+  saúde que ninguém listou (avisos da dieta, por exemplo); o Histórico leva o `ph-no-capture` porque ali a própria forma
+  do que é tocado (a linha da dor ou o ícone dela) só existe com dor. Custo: nenhum (nada usa seletor por posição; nada
+  depende do painel). No `$elements_chain` a posição vira "0", o valor que o SDK escreve quando não sabe, para não mudar
+  o formato. O ponto de /receber nunca vai ao ar com a posição. Os outros dois entram na Pergunta 4 do J9.
+  A mesma verificação achou um erro de conta no **5×5 de agachar com halteres** (F2): a regra dos números pares rodava
+  sobre +2,5 e sugeria halteres que não existem (goblet 20 → 21,5; 8 → 9,5; afundo 12 → 13,5). Corrigido: soma 2,5 e
+  fica no halter que existe logo abaixo, desde que passe da carga atual (20 → 22, 8 → 10, 12 → 14); os degraus de faixa
+  não mudam (11 → 12, 14 → 16, 6 → 7). O F2 do pacote profissional descreve o comportamento novo. Os demais defeitos
+  dessa verificação eram de texto e foram corrigidos nos pacotes (o corte "desde a rodada 4" agora avisa que vale
+  quando cada aparelho carrega a versão nova, sem troca de VERSION do service worker: cada troca faz todos os aparelhos
+  baixarem o CORE de novo, e a cópia guardada se renova na primeira abertura com rede). MEDIDO: `vitest` 174 arquivos e
+  2.989 testes; `tsc` 0.
 
 ### O que mudou (por item)
 

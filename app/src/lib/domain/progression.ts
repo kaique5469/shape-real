@@ -362,6 +362,12 @@ export interface PlannedTarget {
 
 const VARIED_LOAD_TECHNIQUES: Technique[] = ["piramide", "piramide_dec", "drop_set"];
 
+/** O menor halter que existe acima de `kg` (de 1 em 1 kg até 10 e em número par depois): 10 → 12, 20 → 22, 9,5 → 10. */
+function proximoHalterAcima(kg: number): number {
+  const c = Math.floor(kg) + 1;
+  return c > 10 && c % 2 !== 0 ? c + 1 : c;
+}
+
 /** Arredonda para baixo até uma carga que existe: múltiplo do incremento; halter acima de 10 kg só em número par. */
 function snapDown(kg: number, step: number, implement: string | undefined): number {
   const v = Math.floor(Math.round((kg / step) * 1000) / 1000) * step;
@@ -500,8 +506,13 @@ export function suggestNext(last: ExerciseLog | null, planned: PlannedTarget, ex
     // Séries fixas (5×5): progressão linear em passos pequenos, mesmo nos agachamentos pesados.
     const inc = repsMin === repsMax && ex?.pattern === "agachar" ? 2.5 : step;
     let next = Math.round((top + inc) * 100) / 100;
-    // Halter acima de 10 kg só existe em número par: 11 → 12, não 13.
-    if (ex?.implement === "halter" && next > 10 && next % 2 !== 0) next = next - 1 > top ? next - 1 : next + 1;
+    // Halter só nas cargas que existem (de 1 em 1 kg até 10 e em número par depois): 11 → 12, não 13. O +2,5 do 5×5 cai no
+    // halter de baixo, se ainda passar da carga atual (goblet 20 → 22, 8 → 10, 12 → 14); antes da verificação final da
+    // rodada 4 a conta saía em cargas que não existem (21,5, 9,5, 13,5).
+    if (ex?.implement === "halter") {
+      const abaixo = snapDown(next, 1, "halter");
+      next = abaixo > top ? abaixo : proximoHalterAcima(top);
+    }
     const plate = ex?.implement === "maquina" || ex?.implement === "cabo" ? " (próxima placa)" : "";
     return { kind: "aumentar", loadKg: next, text: `Subir ${what}para ${fmtKg(next)}${plate}: você fechou ${repsMax} reps em todas as séries.` };
   }

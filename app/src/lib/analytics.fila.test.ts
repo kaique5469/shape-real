@@ -583,10 +583,26 @@ describe("posthog-init.ts", () => {
     expect(saida.properties).toEqual({
       $current_url: "https://app.test/questionario",
       $referrer: "https://app.test/testar",
-      $elements_chain: 'a:nth-child="1"',
+      $elements_chain: 'a:nth-child="0"',
       $ip: null,
       $geoip_disable: true,
     });
+
+    // R4-17 (verificação final): sem a posição de cada elemento. O toque em "Registrar" de /receber ia com nth-child 5
+    // só quando um treino escondido tinha dor (a linha da dor empurrava os vizinhos).
+    const clique = (before_send as (e: unknown) => { properties: Record<string, unknown> })({
+      event: "$autocapture",
+      properties: {
+        $current_url: "https://app.test/receber",
+        $elements_chain: 'button:nth-child="1"nth-of-type="1";div:nth-child="5"nth-of-type="4";div:nth-child="1"nth-of-type="1";body:nth-child="2"nth-of-type="1"',
+        $elements: [
+          { tag_name: "button", nth_child: 1, nth_of_type: 1 },
+          { tag_name: "div", nth_child: 5, nth_of_type: 4 },
+        ],
+      },
+    });
+    expect(clique.properties.$elements_chain).toBe('button:nth-child="0"nth-of-type="0";div:nth-child="0"nth-of-type="0";div:nth-child="0"nth-of-type="0";body:nth-child="0"nth-of-type="0"');
+    expect(clique.properties.$elements).toEqual([{ tag_name: "button" }, { tag_name: "div" }]);
 
     // Correção da revisão: URLs aninhadas (web vitals) também saem sem ?k= e sem #; mapa de calor e clique morto nunca saem.
     const vitals = (before_send as (e: unknown) => { properties: Record<string, unknown> })({

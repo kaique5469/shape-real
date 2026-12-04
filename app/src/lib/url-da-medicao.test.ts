@@ -140,3 +140,15 @@ describe("posthog-init usa a limpeza em todas as chaves de endereço", () => {
     for (const alvo of ["props", "event.$set", "event.$set_once"]) expect(f).toContain(`semTermoDeBusca(${alvo});`);
   });
 });
+
+describe("cliques sem a posição dos elementos (verificação final da rodada 4)", () => {
+  it("posthog-init tira nth_child e nth_of_type de todo clique, no before_send", () => {
+    const f = readFileSync(path.resolve(__dirname, "posthog-init.ts"), "utf8");
+    expect(f).toContain('const POSICAO_NA_CADEIA = /(nth-child|nth-of-type)="\\d+"/g;');
+    expect(f).toMatch(/stripLinkTargets\(props\);\s*semPosicaoDosElementos\(props\);/);
+  });
+  it("a linha do Histórico fica fora da captura automática, com ou sem dor", () => {
+    const f = readFileSync(path.resolve(__dirname, "../components/views/history-view.tsx"), "utf8");
+    expect(f).toContain('aria-expanded={isOpen} className="ph-no-capture flex w-full items-center gap-3 px-4 py-3 text-left"');
+  });
+});
