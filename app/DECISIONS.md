@@ -2630,8 +2630,9 @@ do bot (seg–qui 09:00 UTC).
   (`/api/versao` continua 233719a).
 - Link do blog no app (site-chrome.tsx) continua fora. Condição nova para voltar, além de o dono confirmar o domínio
   no ar: os 83 posts mostram ao leitor 530 marcadores "[VERIFICAR FONTE: …]" (1 a 10 por post). O prompt pede ao modelo
-  que marque citação incerta, mas nada barra a publicação, e seg–qua o bot publica direto na main. Decisão do dono:
-  (a) barrar no pipeline post com marcador (vai para PR em vez da main) e (b) revisar ou despublicar os 83.
+  que marque citação incerta, mas nada barra a publicação, e seg–qua o bot publica direto na main.
+- Decisão do dono (04/12, depois do commit): nada mais no blog. Não pausar o bot nem mexer no pipeline, nos posts ou nas
+  afirmações abaixo; o trabalho segue só no app de acompanhamento. O link do blog no app fica fora.
 - Fica com o dono (afirmações sem comprovação no blog, fora do recorte): "+42k leitores/mês", "128 reviews honestos",
   "preços conferidos diariamente pela nossa equipe", "notas baseadas em testes da equipe", "nossa equipe monitora 14
   fontes", "por uma equipe que treina e estuda" (og:description).
