@@ -2563,6 +2563,7 @@ pelo id da Vercel (projeto `shape-real-app`); a lista de deployments do projeto 
 2026-11-27 21:19 (UTC) · commit 50b5d58 · deployment dpl_Gnt8ZchMaKwgdFTTj4JYpb7VWw9v · alias https://shape-real-app.vercel.app · /api/versao conferido: não (o endpoint não existe na M-A: 404) · Claude Code, pela integração da Vercel do projeto · alvo de rollback da rodada 3
 2026-11-28 16:07 (UTC) · commit cb53a90 · deployment dpl_HKDfE9UaLQrsC1z4hCEBo7FFfCQY · alias https://shape-real-app.vercel.app · /api/versao conferido: sim · Claude Code, pela integração da Vercel do projeto
 2026-11-29 13:57 (UTC) · commit 148293e · deployment dpl_F4gGwwtjXyy2k187A2PL1oJ1uiK5 · alias https://shape-real-app.vercel.app · /api/versao conferido: sim · Claude Code, pela integração da Vercel do projeto · alvo de rollback: dpl_HKDfE9UaLQrsC1z4hCEBo7FFfCQY (cb53a90)
+2026-12-04 21:03 (UTC) · commit 233719a · deployment dpl_9xUxUveeN5opxG1U4P3zjTnrHvuY · alias https://shape-real-app.vercel.app · /api/versao conferido: sim · Claude Code, pela integração da Vercel do projeto · alvo de rollback: dpl_F4gGwwtjXyy2k187A2PL1oJ1uiK5 (148293e)
 ```
 
 Conferência do release cb53a90 (28/11, 16:08–16:30 UTC, MEDIDO no endereço público, medição de uso abortada):
