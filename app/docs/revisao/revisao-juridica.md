@@ -305,7 +305,7 @@ pistas para você conferir, não conclusões nossas.
     automático);
   - de onde a pessoa veio: se chegou de um buscador, o nome dele, sem o termo buscado (conferido por teste automático);
     se chegou por um link de anúncio, o identificador do clique (fbclid, gclid, msclkid e outros) vai trocado por
-    "<masked>" (LIDO na configuração; quem faz a troca é a biblioteca do PostHog; o teste automático confere que a opção
+    `<masked>` (LIDO na configuração; quem faz a troca é a biblioteca do PostHog; o teste automático confere que a opção
     está ligada); e, se o endereço trouxer, `gad_source` e `mc_cid` (códigos de campanha do Google Ads e do Mailchimp),
     como vieram (LIDO na biblioteca do PostHog, que os lê do endereço por padrão e os manda em chaves próprias, sem
     máscara);
@@ -329,7 +329,7 @@ pistas para você conferir, não conclusões nossas.
     o endereço leva depois de aceitar um convite (/hoje?personal=…) (conferido por teste automático). O código do link
     de teste já saía antes;
   - o termo que a pessoa buscou, quando ela chega de um buscador que o informa (conferido por teste automático);
-  - os identificadores de clique de anúncio como vieram no endereço (vão trocados por "<masked>", acima) e o
+  - os identificadores de clique de anúncio como vieram no endereço (vão trocados por `<masked>`, acima) e o
     identificador de clique do Facebook que o PostHog guarda (`$fbc`) (LIDO na configuração; quem faz isso é a
     biblioteca do PostHog);
   - o pedido de "feature flags" (configuração que o PostHog busca ao abrir o app) e o de configuração remota: o app
