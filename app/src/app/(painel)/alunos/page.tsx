@@ -523,7 +523,10 @@ function Alunos() {
                   const daysLeft = r.validity?.days ?? 0;
                   return (
                     <li key={r.s.profile.id} className="flex flex-col gap-2 py-2.5 last:pb-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                      {/* Dor (R4-12 b) é dado de saúde: fora da captura automática, e o "Chamar" por dor não gera evento. */}
+                      {/* Dor (R4-12 b) é dado de saúde: fora da captura automática, e o "Chamar" por dor não gera evento. O
+                          "Chamar" fica fora da captura automática em todos os motivos (R4-17): o clique automático saía
+                          também na dor, e só ela ficava sem o `student_contacted` (dava para deduzir). Os outros motivos
+                          continuam contados pelo `student_contacted`, com o motivo. */}
                       <p className={`min-w-0 text-sm leading-snug${reason === "dor_marcada" ? " ph-no-capture" : ""}`}>
                         <span className="font-semibold">{name}</span>
                         <span className="text-steel"> · {reasonLabel(reason, { lastSessionAt: r.s.lastSessionAt, daysLeft, daysWithoutNews: r.newsDays, pedidoDias: r.pedidoDias ?? undefined, dor: r.dor }, repo.mode)}</span>
@@ -537,7 +540,7 @@ function Alunos() {
                           const props = contatoParaMedicao(reason);
                           if (props) track("student_contacted", props);
                         }}
-                        className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-4 text-[0.9375rem] font-semibold hover:border-iron sm:w-auto"
+                        className="ph-no-capture inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-4 text-[0.9375rem] font-semibold hover:border-iron sm:w-auto"
                       >
                         <MessageCircle className="size-4 shrink-0" aria-hidden />
                         <span className="truncate">Chamar {name}</span>

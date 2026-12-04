@@ -26,6 +26,16 @@ function cleanUrl(value: unknown): unknown {
 const CHAVE_DE_URL = /url|referrer|href|pathname/i;
 
 /**
+ * R4-17: o termo buscado que o SDK tira do referrer de um buscador (`ph_keyword`, com as variantes `$initial_` e
+ * `$session_entry_`) não sai: é texto digitado pela pessoa. O nome do buscador (`$search_engine`) continua.
+ */
+const CHAVE_TERMO_DE_BUSCA = /^(\$initial_|\$session_entry_)?ph_keyword$/;
+function semTermoDeBusca(bag: unknown): void {
+  if (!bag || typeof bag !== "object" || Array.isArray(bag)) return;
+  for (const k of Object.keys(bag)) if (CHAVE_TERMO_DE_BUSCA.test(k)) delete (bag as Record<string, unknown>)[k];
+}
+
+/**
  * Limpa as URLs de um objeto de propriedades (`cleanUrl` em todo texto sob chave que parece URL), também dentro de objetos
  * e listas aninhados: o `$web_vitals` leva `$web_vitals_FCP_event.navigationURL` e `.$current_url` com o `?k=` do /testar
  * (correção da revisão). Profundidade limitada: a medição nunca trava a página.
@@ -113,6 +123,9 @@ export function iniciarPosthog(token: string, abertura: LocalPagina, persistence
     // visita, com os ids do aparelho (achado pela conferência da R4-17 contra o build local). Tudo o que a medição usa
     // está configurado aqui mesmo (exceções, cliques, páginas); são dois pedidos a menos por abertura no celular.
     advanced_disable_flags: true,
+    // R4-17: os ids de clique de anúncio que o SDK lê do endereço cru (fbclid, gclid, msclkid…) vão como "<masked>", nas
+    // chaves próprias deles (`fbclid`, `$initial_fbclid`, `$session_entry_fbclid`), e o `$fbc` não sai.
+    mask_personal_data_properties: true,
     // Correção da revisão (DECISIONS): nada que dependa do painel. Web vitals (o app não usa; o peso é medido pelo kit) e
     // mapa de calor e clique morto (ignoram `ph-no-capture` e levam a posição de cada toque nas telas de saúde).
     capture_performance: false,
@@ -132,6 +145,9 @@ export function iniciarPosthog(token: string, abertura: LocalPagina, persistence
       cleanBag(props);
       cleanBag(event.$set);
       cleanBag(event.$set_once);
+      semTermoDeBusca(props);
+      semTermoDeBusca(event.$set);
+      semTermoDeBusca(event.$set_once);
       // Aluno do link: sem IP. Exceções em /questionario e /receber: só o tipo e o código (spec §11.3).
       const { pathname, hash } = window.location;
       return limparEventoPosthog(event, { pathname, hash, temPerfilPersonal: abertura.temPerfilPersonal, persistencia: persistence });

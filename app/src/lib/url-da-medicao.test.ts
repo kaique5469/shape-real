@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { caminhoDaMedicao, urlDaMedicao } from "./url-da-medicao";
+import { caminhoDaMedicao, enderecoDoErroDoServidor, urlDaMedicao } from "./url-da-medicao";
 import { hrefAlunoNoModo, hrefFichaAlunoNoModo, hrefTreinoNoModo } from "./rotas";
 import { sessionHref } from "./entry-points";
 
@@ -69,6 +69,59 @@ describe("urlDaMedicao", () => {
   it("texto que não é endereço passa como está ($direct, vazio)", () => {
     for (const v of ["$direct", "", "ver", "javascript:void(0)"]) expect(urlDaMedicao(v, O)).toBe(v);
   });
+
+  it("caminho sem a barra inicial, busca ou # soltos: sai tudo do '?' ou do '#' em diante (como antes saíam o ?k= e o #)", () => {
+    expect(urlDaMedicao("testar?k=segredo", O)).toBe("testar");
+    expect(urlDaMedicao("questionario#d=1.X", O)).toBe("questionario");
+    expect(urlDaMedicao("./sessao?p=p-91", O)).toBe("./sessao");
+    expect(urlDaMedicao("?k=segredo", O)).toBe("");
+    expect(urlDaMedicao("#d=1.X", O)).toBe("");
+  });
+
+  it("barras repetidas no começo do caminho não deixam o id escapar", () => {
+    expect(urlDaMedicao("//alunos/id-7f3a", O)).toBe("/alunos/:id");
+    expect(urlDaMedicao(`${O}//alunos/id-7f3a/ficha/p-91`, O)).toBe(`${O}/alunos/:id/ficha/:pid`);
+    expect(caminhoDaMedicao("/treinos//p-91")).toBe("/treinos/:id");
+  });
+
+  it("endereço que o URL não entende (porta inválida): sem busca, sem #, sem usuário e sem ids", () => {
+    expect(urlDaMedicao("https://u:s@app.test:99999/alunos/id-7f3a/ficha/p-91?id=x#d=1", O)).toBe("https://app.test:99999/alunos/:id/ficha/:pid");
+  });
+});
+
+describe("erros do servidor (instrumentation.ts)", () => {
+  it("o endereço do pedido sai como no navegador; o resto das propriedades não é tocado", () => {
+    expect(
+      enderecoDoErroDoServidor({
+        $pathname: "/alunos/id-7f3a/ficha/p-91",
+        $request_path: "/convite/AB12CD34",
+        $current_url: "https://app.test/treinos/p-91?id=x",
+        $exception_source: "nextjs.render",
+        $user_agent: "x",
+      }),
+    ).toEqual({ $pathname: "/alunos/:id/ficha/:pid", $request_path: "/convite/:codigo", $current_url: "https://app.test/treinos/:id" });
+    expect(enderecoDoErroDoServidor({})).toEqual({});
+  });
+  it("instrumentation.ts passa a limpeza no beforeCapture do @posthog/next", () => {
+    const f = readFileSync(path.resolve(__dirname, "../instrumentation.ts"), "utf8");
+    expect(f).toContain("beforeCapture: ({ properties }) => enderecoDoErroDoServidor(properties),");
+  });
+});
+
+describe("Referer só com a origem (next.config.ts)", () => {
+  it("Referrer-Policy strict-origin: o envio do fim da página e o script de erros não levam o endereço inteiro", () => {
+    const f = readFileSync(path.resolve(__dirname, "../../next.config.ts"), "utf8");
+    expect(f).toContain('{ key: "Referrer-Policy", value: "strict-origin" },');
+    expect(f).not.toContain("strict-origin-when-cross-origin\" }");
+  });
+});
+
+describe("'Chamar' da fila do painel fora da captura automática (todos os motivos)", () => {
+  it("o link tem ph-no-capture sempre; o student_contacted continua só fora da dor", () => {
+    const f = readFileSync(path.resolve(__dirname, "../app/(painel)/alunos/page.tsx"), "utf8");
+    expect(f).toMatch(/className="ph-no-capture inline-flex h-11 w-full[^"]*"\s*>\s*<MessageCircle[^>]*\/>\s*<span className="truncate">Chamar \{name\}<\/span>/);
+    expect(f).toContain("const props = contatoParaMedicao(reason);");
+  });
 });
 
 describe("posthog-init usa a limpeza em todas as chaves de endereço", () => {
@@ -80,5 +133,10 @@ describe("posthog-init usa a limpeza em todas as chaves de endereço", () => {
   });
   it("sem o pedido de feature flags, que não passa pelo before_send", () => {
     expect(f).toContain("advanced_disable_flags: true,");
+  });
+  it("ids de clique mascarados pelo SDK e termo buscado fora (props, $set e $set_once)", () => {
+    expect(f).toContain("mask_personal_data_properties: true,");
+    expect(f).toContain("const CHAVE_TERMO_DE_BUSCA = /^(\\$initial_|\\$session_entry_)?ph_keyword$/;");
+    for (const alvo of ["props", "event.$set", "event.$set_once"]) expect(f).toContain(`semTermoDeBusca(${alvo});`);
   });
 });

@@ -16,7 +16,8 @@ const CAMPANHA = /^utm_(source|medium|campaign|content|term)$/;
 
 /** Troca os ids dos caminhos por marcadores. Segmentos fixos (`ver`, `novo`, `nova`) ficam como estão. */
 export function caminhoDaMedicao(pathname: string): string {
-  const s = pathname.split("/");
+  // Barras repetidas ("//alunos/<id>") contam como uma: senão o id escaparia da troca.
+  const s = pathname.replace(/\/{2,}/g, "/").split("/");
   if (s[0] !== "") return pathname;
   if (s[1] === "alunos" && s[2] && s[2] !== "ver") {
     s[2] = ":id";
@@ -36,9 +37,12 @@ export function caminhoDaMedicao(pathname: string): string {
  */
 export function urlDaMedicao(valor: string, origem: string): string {
   const absoluto = /^https?:\/\//i.test(valor);
-  if (!absoluto && !valor.startsWith("/")) return valor;
+  // Texto que não é endereço passa como está; se trouxer "?" ou "#" (um caminho sem a barra inicial, por exemplo), sai
+  // tudo dali em diante, como antes da R4-17 saíam o ?k= e o #.
+  if (!absoluto && !valor.startsWith("/")) return /[?#]/.test(valor) ? valor.replace(/[?#].*$/, "") : valor;
   try {
-    const url = new URL(valor, origem);
+    // "//alunos/<id>" seria lido como endereço de outro host ("alunos"): as barras do começo contam como uma.
+    const url = new URL(absoluto ? valor : valor.replace(/^\/{2,}/, "/"), origem);
     const campanha = new URLSearchParams();
     url.searchParams.forEach((v, k) => {
       if (CAMPANHA.test(k)) campanha.append(k, v);
@@ -47,7 +51,23 @@ export function urlDaMedicao(valor: string, origem: string): string {
     const resto = `${caminhoDaMedicao(url.pathname)}${busca ? `?${busca}` : ""}`;
     return absoluto ? `${url.origin}${resto}` : resto;
   } catch {
+    // Endereço que o URL não entende (porta inválida, por exemplo): sem busca, sem "#", sem usuário e senha e sem ids.
     const sem = valor.replace(/[?#].*$/, "");
-    return absoluto ? sem : caminhoDaMedicao(sem);
+    const m = /^(https?:\/\/)(?:[^/@]*@)?([^/]*)(.*)$/i.exec(sem);
+    return m ? `${m[1]}${m[2]}${caminhoDaMedicao(m[3] || "")}` : caminhoDaMedicao(sem);
   }
+}
+
+/**
+ * Erros do servidor (instrumentation.ts, `beforeCapture` do @posthog/next): o pedido leva o endereço em `$pathname`,
+ * `$request_path` e `$current_url`. As rotas antigas com id no caminho (/alunos/<id>, /treinos/<id>, /convite/<código>)
+ * são desenhadas no servidor, então passam pela mesma limpeza do navegador. Devolve só as chaves a sobrescrever.
+ */
+export function enderecoDoErroDoServidor(properties: Record<string, unknown>): Record<string, string> {
+  const fora: Record<string, string> = {};
+  for (const k of ["$pathname", "$request_path", "$current_url", "$referrer"]) {
+    const v = properties[k];
+    if (typeof v === "string") fora[k] = urlDaMedicao(v, "https://x");
+  }
+  return fora;
 }

@@ -559,6 +559,8 @@ describe("posthog-init.ts", () => {
       disable_session_recording: true,
       // R4-17: sem /flags (levava o endereço cru da primeira visita em person_properties, fora do before_send).
       advanced_disable_flags: true,
+      // R4-17: ids de clique de anúncio como "<masked>" e sem o $fbc.
+      mask_personal_data_properties: true,
       // Correção da revisão: web vitals, mapa de calor e clique morto desligados no código (não dependem do painel).
       capture_performance: false,
       capture_heatmaps: false,
@@ -604,14 +606,18 @@ describe("posthog-init.ts", () => {
         $pathname: "/alunos/id-7f3a/ficha/p-91",
         $prev_pageview_pathname: "/treinos/p-91",
         $referrer: "$direct",
+        ph_keyword: "dor no joelho",
+        $session_entry_ph_keyword: "dor no joelho",
+        $search_engine: "bing",
       },
-      $set_once: { $initial_current_url: "https://app.test/sessao?p=p-91&d=A&utm_source=wa", $initial_pathname: "/convite/AB12CD34" },
+      $set_once: { $initial_current_url: "https://app.test/sessao?p=p-91&d=A&utm_source=wa", $initial_pathname: "/convite/AB12CD34", $initial_ph_keyword: "dor no joelho" },
     });
     expect(comIds.properties).toEqual({
       $current_url: "https://app.test/alunos/ver/ficha",
       $pathname: "/alunos/:id/ficha/:pid",
       $prev_pageview_pathname: "/treinos/:id",
       $referrer: "$direct",
+      $search_engine: "bing",
       $ip: null,
       $geoip_disable: true,
     });

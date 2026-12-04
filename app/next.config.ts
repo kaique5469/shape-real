@@ -2,7 +2,9 @@ import type { NextConfig } from "next";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // R4-17: só a origem, também nos pedidos ao próprio site. Com "strict-origin-when-cross-origin", o envio do fim da página
+  // (sendBeacon) e o script de erros do PostHog levavam o endereço inteiro (?id=, ?p=…) no cabeçalho Referer para o /ingest.
+  { key: "Referrer-Policy", value: "strict-origin" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
   { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=()" },
