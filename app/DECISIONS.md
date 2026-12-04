@@ -2153,6 +2153,18 @@ de `rodada4/e2e/*.part.js`).
   carga), `revisao-juridica.md` (LGPD, com a lista do que o dono preenche) e `rodada4-itens-a-aprovar.md` (o rascunho da
   trilha M só com os seis itens desta rodada, que a revisão profissional já inclui). Fora de `src/` e de `public/`:
   não vão para o build. Os scripts que geram as tabelas ficam no scratchpad (`rodada4/pacotes/_scripts`).
+- **QA final, D1 — o que já está no app vai no pacote como "no app desde a rodada 4", não como proposta.** O QA achou
+  que o pacote chamava de proposta itens que as trilhas puseram no app: na alimentação, "Pesou cru?" (só com o par cru que
+  já estava na base e só por toque), o texto da porção usual, a ressalva "com porção usual em N itens" no conselho, a
+  conversão de medida caseira à vista, o rodapé "Valores aproximados, principalmente da Tabela TACO." e o aviso de
+  restrição do questionário; na carga, os 90% da pausa somados à faixa nova (F7); no jurídico, o recado, os dados novos
+  da medição e os textos de apagar e remover. Decisão (04/12, por delegação): **ficam no app**. Cada um só acrescenta
+  aviso, mostra a conta que já era feita em silêncio ou deixa a sugestão mais conservadora (carga menor); tirar seria
+  esconder de novo uma regra que continua valendo. Nenhum traz valor nutricional, dica ou regra nova de exercício. O
+  pacote foi corrigido: esses itens dizem "No app desde a rodada 4: revise o texto que está no ar", com o texto exato
+  do código; o que voltar como "muda" ou "tira" entra numa rodada seguinte. Continuam propostas, fora do app: as 65
+  dicas, os "parecidos", frango e patinho crus, a frase "pare este exercício e fale com…", rest-pause e cluster, e a
+  versão do texto do perfil (J6).
 
 ### O que mudou (por item)
 
