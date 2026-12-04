@@ -1,7 +1,13 @@
-import type { Program, Session } from "./types";
+import type { Program, Session, Unit } from "./types";
 import { UNIT_LABEL, unitOf } from "./exercises";
 import { TECHNIQUE_LABEL } from "./tecnicas";
 import { completedSets, isAssisted, volumeElegivel } from "./progression";
+import { ehPorLado } from "./format-scheme";
+
+/** Unidade na planilha; exercício unilateral ganha "(por lado)" (R4-11 b): as repetições são de cada lado. */
+function unidadeDaPlanilha(exerciseId: string, unit: Unit, texto: string): string {
+  return ehPorLado(exerciseId, unit) ? `${texto} (por lado)` : texto;
+}
 
 /**
  * Planilhas (CSV) de fichas e treinos. Separado de export.ts na rodada 3 (Fundação): export.ts fica com a cópia de
@@ -33,7 +39,8 @@ function programRows(program: Program): (string | number | null)[][] {
   const rows: (string | number | null)[][] = [];
   for (const day of program.days) {
     day.exercises.forEach((e, i) => {
-      rows.push([program.name, day.title ? `${day.key} — ${day.title}` : day.key, i + 1, e.name, e.sets, e.repsMin, e.repsMax, UNIT_LABEL[unitOf(e.exerciseId, e.unit)].noun, e.loadKg ?? null, e.restSec, e.technique === "normal" ? "" : TECHNIQUE_LABEL[e.technique], e.notes ?? ""]);
+      const unit = unitOf(e.exerciseId, e.unit);
+      rows.push([program.name, day.title ? `${day.key} — ${day.title}` : day.key, i + 1, e.name, e.sets, e.repsMin, e.repsMax, unidadeDaPlanilha(e.exerciseId, unit, UNIT_LABEL[unit].noun), e.loadKg ?? null, e.restSec, e.technique === "normal" ? "" : TECHNIQUE_LABEL[e.technique], e.notes ?? ""]);
     });
   }
   return rows;
@@ -54,7 +61,7 @@ export const SESSIONS_HEAD = ["Data", "Treino", "Exercício", "Série", "Carga (
  * Histórico de treinos, uma linha por série feita (série não concluída não gera linha). R3-6 B: a coluna "Unidade"
  * (reps, s ou min, pela unidade do exercício, como na tela) diz o que é o número de "Reps ou tempo"; "Volume (kg)" sai
  * da convenção única (`volumeElegivel`) e fica vazio na série por tempo e na máquina assistida (a carga é ajuda). A
- * soma da coluna é o volume do treino em todas as telas.
+ * soma da coluna é o volume do treino em todas as telas. R4-11 b: exercício unilateral diz "reps (por lado)".
  */
 export function sessionsToCsv(sessions: Session[]): string {
   const rows: (string | number | null)[][] = [SESSIONS_HEAD];
@@ -65,7 +72,7 @@ export function sessionsToCsv(sessions: Session[]): string {
       const unit = unitOf(ex.exerciseId, ex.unit);
       const semVolume = unit !== "reps" || isAssisted(ex.exerciseId);
       completedSets(ex).forEach((set, i) => {
-        rows.push([date, label, ex.name, i + 1, set.loadKg ?? null, set.reps ?? null, UNIT_LABEL[unit].short, set.rpe ?? null, semVolume ? null : volumeElegivel(ex, set)]);
+        rows.push([date, label, ex.name, i + 1, set.loadKg ?? null, set.reps ?? null, unidadeDaPlanilha(ex.exerciseId, unit, UNIT_LABEL[unit].short), set.rpe ?? null, semVolume ? null : volumeElegivel(ex, set)]);
       });
     }
   }

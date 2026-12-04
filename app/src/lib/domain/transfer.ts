@@ -4,8 +4,10 @@ import * as z from "zod/mini";
 import { isIsoDate } from "./delivery";
 import { dietForLink } from "./diet-plan";
 import type { Food } from "./foods";
-import { completedSets } from "./sets";
-import { volumeDaSessao } from "./volume";
+import { nomeComTroca } from "./format";
+import { limparRecado, RECADO_MAX } from "./recado";
+import { cargaDeTrabalho, cargaParaEspelhar, completedSets } from "./sets";
+import { isAssisted, volumeDaSessao } from "./volume";
 import { completudeLinha, duracaoDoTreino, duracaoTexto } from "./session-time";
 import type { BodyMetric, ConsentSource, DietPlan, Exercise, Profile, Program, Session } from "./types";
 
@@ -47,6 +49,13 @@ export interface FichaPacket {
   diet: DietPlan | null;
   exercises: Exercise[];
   foods: Food[];
+  /**
+   * Rodada 4 (decisão 1 do dono): recado do personal para o aluno, até RECADO_MAX caracteres, com a data em que foi
+   * escrito. Opcional: links antigos não têm; um app antigo descarta (o esquema dele é `z.object`); malformado ou longo
+   * demais, o link abre sem ele. Vem de `Profile.recadoParaAluno` (o registro do aluno no aparelho do personal), para todo
+   * envio levar o mesmo recado. Nunca vai para a medição de uso nem para a mensagem do WhatsApp.
+   */
+  recado?: { at: string; texto: string };
 }
 
 /**
@@ -167,6 +176,9 @@ const session = z.object({
         unit: opt(z.enum(["reps", "seg", "min"])),
         // R3-7: "Senti dor". Só `true` vale; o texto do envio mostra "Dor marcada: …" (nada escondido no link).
         pain: extra(z.boolean()),
+        // R4-10: exercício da ficha que este substituiu no treino ("Leg press (no lugar de Agachamento)"). Opcional;
+        // malformado vira undefined; um app antigo descarta (z.object).
+        trocadoDe: extra(z.object({ exerciseId: id, name: text(120) })),
       }),
     )
     .check(z.maxLength(40)),
@@ -218,6 +230,8 @@ const fichaSchema = z.object({
   diet: z.nullable(diet),
   exercises: z.array(exercise).check(z.maxLength(200)),
   foods: z.array(food).check(z.maxLength(200)),
+  // Decisão 1 (rodada 4): acessório. Mais de RECADO_MAX caracteres, vazio ou com outra forma → undefined, e o link abre.
+  recado: extra(z.object({ at: text(40), texto: z.string().check(z.minLength(1), z.maxLength(RECADO_MAX)) })),
 });
 
 const treinosSchema = z.object({
@@ -245,7 +259,24 @@ export function parsePacket(value: unknown): Packet | null {
   const strip = <T>(v: T): T => JSON.parse(JSON.stringify(v, (_k, x) => (x === null ? undefined : x)));
   const packet = strip(res.data) as unknown as Packet;
   if (packet.kind === "treinos") for (const s of packet.sessions) s.volumeKg = volumeDaSessao(s);
+  if (packet.kind === "ficha") {
+    const recado = recadoValido(packet.recado);
+    if (recado) packet.recado = recado;
+    else delete packet.recado;
+  }
   return packet;
+}
+
+/**
+ * Recado que pode ir no link ou entrar no aparelho (decisão 1): texto limpo (`limparRecado`: sem espaços sobrando; vazio
+ * não vale) de até RECADO_MAX caracteres e data legível. Qualquer outra coisa → null (o link abre sem recado).
+ */
+export function recadoValido(r: unknown): { at: string; texto: string } | null {
+  if (!r || typeof r !== "object") return null;
+  const { at, texto } = r as { at?: unknown; texto?: unknown };
+  if (!isIsoDate(at) || typeof texto !== "string") return null;
+  const limpo = limparRecado(texto);
+  return limpo && limpo.length <= RECADO_MAX ? { at, texto: limpo } : null;
 }
 
 // ---- montagem -----------------------------------------------------------------
@@ -280,6 +311,10 @@ function semSugerido(p: Program): Program {
   return resto;
 }
 
+/**
+ * `recado` (decisão 1): o que está guardado no registro do aluno neste aparelho (`student.recadoParaAluno`); quem
+ * chama pode passar outro (null = sem recado). Inválido não vai.
+ */
 export function buildFichaPacket(input: {
   coach: Profile;
   student: Profile;
@@ -287,10 +322,12 @@ export function buildFichaPacket(input: {
   diet: DietPlan | null;
   customExercises: Exercise[];
   customFoods: Food[];
+  recado?: { at: string; texto: string } | null;
   now?: Date;
 }): FichaPacket {
   const usedEx = new Set(input.program?.days.flatMap((d) => d.exercises.map((e) => e.exerciseId)) ?? []);
   const usedFood = new Set(input.diet?.meals.flatMap((m) => m.items.map((i) => i.foodId).filter(Boolean)) ?? []);
+  const recado = recadoValido(input.recado === undefined ? input.student.recadoParaAluno : input.recado);
   return {
     v: TRANSFER_VERSION,
     kind: "ficha",
@@ -302,6 +339,7 @@ export function buildFichaPacket(input: {
     diet: input.diet,
     exercises: input.customExercises.filter((e) => usedEx.has(e.id)),
     foods: input.customFoods.filter((f) => usedFood.has(f.id)),
+    ...(recado ? { recado } : {}),
   };
 }
 
@@ -369,13 +407,20 @@ export function receivedVersions(packet: Pick<FichaPacket, "coach" | "program" |
 }
 
 // ---- recebimento: carga atual e medidas ------------------------------------------
-/** Carga de cada exercício num treino: a maior entre as séries feitas (mesma regra do fim do treino em /sessao). */
+/**
+ * Carga de trabalho de cada exercício num treino, pela mesma regra do fim do treino em /sessao (R4-07 b,
+ * `cargaDeTrabalho` de sets.ts): a maior das séries feitas sem as que parecem digitadas errado (40/400/40 → 40); na
+ * máquina assistida, a menor ajuda. O mesmo exercício duas vezes no treino: a maior carga (assistida: a menor ajuda).
+ * Exercício sem carga (só repetições ou tempo) fica de fora.
+ */
 export function topLoads(session: Session): Map<string, number> {
   const top = new Map<string, number>();
   for (const e of session.exercises) {
-    const sets = completedSets(e);
-    if (!sets.length) continue;
-    top.set(e.exerciseId, Math.max(top.get(e.exerciseId) ?? 0, ...sets.map((x) => x.loadKg ?? 0)));
+    const assistida = isAssisted(e.exerciseId);
+    const kg = cargaDeTrabalho(e, { assistida });
+    if (!kg || kg <= 0) continue;
+    const antes = top.get(e.exerciseId);
+    top.set(e.exerciseId, antes === undefined ? kg : assistida ? Math.min(antes, kg) : Math.max(antes, kg));
   }
   return top;
 }
@@ -385,6 +430,8 @@ export function topLoads(session: Session): Map<string, number> {
  * Só contam treinos desta ficha começados depois da última alteração dela (`updatedAt`): uma redução que o
  * personal fez depois do treino não é desfeita. Treinos em ordem: vale o mais recente, como no aparelho do aluno.
  * Devolve null quando nada muda. Não mexe em `updatedAt` (copiar a carga não é uma edição da ficha).
+ * R4-07 b: carga acima do dobro da ficha (com mais de 20 kg na ficha) não é copiada (`cargaParaEspelhar`): é mais
+ * provável erro de digitação que progressão, e a ficha do personal não deve mudar sozinha por isso.
  */
 export function mirrorLoads(program: Program, sessions: Session[]): Program | null {
   const since = Date.parse(program.updatedAt);
@@ -398,9 +445,11 @@ export function mirrorLoads(program: Program, sessions: Session[]): Program | nu
     ...d,
     exercises: d.exercises.map((p) => {
       const kg = load.get(p.exerciseId);
-      if (!kg || kg === p.loadKg) return p;
+      if (!kg) return p;
+      const nova = cargaParaEspelhar(p.loadKg ?? 0, kg);
+      if (nova === null || nova === p.loadKg) return p;
       changed = true;
-      return { ...p, loadKg: kg };
+      return { ...p, loadKg: nova };
     }),
   }));
   return changed ? { ...program, days } : null;
@@ -486,6 +535,7 @@ export { completudeLinha };
 /**
  * Uma linha por exercício: "Supino reto com barra: 40×10 · 40×10 · 42,5×8". No título, os minutos pela regra única
  * (`duracaoDoTreino`: ativos, ajustados ou a duração registrada até 180 min) e o "{feitas} de {planejadas} séries".
+ * Exercício trocado no treino (R4-10): "Leg press 45° (no lugar de Agachamento livre): …" (`nomeComTroca`).
  */
 export function sessionToText(s: Session): string {
   const head = [s.dayKey ? `Treino ${s.dayKey}${s.dayTitle ? ` — ${s.dayTitle}` : ""}` : "Treino livre", br(s.startedAt), duracaoTexto(duracaoDoTreino(s)), completudeLinha(s)].filter(Boolean).join(" · ");
@@ -495,7 +545,7 @@ export function sessionToText(s: Session): string {
     if (!sets.length) continue;
     const unit = e.unit === "seg" ? " s" : e.unit === "min" ? " min" : "";
     const parts = sets.map((x) => (x.loadKg ? `${kg(x.loadKg)}×${x.reps}` : `${x.reps}${unit}`));
-    out.push(`• ${e.name}: ${parts.join(" · ")}${unit && sets.some((x) => x.loadKg) ? unit : ""}`);
+    out.push(`• ${nomeComTroca(e)}: ${parts.join(" · ")}${unit && sets.some((x) => x.loadKg) ? unit : ""}`);
   }
   if (s.prs.length) {
     const names = s.prs.map((id) => s.exercises.find((e) => e.exerciseId === id)?.name ?? id);

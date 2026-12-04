@@ -15,11 +15,14 @@
  *    `summaryHeadline` e `summaryTitle` (C3: resumo parcial não diz "concluído").
  */
 
-import { completedSets, isPainSuggestion, volumeDaSessao, type LoadSuggestion } from "./progression";
+import { unitOf } from "./exercises";
+import { fmtDayMonth } from "./format";
+import { completedSets, fmtKg, fmtMark, isAssisted, isPainSuggestion, volumeDaSessao, type DatedPerformance, type LoadSuggestion } from "./progression";
 import { shouldStartRest, type SetRef } from "./rest";
+import { cargaDeTrabalho, cargaParaEspelhar } from "./sets";
 import { setRowState } from "./session-checks";
 import { minutosAtivosAoFinalizar, type TempoAtivo } from "./session-time";
-import type { ExerciseLog, Program, Session, Technique, Unit } from "./types";
+import type { ExerciseLog, Program, Session, SetLog, Technique, Unit } from "./types";
 
 /** Faixa vertical em px no referencial da viewport (o `top`/`bottom` de `getBoundingClientRect()`). */
 export interface VerticalBand {
@@ -306,6 +309,25 @@ export function summaryHeadline(ctx: { mode: "local" | "supabase"; hasCoach: boo
   return `${head} · salvo neste ${ctx.hasCoach ? "celular" : "aparelho"}`;
 }
 
+/** O que o resumo final grava de novo depois do treino salvo (R4-03 2): cada um tem o seu texto de falha. */
+export type ParteDoResumo = "sentimento" | "anotacao" | "minutos" | "dor";
+
+const PARTE_DO_RESUMO: Record<ParteDoResumo, string> = {
+  sentimento: "o sentimento não foi salvo",
+  anotacao: "a anotação não foi salva",
+  minutos: "os minutos não foram salvos",
+  dor: "a marca de dor não foi salva",
+};
+
+/**
+ * Aviso do resumo final quando a gravação do que mudou ali falha (R4-03 2): o treino em si já está salvo (o resumo só
+ * abre depois de `saveSession`), então diz só o que ficou de fora. Concordância de pt-BR ("a anotação não foi salva").
+ * No modo local a falha é o espaço do navegador (DataError da cota, local.ts); na nuvem não é "neste aparelho".
+ */
+export function textoResumoNaoCoube(parte: ParteDoResumo, mode: "local" | "supabase" = "local"): string {
+  return `${mode === "local" ? "Não coube neste aparelho" : "Não deu para salvar agora"}: ${PARTE_DO_RESUMO[parte]}.`;
+}
+
 /** Título do resumo: "Dia de recorde." vence; parcial (a mesma regra de `summaryHeadline`) é "Parte do treino na conta.". */
 export function summaryTitle(ctx: { recorde: boolean; parcial: boolean }): string {
   if (ctx.recorde) return "Dia de recorde.";
@@ -313,21 +335,33 @@ export function summaryTitle(ctx: { recorde: boolean; parcial: boolean }): strin
 }
 
 /**
- * A ficha com a carga feita no treino (a maior entre as séries concluídas de cada exercício), ou null quando
- * nenhuma carga muda (não regrava à toa). Carga 0 ou sem carga não substitui a da ficha. `updatedAt` e o resto
- * ficam iguais: copiar a carga não é edição da ficha (U5 I2), e quem grava usa `keepUpdatedAt` (U5 A4). Sem isso,
- * terminar um treino faria a ficha parecer "mudou depois do último envio" no aparelho do personal.
+ * A ficha com a carga de trabalho feita no treino, ou null quando nenhuma carga muda (não regrava à toa). Carga 0 ou
+ * sem carga não substitui a da ficha. `updatedAt` e o resto ficam iguais: copiar a carga não é edição da ficha (U5 I2),
+ * e quem grava usa `keepUpdatedAt` (U5 A4). Sem isso, terminar um treino faria a ficha parecer "mudou depois do último
+ * envio" no aparelho do personal.
+ * Rodada 4 (R4-07 b): a carga sai de `cargaDeTrabalho` (sets.ts), a mesma do espelho do link (transfer.ts): sem a série
+ * que parece digitada errada (40/400/40 → 40) e, no graviton, a menor ajuda (30/25/20 → 20). `cargaParaEspelhar` não
+ * copia um salto acima de 2× a carga da ficha quando esta passa de 20 kg (provável erro de digitação). O exercício
+ * trocado no treino (R4-10) grava pelo substituto: a carga dele nunca vai para o exercício da ficha que saiu.
  */
 export function programWithFinishedLoads(program: Program, exercises: readonly ExerciseLog[]): Program | null {
-  // O mesmo exercício duas vezes no treino (adicionado de novo): vale a maior carga das duas.
+  // O mesmo exercício duas vezes no treino (adicionado de novo): vale a maior carga das duas (no graviton, a menor ajuda).
   const top = new Map<string, number>();
-  for (const e of exercises) top.set(e.exerciseId, Math.max(top.get(e.exerciseId) ?? 0, ...completedSets(e).map((x) => x.loadKg ?? 0)));
+  for (const e of exercises) {
+    const assistida = isAssisted(e.exerciseId);
+    const kg = cargaDeTrabalho(e, { assistida });
+    if (!kg) continue;
+    const antes = top.get(e.exerciseId);
+    top.set(e.exerciseId, antes === undefined ? kg : assistida ? Math.min(antes, kg) : Math.max(antes, kg));
+  }
   let changed = false;
   const days = program.days.map((d) => ({
     ...d,
     exercises: d.exercises.map((p) => {
-      const load = top.get(p.exerciseId);
-      if (!load || load === p.loadKg) return p;
+      const nova = top.get(p.exerciseId);
+      if (!nova) return p;
+      const load = cargaParaEspelhar(p.loadKg ?? 0, nova);
+      if (load === null || load === p.loadKg) return p;
       changed = true;
       return { ...p, loadKg: load };
     }),
@@ -409,6 +443,53 @@ export function linhaDaSugestao(sug: LoadSuggestion | null | undefined, ctx: { d
   if (ctx.unit !== "reps") return null;
   if (ctx.dorAgora) return { texto: PAIN_NOW_SUGGESTION_TEXT, icone: "dor" };
   return { texto: sug.text, icone: sug.kind === "aumentar" ? "alta" : null };
+}
+
+/**
+ * "Falar com {primeiro}" abaixo da linha da dor (R4-01 b): com "Senti dor" marcado agora ou da última vez, e só com o
+ * WhatsApp do personal (`contato.href`, de `coachContact`, que só existe com telefone). Quem chama passa `contato` null
+ * sem personal e em "Ver como aluno". O link não gera evento (a tela marca `ph-no-capture` e não chama track).
+ */
+export function falarComNaDor(ctx: { dorAgora: boolean; dorDaUltimaVez: boolean; contato: { href: string | null; cta: string } | null }): { href: string; texto: string } | null {
+  if (!ctx.dorAgora && !ctx.dorDaUltimaVez) return null;
+  const href = ctx.contato?.href;
+  return href ? { href, texto: ctx.contato!.cta } : null;
+}
+
+/**
+ * A linha "Última vez" do exercício na sessão (R4-11 a), com a data e a unidade: "Última vez (12/11): 80 kg × 8, 8, 7".
+ * Séries seguidas com a mesma carga dividem a carga ("102,5 kg × 10, 10, 10, 10": 4 séries cabem em 2 linhas a 320 px;
+ * repetir "102,5 kg ×" em cada uma daria 3); cargas diferentes se separam por " · " ("50 kg × 12 · 55 kg × 10"). Peso
+ * corporal sem carga: "12, 10 reps" (nunca "0 kg"); graviton: "30 kg de ajuda × 8"; por tempo e cardio: "60 s · 45 s",
+ * "10 kg · 60 s", "20 min". Registro em outra unidade (o exercício passou de repetições para segundos): "sem registro
+ * comparável". Sem registro: "Última vez: primeiro registro" (como sempre).
+ */
+export function textoUltimaVez(last: DatedPerformance | null, atual: { exerciseId: string; unit: Unit }): string {
+  const sets = last ? completedSets(last.log) : [];
+  if (!last || !sets.length) return "Última vez: primeiro registro";
+  if (unitOf(last.log.exerciseId, last.log.unit) !== atual.unit) return "Última vez: sem registro comparável";
+  const data = last.startedAt ? fmtDayMonth(last.startedAt) : "";
+  const quando = /^\d{2}\/\d{2}$/.test(data) ? `Última vez (${data})` : "Última vez";
+  return `${quando}: ${seriesDaUltimaVez(sets, atual.exerciseId, atual.unit)}`;
+}
+
+function seriesDaUltimaVez(sets: SetLog[], exerciseId: string, unit: Unit): string {
+  if (unit !== "reps") return sets.map((s) => fmtMark(s, exerciseId, unit)).join(" · ");
+  const grupos: Array<{ kg: number; reps: number[] }> = [];
+  for (const s of sets) {
+    const kg = s.loadKg ?? 0;
+    const g = grupos[grupos.length - 1];
+    if (g && g.kg === kg) g.reps.push(s.reps ?? 0);
+    else grupos.push({ kg, reps: [s.reps ?? 0] });
+  }
+  const ajuda = isAssisted(exerciseId) ? " de ajuda" : "";
+  return grupos
+    .map((g) => {
+      const reps = g.reps.join(", ");
+      if (g.kg > 0) return `${fmtKg(g.kg)}${ajuda} × ${reps}`;
+      return `${reps} ${g.reps.length === 1 && g.reps[0] === 1 ? "rep" : "reps"}`;
+    })
+    .join(" · ");
 }
 
 /**

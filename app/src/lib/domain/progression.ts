@@ -126,40 +126,66 @@ export function priorSets(history: Session[], exerciseId: string, session: Pick<
 export type RecordTarget = Pick<ExerciseLog, "exerciseId" | "unit" | "planned">;
 
 /**
- * Esta série é recorde? Predicado único, usado ao vivo (ao marcar o ✓) e no fim (detectPRs), para os dois nunca discordarem.
- * `set` é tratada como feita (precisa de reps > 0). Compara com o histórico (`prior`, de priorSets) mais as séries já feitas
- * nesta sessão (`earlier`, só as concluídas contam). Vale qualquer um destes: 1RM estimado maior; carga maior que todas as
- * anteriores; mais repetições (ou segundos) do que já fez com a carga máxima — ou sem carga, nos exercícios de peso corporal.
- * No graviton, recorde é menos ajuda. Sem histórico não há recorde; aeróbio em minutos nunca é recorde.
- * A trava de 2× (carga mais de 2× acima do máximo anterior = erro de digitação) vale só contra o histórico.
+ * Por que a série é recorde (R4-11 c), na ordem do que mais diz: "carga" (mais carga que todas as anteriores; no graviton,
+ * menos ajuda), "reps" (mais repetições ou segundos com a carga máxima, ou sem carga no peso corporal) ou "estimada" (só o
+ * 1RM estimado subiu: 90×10 depois de 100×5). null = não é recorde. É a mesma regra de `setRecord` (que só pergunta se
+ * é): uma conta só, para o ✓ ao vivo, o fim do treino e o tipo nunca discordarem.
  */
-export function setRecord(set: SetLog, target: RecordTarget, prior: SetLog[], earlier: SetLog[] = []): boolean {
+export type RecordKind = "carga" | "reps" | "estimada";
+
+export function recordKind(set: SetLog, target: RecordTarget, prior: SetLog[], earlier: SetLog[] = []): RecordKind | null {
   // Aeróbio em minutos não gera recorde (andar mais tempo não é marca de força).
-  if (unitOf(target.exerciseId, target.unit) === "min") return false;
+  if (unitOf(target.exerciseId, target.unit) === "min") return null;
   const hist = prior.filter(isCompleted);
   const kg = loadOf(set);
   const reps = repsOf(set);
-  if (!hist.length || reps <= 0) return false;
+  if (!hist.length || reps <= 0) return null;
   const before = earlier.filter(isCompleted);
 
   if (isAssisted(target.exerciseId)) {
     const floor = target.planned?.repsMin ?? 1;
     const counts = (s: SetLog) => loadOf(s) > 0 && repsOf(s) >= floor;
     const histHelp = hist.filter(counts).map(loadOf);
-    if (!histHelp.length || !counts(set)) return false;
-    return kg < Math.min(...histHelp, ...before.filter(counts).map(loadOf));
+    if (!histHelp.length || !counts(set)) return null;
+    return kg < Math.min(...histHelp, ...before.filter(counts).map(loadOf)) ? "carga" : null;
   }
 
   const histMax = Math.max(...hist.map(loadOf));
   const typo = (s: SetLog) => histMax >= 20 && loadOf(s) > histMax * 2;
-  if (typo(set)) return false;
+  if (typo(set)) return null;
   // Exercício que nunca teve carga registrada só bate recorde por repetições (ou segundos), sem carga.
-  if (histMax === 0) return kg === 0 && reps > Math.max(0, ...[...hist, ...before.filter((s) => loadOf(s) === 0)].map(repsOf));
-  if (kg <= 0) return false;
+  if (histMax === 0) return kg === 0 && reps > Math.max(0, ...[...hist, ...before.filter((s) => loadOf(s) === 0)].map(repsOf)) ? "reps" : null;
+  if (kg <= 0) return null;
   const pool = [...hist, ...before.filter((s) => !typo(s))];
   const maxLoad = Math.max(...pool.map(loadOf));
-  const best = Math.max(...pool.map((s) => e1rm(loadOf(s), repsOf(s))));
-  return e1rm(kg, reps) > best || kg > maxLoad || (kg === maxLoad && reps > Math.max(0, ...pool.filter((s) => loadOf(s) >= kg).map(repsOf)));
+  if (kg > maxLoad) return "carga";
+  if (kg === maxLoad && reps > Math.max(0, ...pool.filter((s) => loadOf(s) >= kg).map(repsOf))) return "reps";
+  return e1rm(kg, reps) > Math.max(...pool.map((s) => e1rm(loadOf(s), repsOf(s)))) ? "estimada" : null;
+}
+
+/**
+ * Esta série é recorde? Predicado único, usado ao vivo (ao marcar o ✓) e no fim (detectPRs), para os dois nunca discordarem.
+ * `set` é tratada como feita (precisa de reps > 0). Compara com o histórico (`prior`, de priorSets) mais as séries já feitas
+ * nesta sessão (`earlier`, só as concluídas contam). Vale qualquer um destes: 1RM estimado maior; carga maior que todas as
+ * anteriores; mais repetições (ou segundos) do que já fez com a carga máxima — ou sem carga, nos exercícios de peso corporal.
+ * No graviton, recorde é menos ajuda. Sem histórico não há recorde; aeróbio em minutos nunca é recorde.
+ * A trava de 2× (carga mais de 2× acima do máximo anterior = erro de digitação) vale só contra o histórico.
+ * Rodada 4: a conta mora em `recordKind` (que também diz o tipo); aqui só o sim ou não.
+ */
+export function setRecord(set: SetLog, target: RecordTarget, prior: SetLog[], earlier: SetLog[] = []): boolean {
+  return recordKind(set, target, prior, earlier) !== null;
+}
+
+/**
+ * O tipo do recorde em palavras (R4-11 c), para a linha do resumo: "mais carga", "mais reps com 60 kg", "força
+ * estimada"; no graviton "menos ajuda", nas séries por tempo "mais tempo", no peso corporal sem carga "mais reps".
+ */
+export function textoTipoRecorde(kind: RecordKind, set: Pick<SetLog, "loadKg">, exerciseId: string, unit?: Unit): string {
+  if (kind === "estimada") return "força estimada";
+  if (kind === "carga") return isAssisted(exerciseId) ? "menos ajuda" : "mais carga";
+  if (unitOf(exerciseId, unit) === "seg") return "mais tempo";
+  const kg = loadOf(set);
+  return kg > 0 ? `mais reps com ${fmtKg(kg)}` : "mais reps";
 }
 
 /**
@@ -184,15 +210,21 @@ export function firstRecordSet(log: ExerciseLog, history: Session[], session: Pi
 
 /**
  * A série que bateu a marca do exercício nesta sessão, para o resumo e para "Recordes recentes": a última série recorde
- * (a melhor do dia). null se o exercício não bateu recorde contra `history`.
+ * (a melhor do dia), com o tipo do recorde (`kind`, R4-11 c), medido como em `recordFlags` (contra o histórico e as
+ * séries feitas antes dela no mesmo registro). null se o exercício não bateu recorde contra `history`.
  */
-export function recordSetOf(session: Pick<Session, "id" | "startedAt" | "exercises">, history: Session[], exerciseId: string): { log: ExerciseLog; set: SetLog } | null {
+export function recordSetOf(session: Pick<Session, "id" | "startedAt" | "exercises">, history: Session[], exerciseId: string): { log: ExerciseLog; set: SetLog; kind: RecordKind } | null {
   const prior = priorSets(history, exerciseId, session);
-  let found: { log: ExerciseLog; set: SetLog } | null = null;
+  let found: { log: ExerciseLog; set: SetLog; kind: RecordKind } | null = null;
   for (const log of session.exercises) {
     if (log.exerciseId !== exerciseId) continue;
-    const flags = recordFlags(log, prior);
-    for (let i = 0; i < flags.length; i++) if (flags[i]) found = { log, set: log.sets[i]! };
+    const done: SetLog[] = [];
+    for (const s of log.sets) {
+      if (!isCompleted(s)) continue;
+      const kind = recordKind(s, log, prior, done);
+      if (kind) found = { log, set: s, kind };
+      done.push(s);
+    }
   }
   return found;
 }
@@ -362,7 +394,7 @@ function snapDown(kg: number, step: number, implement: string | undefined): numb
 /**
  * Sugestão de carga (número e texto saem juntos daqui). Precedência, de cima para baixo:
  * 1. mudança de faixa de repetições (ficha nova) → recomeça de uma carga estimada (do treino anterior, se o último for
- *    suspeito pela trava de 2×);
+ *    suspeito pela trava de 2×); voltando de pausa (regra 2), a estimativa × 0,9 e o texto com os dias (R4-07 a);
  * 2. retorno após pausa (último registro há RETURN_AFTER_DAYS dias ou mais, precisa de `context.lastAt`) → ~90% da carga;
  * 3. guarda de digitação → com 2× acima da melhor carga dos 3 treinos anteriores (`context.earlier`), mantém a carga
  *    anterior e pede para conferir; série (minoria) 1,5× acima da mediana do mesmo registro é ignorada;
@@ -450,9 +482,16 @@ export function suggestNext(last: ExerciseLog | null, planned: PlannedTarget, ex
   const base = suspicious && recent[0] ? recent[0] : last;
   const best = bestSet({ ...base, sets: base === last ? done : splitTypos(completedSets(base)).kept });
   if (old && best && (Math.abs(old.repsMax - repsMax) >= 3 || Math.abs(old.repsMin - repsMin) >= 3)) {
+    // Rodada 4 (R4-07 a): voltando de pausa, a estimativa da faixa nova também cai ~10% (a mesma regra do retorno, que
+    // antes ficava para trás porque esta vem primeiro), e o texto diz os dois motivos. Sem pausa, nada muda. O tipo
+    // continua "primeira" (a regra da faixa decide; a medição de carga editada segue igual). Carga leve em que os 10% a
+    // menos caem abaixo do primeiro degrau (leg press com 14 kg): fica a estimativa sem a redução, nunca o retorno de antes.
     const estimate = (best.e1rm / (1 + repsMax / 30)) * 0.95;
-    const start = snapDown(estimate, stepAt(estimate), ex?.implement);
-    if (start > 0) return { kind: "primeira", loadKg: start, text: `A faixa de repetições mudou: comece com cerca de ${fmtKg(start)} e ajuste.` };
+    const full = snapDown(estimate, stepAt(estimate), ex?.implement);
+    const reduced = returning ? snapDown(estimate * 0.9, stepAt(estimate * 0.9), ex?.implement) : full;
+    const start = reduced > 0 ? reduced : full;
+    const text = returning ? `Faz ${away} dias e a faixa mudou: comece com cerca de ${fmtKg(start)} e ajuste.` : `A faixa de repetições mudou: comece com cerca de ${fmtKg(start)} e ajuste.`;
+    if (start > 0) return { kind: "primeira", loadKg: start, text };
   }
 
   // 2) Retorno após pausa: ~90% da carga, arredondado para baixo até uma carga que existe. Nunca a partir de um número suspeito.

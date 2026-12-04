@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Check, Plus, Search, Trash2 } from "lucide-react";
 import { useApp } from "@/lib/app-context";
 import { GROUP_LABEL, UNIT_LABEL, getExercise, normalize, searchExercises } from "@/lib/domain/exercises";
@@ -38,9 +38,14 @@ interface Props {
    * a lista, não o teclado cobrindo dois terços dela; o foco fica no "Fechar", como antes do RM-15.
    */
   focarBusca?: boolean;
+  /**
+   * Grupo já filtrado ao abrir (R4-15 b, só navegação): na troca durante o treino, o do exercício que sai (supino → Peito),
+   * com o chip marcado; "Todos" tira o filtro. Sem a prop (editor da ficha, adicionar), a lista inteira como sempre.
+   */
+  grupoInicial?: MuscleGroup | null;
 }
 
-export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exercício", multi = false, recent, hint, focarBusca = true }: Props) {
+export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exercício", multi = false, recent, hint, grupoInicial = null, focarBusca = true }: Props) {
   const { user, repo, refreshCustom, customVersion } = useApp();
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<MuscleGroup | null>(null);
@@ -51,6 +56,10 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
   // Exercícios criados por quem está usando agora. Em "ver como aluno" o cadastro também traz os do
   // personal, que o aluno pode usar mas não pode excluir.
   const [mine, setMine] = useState<Set<string>>(new Set());
+  const chips = useRef<HTMLDivElement>(null);
+  // O filtro veio do grupoInicial e a pessoa ainda não mexeu nos chips: digitar na busca procura em todos os grupos (quem
+  // escreve "leg press" na troca do supino não pode cair em "Nenhum exercício encontrado" e criar um repetido).
+  const grupoAuto = useRef(false);
 
   useEffect(() => {
     if (!open || !user) return;
@@ -67,13 +76,22 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
   useEffect(() => {
     if (open) {
       setQ("");
-      setGroup(null);
+      setGroup(grupoInicial);
+      grupoAuto.current = Boolean(grupoInicial);
       setCreating(false);
       setAdded([]);
       setConfirmDel(null);
       setErr(null);
+      // Chip do grupo inicial à vista na faixa que rola de lado (Panturrilha fica fora da tela a 360 px). Só a rolagem
+      // da faixa: o foco continua onde o diálogo pôs (o "Fechar" na sessão).
+      if (grupoInicial)
+        requestAnimationFrame(() => {
+          const box = chips.current;
+          const chip = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+          if (box && chip) box.scrollLeft = Math.max(0, box.scrollLeft + chip.getBoundingClientRect().left - box.getBoundingClientRect().left - 20);
+        });
     }
-  }, [open]);
+  }, [open, grupoInicial]);
 
   const list = useMemo(() => {
     const found = searchExercises(q, group);
@@ -86,6 +104,15 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
   }, [q, group, recent, customVersion]);
 
   const exact = list.some((e) => normalize(e.name) === normalize(q));
+
+  /** Busca digitada. Com o filtro automático da troca (grupoInicial) ainda intocado, a busca vale para todos os grupos. */
+  function buscar(texto: string) {
+    setQ(texto);
+    if (grupoAuto.current && texto.trim()) {
+      grupoAuto.current = false;
+      setGroup(null);
+    }
+  }
 
   function choose(e: Exercise) {
     onPick(e);
@@ -124,14 +151,17 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
           {hint ? <p className="-mt-1 mb-3 text-sm text-steel">{hint}</p> : null}
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-steel" aria-hidden />
-            <Input autoFocus={focarBusca} data-autofocus={focarBusca} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar: supino, remada, agachamento…" className="pl-9" aria-label="Buscar exercício" />
+            <Input autoFocus={focarBusca} data-autofocus={focarBusca} value={q} onChange={(e) => buscar(e.target.value)} placeholder="Buscar: supino, remada, agachamento…" className="pl-9" aria-label="Buscar exercício" />
           </div>
-          <div className="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1">
+          <div ref={chips} className="-mx-5 mt-3 flex gap-1.5 overflow-x-auto px-5 pb-1">
             {[null, ...(Object.keys(GROUP_LABEL) as MuscleGroup[])].map((g) => (
               <button
                 key={g ?? "all"}
                 type="button"
-                onClick={() => setGroup(g)}
+                onClick={() => {
+                  grupoAuto.current = false;
+                  setGroup(g);
+                }}
                 aria-pressed={group === g}
                 className={cx("h-9 shrink-0 rounded-full border px-3 text-sm font-semibold pointer-coarse:h-11", group === g ? "border-iron bg-iron text-chalk" : "border-rule-strong bg-paper")}
               >

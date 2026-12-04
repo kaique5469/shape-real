@@ -103,8 +103,48 @@ export function newsLabel(lastSessionAt: string | null, mode: "local" | "supabas
   return mode === "local" ? `Sem notícias há ${days} · último treino recebido em ${date}` : `Sem treinar há ${days} · último treino em ${date}`;
 }
 
-/** Motivo do contato; também vai para a medição (student_contacted.reason). */
-export type ContactReason = "sem_noticias" | "ficha_vencendo" | "questionario_pendente";
+/**
+ * Motivo do contato; também vai para a medição (student_contacted.reason), menos "dor_marcada" (rodada 4, R4-12 b):
+ * dor é dado de saúde, e o evento sai sem `reason` (`reasonParaMedicao`).
+ */
+export type ContactReason = "dor_marcada" | "sem_noticias" | "ficha_vencendo" | "questionario_pendente";
+
+/** O `reason` de `student_contacted`: o motivo, menos a dor (dado de saúde), que sai sem a chave. */
+export function reasonParaMedicao(reason: ContactReason): Exclude<ContactReason, "dor_marcada"> | undefined {
+  return reason === "dor_marcada" ? undefined : reason;
+}
+
+/** Dor marcada pelo aluno num treino recente (`StudentSummary.dorRecente`): o exercício e o dia do treino. */
+export interface DorRecente {
+  exercicio: string;
+  at: string;
+}
+
+/** Janela da dor recente em /alunos (R4-12 b): dias de calendário desde o treino com a dor marcada. */
+export const DOR_RECENTE_DIAS = 14;
+
+/** "Dor marcada: Supino reto (20/11)": o cartão do aluno e a fila, sem o nome do aluno. */
+export function dorLabel(d: DorRecente): string {
+  return `Dor marcada: ${d.exercicio} (${fmtDayMonth(d.at)})`;
+}
+
+/**
+ * Dor marcada ("Senti dor", R3-7) nos últimos DOR_RECENTE_DIAS dias, ou null (R4-12 b). Vale o treino mais recente com
+ * dor; um treino mais novo com o mesmo exercício SEM dor apaga aquela dor (ele voltou a fazer sem marcar). Mesmo treino
+ * com dor em mais de um exercício: o primeiro da ordem do treino. Data ilegível não conta.
+ */
+export function dorRecente(sessions: readonly { startedAt: string; exercises: readonly { exerciseId: string; name: string; pain?: boolean }[] }[], now = new Date()): DorRecente | null {
+  const ordenadas = sessions.filter((s) => Number.isFinite(Date.parse(s.startedAt))).sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt));
+  /** Exercícios feitos sem dor em treinos mais novos que o da vez (a lista anda do mais novo para o mais antigo). */
+  const semDorDepois = new Set<string>();
+  for (const s of ordenadas) {
+    if (calendarDaysSince(s.startedAt, now) > DOR_RECENTE_DIAS) break;
+    const comDor = s.exercises.find((e) => e.pain === true && !semDorDepois.has(e.exerciseId));
+    if (comDor) return { exercicio: comDor.name, at: s.startedAt };
+    for (const e of s.exercises) if (e.pain !== true) semDorDepois.add(e.exerciseId);
+  }
+  return null;
+}
 
 /** Dias de pedido sem resposta a partir dos quais o questionário entra na fila ("Lembrar"). */
 export const QUESTIONARIO_LEMBRAR_DIAS = 2;
@@ -115,9 +155,11 @@ export const QUESTIONARIO_LEMBRAR_DIAS = 2;
  * vencendo. Ficha vencida não entra (o personal monta outra, não manda mensagem) e aluno sem ficha nunca entra por
  * esses dois motivos (`hasProgram === false`): o próximo passo dele é a ficha, não "Se treinou, me manda pelo app".
  * Sem `hasProgram`, conta como com ficha; sem `questionarioPendenteDias` (dias do pedido pendente, de
- * `diasDePedidoPendente`), o resultado de antes.
+ * `diasDePedidoPendente`), o resultado de antes. `dor` (rodada 4): `dorRecente` do aluno não é null.
  */
-export function contactReason(quiet: boolean, validity: Pick<Validity, "state"> | null, hasProgram = true, questionarioPendenteDias?: number | null): ContactReason | null {
+export function contactReason(quiet: boolean, validity: Pick<Validity, "state"> | null, hasProgram = true, questionarioPendenteDias?: number | null, dor = false): ContactReason | null {
+  // R4-12 b: dor marcada num treino recente vem antes de tudo, com ou sem ficha (a mensagem só pergunta como está).
+  if (dor) return "dor_marcada";
   if (typeof questionarioPendenteDias === "number" && questionarioPendenteDias >= QUESTIONARIO_LEMBRAR_DIAS) return "questionario_pendente";
   if (!hasProgram) return null;
   if (quiet) return "sem_noticias";
@@ -141,8 +183,14 @@ function expiresIn(daysLeft: number): string {
  * que faltam: nunca peso, medidas ou outro dado de saúde. O lembrete do questionário vai sem link (o link vai pelo
  * "Lembrar" da página do aluno) e não promete que o rascunho continua: o navegador do aluno pode ter apagado.
  */
-export function contactMessage(reason: ContactReason, name: string, daysLeft = 0): string {
+export function contactMessage(reason: ContactReason, name: string, daysLeft = 0, dor?: DorRecente | null): string {
   const first = firstName(name);
+  // R4-12 b: só pergunta, sem orientação de saúde. "no exercício {nome}": "no Rosca direta" sairia errado.
+  if (reason === "dor_marcada") {
+    return dor
+      ? `Oi, ${first}! Vi que você marcou dor no exercício ${dor.exercicio} no treino de ${fmtDayMonth(dor.at)}. Como está? Me conta que a gente ajusta.`
+      : `Oi, ${first}! Vi que você marcou dor num treino. Como está? Me conta que a gente ajusta.`;
+  }
   if (reason === "questionario_pendente") return `Oi, ${first}! Conseguiu ver o questionário? Se parou no meio, é só abrir o link de novo.`;
   if (reason === "ficha_vencendo") return `Oi, ${first}! Sua ficha ${expiresIn(daysLeft)}. Já estou preparando a próxima. Quer mudar alguma coisa?`;
   return `Oi, ${first}! Tudo certo por aí? Faz uns dias que não chega treino seu. Se treinou, me manda pelo app; se travou, me conta que a gente ajusta.`;
@@ -154,10 +202,11 @@ export function contactMessage(reason: ContactReason, name: string, daysLeft = 0
  */
 export function reasonLabel(
   reason: ContactReason,
-  s: { lastSessionAt: string | null; daysLeft?: number; daysWithoutNews?: number; pedidoDias?: number },
+  s: { lastSessionAt: string | null; daysLeft?: number; daysWithoutNews?: number; pedidoDias?: number; dor?: DorRecente | null },
   mode: "local" | "supabase",
   now = new Date(),
 ): string {
+  if (reason === "dor_marcada") return s.dor ? dorLabel(s.dor) : "Dor marcada num treino recente";
   if (reason === "questionario_pendente") {
     // Sem os dias, não inventa um número.
     const n = s.pedidoDias;
@@ -172,15 +221,18 @@ export function reasonLabel(
  * Pendência do cartão de /alunos, na ordem de prioridade (U4 §3.2). "treino_novo" e a fila por motivo entram
  * com a U4b; a prioridade 0 fica reservada aos estados de segurança do questionário.
  */
-export type AttentionReason = "sem_ficha" | "sem_noticias" | "ficha_vencida" | "ficha_vencendo";
-export const ATTENTION_ORDER: readonly AttentionReason[] = ["sem_ficha", "sem_noticias", "ficha_vencida", "ficha_vencendo"];
+export type AttentionReason = "sem_ficha" | "dor_marcada" | "sem_noticias" | "ficha_vencida" | "ficha_vencendo";
+/** Rodada 4 (R4-12 b): "dor_marcada" logo depois de "sem_ficha". */
+export const ATTENTION_ORDER: readonly AttentionReason[] = ["sem_ficha", "dor_marcada", "sem_noticias", "ficha_vencida", "ficha_vencendo"];
 
 /**
  * A pendência mais forte do aluno, ou null. Sem ficha bloqueia todo o resto e nunca vira "sem notícias";
- * `quiet` já deve contar a partir de newsSince (vínculo ou ficha).
+ * `quiet` já deve contar a partir de newsSince (vínculo ou ficha). `dor` (rodada 4): dor marcada num treino recente
+ * (`dorRecente`); sem o campo, o resultado de antes.
  */
-export function topReason(i: { hasProgram: boolean; quiet: boolean; validity: Pick<Validity, "state"> | null }): AttentionReason | null {
+export function topReason(i: { hasProgram: boolean; quiet: boolean; validity: Pick<Validity, "state"> | null; dor?: boolean }): AttentionReason | null {
   if (!i.hasProgram) return "sem_ficha";
+  if (i.dor) return "dor_marcada";
   if (i.quiet) return "sem_noticias";
   if (i.validity?.state === "expired") return "ficha_vencida";
   if (i.validity?.state === "soon") return "ficha_vencendo";
@@ -199,13 +251,15 @@ export function fichaStateText(validity: Pick<Validity, "label">): string {
  */
 export function pendingText(
   reason: AttentionReason,
-  s: { lastSessionAt: string | null; daysWithoutNews?: number; validity?: Pick<Validity, "label"> | null },
+  s: { lastSessionAt: string | null; daysWithoutNews?: number; validity?: Pick<Validity, "label"> | null; dor?: DorRecente | null },
   mode: "local" | "supabase",
   now = new Date(),
 ): string {
   switch (reason) {
     case "sem_ficha":
       return "Sem ficha ativa";
+    case "dor_marcada":
+      return s.dor ? dorLabel(s.dor) : "Dor marcada num treino recente";
     case "sem_noticias":
       return newsLabel(s.lastSessionAt, mode, now, { daysWithoutNews: s.daysWithoutNews });
     case "ficha_vencida":
@@ -238,6 +292,23 @@ export function programLine(i: ProgramLineInput): { state: string | null; name: 
   const warn = v !== null && (v.state === "soon" || v.state === "expired");
   const pendingIsProgram = i.top === "ficha_vencida" || i.top === "ficha_vencendo";
   return { state: warn && !pendingIsProgram ? fichaStateText(v) : null, name: i.programName };
+}
+
+/**
+ * Linha do cartão quando o último treino recebido foi parcial (R4-12 a): "Último treino parcial (1 de 24)". Desempate na
+ * ordem da lista, nunca motivo de "Chamar". null sem parcial.
+ */
+export function ultimoParcialTexto(p: { feitas: number; planejadas: number } | null | undefined): string | null {
+  if (!p || !Number.isFinite(p.feitas) || !Number.isFinite(p.planejadas) || p.planejadas <= 0) return null;
+  return `Último treino parcial (${p.feitas} de ${p.planejadas})`;
+}
+
+/**
+ * Urgência do aluno na lista de /alunos (maior primeiro; quem tem motivo de "Chamar" vem antes, na tela). Sem ficha 4;
+ * dor recente 3 (R4-12 b); ficha vencida 3, vencendo 1; sem notícias 2; último treino parcial 1, só desempate (R4-12 a).
+ */
+export function urgenciaDoAluno(i: { hasProgram: boolean; validity: Pick<Validity, "state"> | null; quiet: boolean; dor?: boolean; ultimoParcial?: boolean }): number {
+  return (i.hasProgram ? 0 : 4) + (i.dor ? 3 : 0) + (i.validity?.state === "expired" ? 3 : i.validity?.state === "soon" ? 1 : 0) + (i.quiet ? 2 : 0) + (i.ultimoParcial ? 1 : 0);
 }
 
 /** A partir de quantas linhas (exemplos incluídos) a busca aparece em /alunos. */

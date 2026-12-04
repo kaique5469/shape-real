@@ -10,7 +10,7 @@ import { ActionSheet, Alert, Button, Dialog, Field, IconButton, Input, Skeleton,
 import { useApp } from "@/lib/app-context";
 import { UNIT_LABEL, getExercise, unitOf } from "@/lib/domain/exercises";
 import { firstName, fmtRest } from "@/lib/domain/format";
-import { fmtScheme } from "@/lib/domain/format-scheme";
+import { colunaDasReps, fmtScheme } from "@/lib/domain/format-scheme";
 import { TECHNIQUE_LABEL } from "@/lib/domain/tecnicas";
 import { uid } from "@/lib/domain/ids";
 import {
@@ -21,12 +21,16 @@ import {
   firstOfWeek,
   firstRecordSet,
   fmtMark,
+  isPainSuggestion,
   lastPerformance,
+  lastPerformanceWithDate,
   priorSets,
   recordFlags,
   recordSetOf,
+  textoTipoRecorde,
   volumeDaSessao,
   weekStreak,
+  type DatedPerformance,
   type LoadSuggestion,
 } from "@/lib/domain/progression";
 import {
@@ -54,6 +58,7 @@ import {
   canSwap,
   dissolvedNote,
   exerciseWork,
+  falarComNaDor,
   isLinkDissolved,
   lastSetHint,
   linhaDaSugestao,
@@ -74,11 +79,14 @@ import {
   summaryTitle,
   swapCopy,
   swapOrigin,
+  textoResumoNaoCoube,
+  textoUltimaVez,
+  type ParteDoResumo,
   type VerticalBand,
 } from "@/lib/domain/session-flow";
 import type { ExerciseLog, Program, Session, SetLog, Unit } from "@/lib/domain/types";
 import { reportError, track, type WorkoutCompletedExtra } from "@/lib/analytics";
-import { fmtNum, selectAllSoon, useKeepFocusedRowVisible } from "@/lib/hooks";
+import { coachContact, fmtNum, selectAllSoon, useKeepFocusedRowVisible } from "@/lib/hooks";
 import {
   addedLog,
   buildDraft,
@@ -91,12 +99,14 @@ import {
   marcarDorNoRascunho,
   marcarRetomado,
   parseDraft,
+  RASCUNHO_NAO_COUBE,
   restDelayBand,
   resumeOpenUid,
   saveDraft,
   splitCompareLine,
   suggestionEdit,
   swapInDraft,
+  textoSairDoTreino,
   tween,
   unmarkBand,
   type WorkoutDraft,
@@ -142,7 +152,7 @@ function readStorage(key: string): string | null {
 }
 
 function Sessao() {
-  const { user, repo } = useApp();
+  const { user, repo, returnTo } = useApp();
   const router = useRouter();
   const params = useSearchParams();
   const programId = params.get("p");
@@ -166,6 +176,10 @@ function Sessao() {
   const [summary, setSummary] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmExit, setConfirmExit] = useState(false);
+  // R4-03 (1): a última gravação do rascunho deu certo? false = o treino está só na tela (linha fixa no rodapé e o diálogo
+  // de sair diz o que se perde). Só muda o estado quando o resultado muda: o efeito que grava roda a cada série.
+  const [rascunhoGravado, setRascunhoGravado] = useState(true);
+  const gravadoRef = useRef(true);
   // Diálogos do "Finalizar": a contagem fica guardada enquanto o diálogo fecha (sem piscar "null séries").
   const [pendingAsk, setPendingAsk] = useState({ open: false, count: 0 });
   const [filledAsk, setFilledAsk] = useState({ open: false, count: 0 });
@@ -305,7 +319,11 @@ function Sessao() {
   // Salva rascunho (com o descanso em andamento, o exercício aberto e o relógio) a cada alteração: sobrevive a
   // recarregar a página ou fechar o app, e a retomada volta no mesmo exercício.
   useEffect(() => {
-    if (draft && user && !summary) saveDraft(user.id, { ...draft, openUid: open ?? undefined, tempo: tempo.current }, rest);
+    if (!draft || !user || summary) return;
+    const ok = saveDraft(user.id, { ...draft, openUid: open ?? undefined, tempo: tempo.current }, rest);
+    if (ok === gravadoRef.current) return;
+    gravadoRef.current = ok;
+    setRascunhoGravado(ok);
   }, [draft, rest, user, summary, open]);
 
   // Relógio (cronômetro do treino + descanso). Na volta de outro app, atualiza na hora em vez de esperar o próximo tique.
@@ -645,6 +663,9 @@ function Sessao() {
 
   const origin = swapOrigin(program, user?.id ?? "");
   const fromProgram = origin !== "livre";
+  // R4-01 b: WhatsApp do personal de link (só com telefone) para "Falar com {primeiro}" junto da dor. Nunca em "Ver como
+  // aluno" (quem está vendo é o próprio personal).
+  const contato = useMemo(() => coachContact(user?.remoteCoach && !returnTo ? user.remoteCoach : null, null), [user?.remoteCoach, returnTo]);
 
   /** Foco de volta no ⋯ do exercício (a folha de ações já fechou; o diálogo nativo devolveria a um botão que sumiu). */
   const focusMore = (logUid: string) => requestAnimationFrame(() => document.getElementById(moreId(logUid))?.focus());
@@ -953,7 +974,8 @@ function Sessao() {
             open={open === log.uid}
             onToggle={() => setOpen(open === log.uid ? null : log.uid)}
             suggestion={draft.suggestions[log.uid]}
-            last={lastPerformance(history, log.exerciseId)}
+            last={lastPerformanceWithDate(history, log.exerciseId)}
+            falarCom={falarComNaDor({ dorAgora: log.pain === true, dorDaUltimaVez: isPainSuggestion(draft.suggestions[log.uid]), contato })}
             recordAt={recordAt[log.uid] ?? -1}
             link={links[log.uid] ? { pos: links[log.uid]!.pos, size: links[log.uid]!.members.length, partner: draft.session.exercises.find((e) => e.uid === links[log.uid]!.members[links[log.uid]!.pos === links[log.uid]!.members.length - 1 ? links[log.uid]!.pos - 1 : links[log.uid]!.pos + 1])?.name ?? "" } : undefined}
             dissolved={draft.links && isLinkDissolved(log.uid, draft.session.exercises, draft.links) ? { label: linkLabel(log.planned?.technique, true), note: dissolvedNote(log.uid, draft.links) } : undefined}
@@ -1110,6 +1132,16 @@ function Sessao() {
               </Button>
             ) : null}
           </div>
+          {/* R4-03 (1): o rascunho não coube no aparelho. Região viva sempre montada (anunciada ao aparecer); some sozinha
+              quando uma gravação seguinte der certo. Nunca "salvo", nem mandar finalizar para salvar (finalizar também grava). */}
+          <div role="status">
+            {!rascunhoGravado ? (
+              <p className="mb-2 flex items-start gap-2 rounded-[6px] border border-warn-line bg-warn-surface px-3 py-2 text-sm leading-snug text-iron">
+                <TriangleAlert className="mt-0.5 size-4 shrink-0 text-warn-ink" aria-hidden />
+                {RASCUNHO_NAO_COUBE}
+              </p>
+            ) : null}
+          </div>
           {error ? (
             <Alert tone="error" className="mb-2">
               {error}
@@ -1126,6 +1158,7 @@ function Sessao() {
         title={swapUid ? swapCopy(origin).label : "Adicionar exercício"}
         hint={swapUid ? swapCopy(origin).hint : null}
         focarBusca={false}
+        grupoInicial={swapUid ? (getExercise(draft.session.exercises.find((x) => x.uid === swapUid)?.exerciseId ?? "")?.group ?? null) : null}
         onClose={() => {
           setPicker(false);
           setSwapUid(null);
@@ -1136,7 +1169,11 @@ function Sessao() {
             // Troca só neste treino (aparelho ocupado): mesmo registro (uid), a ficha não muda (swapInDraft).
             const target = swapUid;
             const cur = draft.session.exercises.find((x) => x.uid === target);
-            setDraft((d) => (d ? swapInDraft(d, target, e, history) : d));
+            // R4-10: a troca fica registrada (`trocadoDe`) quando o exercício que sai é da ficha deste dia; adicionado na
+            // hora ou treino livre, não (não há "no lugar de" para o personal ver). Nenhum nome vai para a medição.
+            const origemId = cur?.trocadoDe?.exerciseId ?? cur?.exerciseId;
+            const registrar = Boolean(origemId && program?.days.find((d) => d.key === draft.session.dayKey)?.exercises.some((p) => p.exerciseId === origemId));
+            setDraft((d) => (d ? swapInDraft(d, target, e, history, { registrar }) : d));
             forgetSets(target);
             setSwapUid(null);
             tally.current.trocas++;
@@ -1252,13 +1289,14 @@ function Sessao() {
       </Dialog>
 
       <Dialog open={confirmExit} onClose={() => setConfirmExit(false)} title="Sair do treino?">
-        <p className="text-[0.9375rem] text-steel">Seu progresso fica salvo neste aparelho: ele aparece em Hoje para você continuar depois. Ou descarte este treino.</p>
+        {/* R4-03 (1): "salvo" só com o rascunho gravado; sem, o que se perde ao sair (e o botão não promete "depois"). */}
+        <p className="text-[0.9375rem] text-steel">{textoSairDoTreino(rascunhoGravado)}</p>
         <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
           <Button variant="danger" onClick={discard} icon={<Trash2 className="size-4" />}>
             Descartar treino
           </Button>
           <Button variant="secondary" onClick={() => router.push("/hoje")}>
-            Sair e continuar depois
+            {rascunhoGravado ? "Sair e continuar depois" : "Sair mesmo assim"}
           </Button>
           <Button onClick={() => setConfirmExit(false)}>Voltar ao treino</Button>
         </div>
@@ -1280,7 +1318,10 @@ interface BlockProps {
   open: boolean;
   onToggle: () => void;
   suggestion?: LoadSuggestion;
-  last: ExerciseLog | null;
+  /** Último registro do exercício com a data do treino (R4-11 a: "Última vez (12/11): …"). */
+  last: DatedPerformance | null;
+  /** R4-01 b: "Falar com {primeiro}" (WhatsApp do personal) abaixo da linha da dor; null sem dor, sem telefone ou em "Ver como aluno". */
+  falarCom: { href: string; texto: string } | null;
   /** Índice da 1ª série recorde deste registro na sessão (✓ verde com o selo do troféu), ou -1. */
   recordAt: number;
   link?: { pos: number; size: number; partner: string };
@@ -1307,7 +1348,7 @@ interface BlockProps {
 
 const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
-function ExerciseBlock({ index, log, open, onToggle, suggestion, last, recordAt, link, dissolved, hold, onHoldStart, onHoldStop, swapLabel, swappable, onSwap, onSwapBlocked, onMore, onSet, onDone, onAddSet, onNotes, onPain }: BlockProps) {
+function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated, falarCom, recordAt, link, dissolved, hold, onHoldStart, onHoldStop, swapLabel, swappable, onSwap, onSwapBlocked, onMore, onSet, onDone, onAddSet, onNotes, onPain }: BlockProps) {
   const ex = getExercise(log.exerciseId);
   const unit: Unit = log.unit ?? unitOf(log.exerciseId);
   const doneCount = log.sets.filter((s) => s.done).length;
@@ -1332,7 +1373,8 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last, recordAt,
   // Linha acima das séries (C1, R4-01 a): com "Senti dor" marcado agora, nenhum texto de carga; desmarcar volta ao de antes.
   // As séries não feitas com a carga pré-preenchida ficam vazias no mesmo toque (marcarDorNoRascunho, no onPain).
   const linha = linhaDaSugestao(suggestion, { dorAgora: pain, unit });
-  const fmtSet = (s: SetLog) => (unit === "reps" ? (s.loadKg ? `${fmtNum(s.loadKg)}×${s.reps}` : `${s.reps}`) : `${s.loadKg ? `${fmtNum(s.loadKg)} kg · ` : ""}${s.reps} ${UNIT_LABEL[unit].short}`);
+  // O registro em si (reps assumidas ao marcar sem digitar) e a linha "Última vez (dd/mm): 80 kg × 8, 8" (R4-11 a).
+  const last = lastDated?.log ?? null;
   // Nota da troca bloqueada: aparece no toque e some quando o exercício fecha ou a troca volta a valer.
   const [blockedNote, setBlockedNote] = useState(false);
   const showBlocked = blockedNote && open && !swappable;
@@ -1381,7 +1423,7 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last, recordAt,
 
           {/* Acima das séries, só o que decide a carga: "Última vez" e a sugestão. Dica e descanso ficam embaixo. */}
           <div className="space-y-1 text-sm">
-            <p className="num text-steel">Última vez: {last && completedSets(last).length ? completedSets(last).map(fmtSet).join(" · ") : "primeiro registro"}</p>
+            <p className="num text-steel">{textoUltimaVez(lastDated, { exerciseId: log.exerciseId, unit })}</p>
             {/* Sugestão de aumento em preto com a seta de alta: o troféu fica só para o recorde, depois que acontece. Dor
                 marcada da última vez (R3-7) ou agora (C1): o aviso sem sugestão de carga, com o ícone de informação. */}
             {linha ? (
@@ -1390,12 +1432,25 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last, recordAt,
                 {linha.texto}
               </p>
             ) : null}
+            {/* R4-01 b: com dor (agora ou da última vez) e o WhatsApp do personal, o contato logo abaixo. Sem track() e
+                com `ph-no-capture`: o toque é derivado de dor e não sai do aparelho. 44 px de altura. */}
+            {falarCom ? (
+              <a
+                href={falarCom.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ph-no-capture -mx-1 inline-flex min-h-11 min-w-11 items-center rounded px-1 font-semibold text-iron underline underline-offset-4"
+              >
+                {falarCom.texto}
+              </a>
+            ) : null}
           </div>
 
           <div className={cx("mt-3 grid gap-1.5", cols)}>
             <span className="col-head text-steel">#</span>
             {showLoad ? <span className="col-head truncate text-steel">{optionalLoad ? "Extra (kg)" : "Carga (kg)"}</span> : null}
-            <span className="col-head text-steel">{UNIT_LABEL[unit].column}</span>
+            {/* R4-11 b: unilateral diz "Reps (cada lado)"; o cabeçalho quebra em 2 linhas em vez de vazar. */}
+            <span className="col-head leading-tight text-steel">{colunaDasReps(log.exerciseId, unit)}</span>
             <span className="col-head text-center text-steel">Feito</span>
           </div>
           <ol className="mt-1.5 space-y-2">
@@ -1713,6 +1768,10 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
   const chain = useRef<Promise<unknown>>(Promise.resolve());
   const noteTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const feelingTracked = useRef(false);
+  // R4-03 (2): o que não coube na última gravação do resumo (null = tudo gravado). A ref acompanha para o "Concluir".
+  const [naoCoube, setNaoCoube] = useState<ParteDoResumo | null>(null);
+  const naoCoubeRef = useRef<ParteDoResumo | null>(null);
+  const retryBtn = useRef<HTMLButtonElement>(null);
   // "{feitas} de {planejadas} séries · {min} min ativos" (R3-4): minutos e completude pelas regras únicas, nunca fim −
   // início nem `sets.length`; sem `plannedSets` (rascunho antigo), só as feitas.
   const dur = duracaoDoTreino(cur);
@@ -1727,21 +1786,42 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
   const coach = user?.remoteCoach && !returnTo ? user.remoteCoach : null;
   const coachFirst = coach ? firstName(coach.name) || "seu personal" : "";
 
-  /** Grava sentimento e anotação já (o treino em si já está salvo): fechar o app no resumo não perde nada. */
-  const persist = useCallback(() => {
-    if (noteTimer.current) {
-      clearTimeout(noteTimer.current);
-      noteTimer.current = null;
-    }
-    const s: Session = { ...resumoParaGuardar(latest.current.session), feeling: latest.current.feeling, note: latest.current.note || undefined };
-    chain.current = chain.current.then(() => repo.saveSession(s)).catch((e) => reportError(e, "treino:salvar-resumo"));
-    return chain.current;
-  }, [repo]);
+  /**
+   * Grava sentimento e anotação já (o treino em si já está salvo): fechar o app no resumo não perde nada. R4-03 (2): a
+   * falha deixa de ficar só no reportError (mesmo `where`): o resumo diz o que não foi salvo (`parte`) e oferece "Tentar
+   * de novo". Cada gravação leva o resumo inteiro, então uma que dá certo tira o aviso. `parte` null (gravar de novo no
+   * envio, sem mudança na tela): uma falha não cria aviso, só mantém o que já estava.
+   */
+  const persist = useCallback(
+    (parte: ParteDoResumo | null) => {
+      if (noteTimer.current) {
+        clearTimeout(noteTimer.current);
+        noteTimer.current = null;
+      }
+      const s: Session = { ...resumoParaGuardar(latest.current.session), feeling: latest.current.feeling, note: latest.current.note || undefined };
+      chain.current = chain.current
+        .then(() => repo.saveSession(s))
+        .then(
+          () => {
+            naoCoubeRef.current = null;
+            setNaoCoube(null);
+          },
+          (e) => {
+            reportError(e, "treino:salvar-resumo");
+            if (!parte) return;
+            naoCoubeRef.current = parte;
+            setNaoCoube(parte);
+          },
+        );
+      return chain.current;
+    },
+    [repo],
+  );
 
   // Anotação ainda no debounce: grava ao sair do app (iOS pode matar a PWA em segundo plano) ou ao sair da tela.
   useEffect(() => {
     const flush = () => {
-      if (noteTimer.current) void persist();
+      if (noteTimer.current) void persist("anotacao");
     };
     const onHide = () => {
       if (document.visibilityState === "hidden") flush();
@@ -1758,7 +1838,7 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
   const chooseFeeling = (v: NonNullable<Session["feeling"]>) => {
     latest.current.feeling = v;
     setFeeling(v);
-    void persist();
+    void persist("sentimento");
     if (!feelingTracked.current) {
       feelingTracked.current = true;
       track("session_feature_used", { feature: "sentimento_salvo" });
@@ -1771,7 +1851,7 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
     if (noteTimer.current) clearTimeout(noteTimer.current);
     noteTimer.current = setTimeout(() => {
       noteTimer.current = null;
-      void persist();
+      void persist("anotacao");
     }, 600);
   };
 
@@ -1780,7 +1860,7 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
     const next = marcarDor(latest.current.session, logUid, on);
     latest.current.session = next;
     setCur(next);
-    void persist();
+    void persist("dor");
   };
 
   const openMinAsk = () => setMinAsk({ open: true, text: dur ? String(dur.min) : "", error: "" });
@@ -1795,13 +1875,23 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
     latest.current.session = next;
     setCur(next);
     setMinAsk((a) => ({ ...a, open: false }));
-    void persist();
+    void persist("minutos");
   };
 
+  /**
+   * "Concluir": espera as gravações. Se uma falhou agora (o aviso ainda não estava na tela), fica no resumo para a pessoa
+   * ver o que não foi salvo; com o aviso já visto, um novo toque sai (o treino em si está salvo, nada prende a pessoa).
+   */
   const conclude = async () => {
+    const jaVisto = naoCoubeRef.current !== null;
     setSaving(true);
-    if (noteTimer.current) void persist();
+    if (noteTimer.current) void persist("anotacao");
     await chain.current;
+    if (naoCoubeRef.current !== null && !jaVisto) {
+      setSaving(false);
+      requestAnimationFrame(() => retryBtn.current?.focus());
+      return;
+    }
     onDone();
   };
 
@@ -1858,16 +1948,27 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
         {session.prs.length ? (
           <ul className="mt-5 space-y-2">
             {session.prs.map((id, i) => {
-              // A série que bateu a marca (não a mais pesada), com reps ou segundos no peso corporal.
+              // A série que bateu a marca (não a mais pesada), com reps ou segundos no peso corporal, e por que ela é
+              // recorde (R4-11 c): "mais carga", "mais reps com 60 kg" ou "força estimada" (só o 1RM estimado subiu).
               const hit = recordSetOf(session, history, id);
               const log = hit?.log ?? session.exercises.find((e) => e.exerciseId === id);
               const set = hit?.set ?? (log ? completedSets(log).reduce((b, s) => ((s.loadKg ?? 0) > (b.loadKg ?? 0) ? s : b), completedSets(log)[0]!) : null);
+              const tipo = hit ? textoTipoRecorde(hit.kind, hit.set, hit.log.exerciseId, hit.log.unit) : null;
               return (
                 <li key={id} data-record className="flex animate-stamp items-center gap-3 rounded-[8px] bg-record px-4 py-3 text-on-record" style={{ animationDelay: `${i * 120}ms` }}>
                   <Trophy className="size-5 shrink-0" aria-hidden />
                   <span className="sr-only">Recorde: </span>
                   <span className="min-w-0 flex-1 truncate font-bold">{log?.name}</span>
-                  <span className="num shrink-0 font-bold">{log && set ? fmtMark(set, log.exerciseId, log.unit) : ""}</span>
+                  {/* A marca nunca trunca; o tipo vem embaixo, menor, para caber a 320 px. */}
+                  <span className="num shrink-0 text-right font-bold">
+                    {log && set ? fmtMark(set, log.exerciseId, log.unit) : ""}
+                    {tipo ? (
+                      <span className="block text-xs font-semibold">
+                        <span className="sr-only">, </span>
+                        {tipo}
+                      </span>
+                    ) : null}
+                  </span>
                 </li>
               );
             })}
@@ -1954,6 +2055,19 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
         </details>
         <div role="status">{painNames.length ? <p className="mt-2 text-sm text-chalk/80">{painSummaryNote(painNames, coach ? coachFirst : null)}</p> : null}</div>
 
+        {/* R4-03 (2): gravação do resumo que falhou. Caixa clara sobre o fundo escuro (data-surface="light": anel de foco
+            azul). `ph-no-capture`: o texto pode falar da marca de dor. Some quando uma gravação seguinte dá certo. */}
+        {naoCoube ? (
+          <div data-surface="light" className="ph-no-capture mt-4">
+            <Alert tone="error">
+              <p>{textoResumoNaoCoube(naoCoube, mode)}</p>
+              <Button ref={retryBtn} size="md" variant="secondary" className="mt-2" onClick={() => void persist(naoCoube)}>
+                Tentar de novo
+              </Button>
+            </Alert>
+          </div>
+        ) : null}
+
         {/* Um só botão principal, sempre visível: com personal, "Enviar para …"; sozinho, "Concluir". */}
         <div className="sticky bottom-0 -mx-5 mt-5 border-t border-white/10 bg-iron px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
           {coach ? (
@@ -1975,7 +2089,7 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
                 label={sent ? `Enviar de novo para ${coachFirst}` : `Enviar para ${coachFirst}`}
                 className={sent ? "mt-1 w-full !text-chalk/85 underline underline-offset-4 hover:!bg-white/10" : "w-full"}
                 onSent={(via, at) => {
-                  void persist();
+                  void persist(null);
                   setSent({ via, at });
                 }}
               />

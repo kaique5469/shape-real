@@ -1,6 +1,6 @@
 import type { Food } from "@/lib/domain/foods";
-import { sessionsThisWeek, weeklyGoal } from "@/lib/domain/attention";
-import { parciaisNaSemana } from "@/lib/domain/completude";
+import { dorRecente, sessionsThisWeek, weeklyGoal } from "@/lib/domain/attention";
+import { completude, parciaisNaSemana } from "@/lib/domain/completude";
 import type {
   BodyMetric,
   DietPlan,
@@ -132,5 +132,16 @@ export function summarizeStudent(
     sessionsWeek: sessionsThisWeek(sessions.map((s) => s.startedAt), now),
     weeklyGoal: weeklyGoal(active?.daysPerWeek, profile.daysPerWeek),
     partialWeek: parciaisNaSemana(sessions, now),
+    // Rodada 4 (R4-12): o último treino recebido foi parcial (desempate na lista, nunca motivo de "Chamar") e a dor
+    // marcada nos últimos 14 dias que nenhum treino mais novo desfez (pendência e motivo de mensagem).
+    ultimoParcial: ultimoParcial(sorted[0]),
+    dorRecente: dorRecente(sessions, now),
   };
+}
+
+/** Séries feitas e planejadas do treino, só quando ele é "parcial" (abaixo de metade das planejadas); senão null. */
+function ultimoParcial(s: Session | undefined): { feitas: number; planejadas: number } | null {
+  if (!s) return null;
+  const c = completude(s);
+  return c.parcial && c.planejadas !== null ? { feitas: c.feitas, planejadas: c.planejadas } : null;
 }

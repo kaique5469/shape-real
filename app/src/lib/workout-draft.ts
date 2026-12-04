@@ -240,9 +240,20 @@ export function addedLog(pick: Pick<Exercise, "id" | "name" | "compound">, histo
  * ficha não muda.
  * Devolve o mesmo rascunho se o registro não existir.
  */
-export function swapInDraft(draft: WorkoutDraft, targetUid: string, pick: Pick<Exercise, "id" | "name" | "compound">, history: Session[]): WorkoutDraft {
+export function swapInDraft(
+  draft: WorkoutDraft,
+  targetUid: string,
+  pick: Pick<Exercise, "id" | "name" | "compound">,
+  history: Session[],
+  opts: { registrar?: boolean } = {},
+): WorkoutDraft {
   const cur = draft.session.exercises.find((x) => x.uid === targetUid);
   if (!cur) return draft;
+  // R4-10: o exercício da ficha que saiu vai em `trocadoDe` (o personal vê "X (no lugar de Y)"). Numa segunda troca
+  // continua o original da ficha; voltar a ele apaga a marca. `registrar: false` (quem chama sabe: treino livre, ou
+  // exercício adicionado na hora, que não estava na ficha): troca sem marca, como antes.
+  const original = cur.trocadoDe ?? (opts.registrar === false ? undefined : { exerciseId: cur.exerciseId, name: cur.name });
+  const trocadoDe = original && original.exerciseId !== pick.id ? { exerciseId: original.exerciseId, name: original.name } : undefined;
   const unit = unitOf(pick.id);
   const sameUnit = (cur.unit ?? "reps") === unit;
   const planned = sameUnit && cur.planned ? { ...cur.planned, loadKg: null, notes: undefined } : { ...defaultPlan(pick), technique: cur.planned?.technique };
@@ -262,8 +273,10 @@ export function swapInDraft(draft: WorkoutDraft, targetUid: string, pick: Pick<E
       exercises: draft.session.exercises.map((x) => {
         if (x.uid !== targetUid) return x;
         // "Senti dor" era do exercício que saiu: não passa para o substituto (R3-7).
-        const { pain: _pain, ...rest } = x;
-        return { ...rest, exerciseId: pick.id, name: pick.name, unit, planned, sets: Array.from({ length }, () => ({ loadKg: load, reps: null, done: false })) };
+        const { pain: _pain, trocadoDe: _antes, ...rest } = x;
+        const out: ExerciseLog = { ...rest, exerciseId: pick.id, name: pick.name, unit, planned, sets: Array.from({ length }, () => ({ loadKg: load, reps: null, done: false })) };
+        if (trocadoDe) out.trocadoDe = trocadoDe;
+        return out;
       }),
     },
   };
@@ -297,14 +310,32 @@ export function marcarDorNoRascunho(draft: WorkoutDraft, logUid: string, pain: b
   return { ...draft, session: { ...session, exercises: session.exercises.map((e) => (e.uid === logUid ? { ...e, sets } : e)) } };
 }
 
-/** Grava o rascunho com o descanso atual (null = sem descanso). Nunca lança (modo privado, cota cheia). */
-export function saveDraft(userId: string, draft: WorkoutDraft, rest: RestTimer | null): void {
+/**
+ * Grava o rascunho com o descanso atual (null = sem descanso). Nunca lança (modo privado, cota cheia). Rodada 4
+ * (R4-03 1): devolve se gravou. false = o treino está só na tela (a sessão avisa e o diálogo de sair não diz "salvo").
+ */
+export function saveDraft(userId: string, draft: WorkoutDraft, rest: RestTimer | null): boolean {
   try {
     // `rest: undefined` some do JSON: sem descanso, o campo não é gravado.
     localStorage.setItem(draftKey(userId), JSON.stringify({ ...draft, rest: rest ?? undefined }));
+    return true;
   } catch {
     /* sem armazenamento: o treino continua na tela */
+    return false;
   }
+}
+
+/**
+ * Rascunho que não coube (R4-03 1): linha fixa no treino. Não diz "Finalize para salvar": perto da cota, finalizar
+ * também grava e pode falhar (aí a tela de sempre mostra o erro e as séries continuam na tela).
+ */
+export const RASCUNHO_NAO_COUBE = "Este treino não coube no espaço do app neste aparelho e está só nesta tela: se o app fechar, ele se perde.";
+
+/** Corpo do diálogo "Sair do treino?": com o rascunho gravado, o texto de sempre; sem, o que se perde ao sair. */
+export function textoSairDoTreino(gravado: boolean): string {
+  return gravado
+    ? "Seu progresso fica salvo neste aparelho: ele aparece em Hoje para você continuar depois. Ou descarte este treino."
+    : "Se sair agora, as séries deste treino se perdem.";
 }
 
 export interface DraftInfo {

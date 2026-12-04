@@ -5,7 +5,7 @@ import { Check, Copy, Loader2, MessageCircle, X } from "lucide-react";
 import { DeliveryLine, StatusRegion } from "@/components/delivery-status";
 import { Alert, Button, IconButton, cx } from "@/components/ui";
 import type { FichaLinkWhere } from "@/lib/analytics";
-import { prepStatusText, type DeliveryIcon, type PrepVia } from "@/lib/domain/delivery";
+import { prepStatusText, TEXTO_REGISTRO_FICHA_FALHOU, type DeliveryIcon, type PrepVia } from "@/lib/domain/delivery";
 import { firstName, waLink } from "@/lib/domain/format";
 import type { Profile } from "@/lib/domain/types";
 import { useFichaLink } from "@/lib/use-ficha-link";
@@ -103,6 +103,9 @@ export function PostSaveBar({
  * hook, sem gravar nada na ficha) e mostra o que o aparelho viu ("Envio iniciado às 14:02…"), nunca que chegou.
  * `compact` (barra depois de salvar): os dois numa linha, "Copiar" só com ícone abaixo de sm (nome acessível igual).
  * `status={false}`: quem chama mostra o estado do toque (a barra mostra na própria região viva).
+ * R4-03 (3): se o registro do envio não gravou (`toque.registrado === false`), `onSent` não é chamado (nada mudou no
+ * aparelho) e a linha de estado daqui diz TEXTO_REGISTRO_FICHA_FALHOU, também com `status={false}`: a barra nunca
+ * mostra "copiada às" sem o registro.
  */
 export function SendFichaLink({
   student,
@@ -131,8 +134,9 @@ export function SendFichaLink({
 
   function sent(via: PrepVia) {
     const t = aoEnviar(via);
-    if (t) onSent?.(t.via, t.at);
+    if (t?.registrado) onSent?.(t.via, t.at);
   }
+  const falhou = toque !== null && !toque.registrado;
 
   return (
     <div className={className}>
@@ -166,7 +170,13 @@ export function SendFichaLink({
         <CopyMessage text={ready ? estado!.texto : null} compact={compact} onCopied={() => sent("copy")} onFailed={setCopyFailed} />
       </div>
       {copyFailed ? <p className="mt-2 text-sm text-steel">Não consegui copiar automaticamente. Use “Enviar link no WhatsApp”.</p> : null}
-      {status ? <StatusRegion className="mt-2" text={toque ? prepStatusText(toque.via, toque.at, first, "personal") : null} icon={toque?.via === "copy" ? "copia" : "whatsapp"} /> : null}
+      {status ? (
+        <StatusRegion className="mt-2" text={toque ? (falhou ? TEXTO_REGISTRO_FICHA_FALHOU : prepStatusText(toque.via, toque.at, first, "personal")) : null} icon={falhou ? "pendente" : toque?.via === "copy" ? "copia" : "whatsapp"} />
+      ) : (
+        // Sem a linha de estado daqui (a barra mostra o toque na região dela), só a falha do registro aparece aqui: a
+        // região fica montada vazia (não ocupa espaço) para o leitor de tela anunciar quando o texto chegar.
+        <StatusRegion className="mt-2" text={falhou ? TEXTO_REGISTRO_FICHA_FALHOU : null} icon="pendente" />
+      )}
       {/* R3-17: o que vai no link e quem consegue ler, só com o link pronto. Também na barra compacta (correção da revisão:
           ela é o caminho principal do envio depois de salvar e esconde o painel que tinha o aviso), em letra menor. */}
       {ready && estado ? <p className={cx("text-steel", compact ? "mt-1.5 text-xs" : "mt-2 text-sm")}>{estado.aviso}</p> : null}

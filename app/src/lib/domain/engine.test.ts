@@ -940,7 +940,9 @@ describe("progressão: retorno após pausa", () => {
     const old = { sets: 5, repsMin: 5, repsMax: 5 };
     const changed = suggestNext(log([[100, 5], [100, 5], [100, 5], [100, 5], [100, 5]], "supino_reto_barra", old), { sets: 3, repsMin: 10, repsMax: 15 }, "supino_reto_barra", { lastAt: ago(30), now });
     expect(changed.kind).toBe("primeira");
-    expect(changed.text).toContain("faixa de repetições mudou");
+    // R4-07 a (rodada 4): a faixa continua vencendo; com 30 dias parado, a estimativa da faixa nova cai ~10% e o texto
+    // diz os dois motivos (antes: "A faixa de repetições mudou: comece com cerca de 72,5 kg e ajuste.").
+    expect(changed).toEqual({ kind: "primeira", loadKg: 65, text: "Faz 30 dias e a faixa mudou: comece com cerca de 65 kg e ajuste." });
     // Retorno ganha da guarda, mas parte da carga confiável (sem a série 140 e sem o topo suspeito).
     expect(suggestNext(log([[14, 12], [140, 12], [14, 12]], "elevacao_lateral"), lat, "elevacao_lateral", { lastAt: ago(20), now })).toMatchObject({ kind: "retorno", loadKg: 12 });
     const suspicious = suggestNext(log([[41, 10], [41, 10]]), range, "supino_reto_barra", { lastAt: ago(20), now, earlier: [log([[20, 10]])] });

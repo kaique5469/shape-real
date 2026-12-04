@@ -21,6 +21,7 @@ import { maskPhone } from "@/lib/domain/format";
 import { CREF_MAX, crefLooksValid, maskCref, normalizeCref } from "@/lib/domain/cref";
 import { consentConfirmed, consentFromCheckbox } from "@/lib/domain/transfer";
 import { makeBackup } from "@/lib/transfer-client";
+import { textoDoEspacoNaConta, useEspacoDoApp } from "@/lib/link-client";
 import { WorkStyleForm } from "@/components/work-style-form";
 import { evWorkStyleSet } from "@/lib/anamnese-events";
 import type { WorkStyle } from "@/lib/domain/anamnese-types";
@@ -77,6 +78,9 @@ export default function ContaPage() {
   const [wsMsg, setWsMsg] = useState<{ tone: "done" | "error"; text: string } | null>(null);
   useEffect(() => setJeitoLigado(questionarioLigado()), []);
   const showJeito = jeitoLigado && user!.role === "coach" && !returnTo;
+  // R4-02: espaço do app neste aparelho (modo local, qualquer papel), medido em ocioso; manda o `storage_band` (só a
+  // faixa, 1 vez por dia) fora da demonstração.
+  const espaco = useEspacoDoApp(mode === "local" && !returnTo, { registrar: !isDemo });
   // /conta?jeito=1 (cartão em /alunos): rola até o painel e põe o foco no título.
   useEffect(() => {
     if (!showJeito || new URLSearchParams(window.location.search).get("jeito") !== "1") return;
@@ -492,6 +496,12 @@ export default function ContaPage() {
                   <span>O arquivo tem respostas de saúde dos seus alunos. Guarde em um lugar só seu.</span>
                 </p>
               ) : null}
+              {/* R4-02 (1): quanto do espaço do app no navegador já está em uso (medido depois que a tela abriu). */}
+              {espaco !== null ? (
+                <p data-espaco className="num mb-2 text-[0.9375rem] font-semibold text-iron">
+                  {textoDoEspacoNaConta(espaco)}
+                </p>
+              ) : null}
               <p className="max-w-[60ch] text-[0.9375rem] text-steel">
                 {mode === "local"
                   ? `Tudo fica neste aparelho. A cópia junta num arquivo só ${user!.role === "coach" ? "seus alunos, " : ""}fichas, treinos, medidas e dieta, para levar a outro celular ou ao app instalado. Salve o arquivo no celular (no iPhone, em Arquivos) e toque em Restaurar. Fotos não entram na cópia.`
@@ -585,7 +595,9 @@ export default function ContaPage() {
 
       <Dialog open={del} onClose={() => setDel(false)} title={mode === "local" ? "Apagar dados deste aparelho?" : "Excluir conta?"}>
         <p className="text-[0.9375rem] text-steel">
-          Fichas, treinos, medidas, fotos e dieta serão apagados definitivamente. Se quiser guardar, faça a cópia de segurança antes. Digite <strong>APAGAR</strong> para confirmar.
+          Fichas, treinos, medidas, fotos e dieta serão apagados definitivamente. Se quiser guardar, faça a cópia de segurança antes.
+          {/* R4-14 b: apagar este aparelho não apaga o que já foi para o celular dos alunos. */}
+          {mode === "local" && user!.role === "coach" ? " O que você já mandou pelo WhatsApp fica com quem recebeu." : ""} Digite <strong>APAGAR</strong> para confirmar.
         </p>
         <Input value={delText} onChange={(e) => setDelText(e.target.value)} className="mt-3" aria-label="Digite APAGAR para confirmar" />
         <div className="mt-5 flex justify-end gap-2">

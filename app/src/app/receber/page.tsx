@@ -15,8 +15,10 @@ import { evAnamneseLinkOpened, evAnamneseReceived, evStudentCreatedExtra } from 
 import { localRepo, useApp } from "@/lib/app-context";
 import { applyAnamnese, conflicts, diffLimitacoes, limitacoesPedemConferencia } from "@/lib/domain/anamnese-ficha";
 import { ehExemplo, type Escolhas } from "@/lib/domain/anamnese-types";
-import { receivePreview, receiveResult, seriesText } from "@/lib/domain/delivery";
-import { firstName } from "@/lib/domain/format";
+import { dorNosEscondidos, listaDoReceber, receivePreview, receiveResult, seriesText, textoVerMais } from "@/lib/domain/delivery";
+import { faixaDeDias } from "@/lib/domain/faixas";
+import { firstName, nomeComTroca } from "@/lib/domain/format";
+import { avisoDoEspaco } from "@/lib/espaco";
 import { alvoInicialDoRetorno, retornoPedeConfirmacao, TEXTO_RETORNO_SEM_ALUNO, textoConfirmarOutroAluno, textoOutroPersonal } from "@/lib/domain/link-identity";
 import { completedSets } from "@/lib/domain/sets";
 import { packetProblem, parseRespostas, PROBLEMA_TEXTO } from "@/lib/domain/questionario-link";
@@ -37,7 +39,7 @@ import {
   type DecisoesRecepcao,
 } from "@/lib/questionario-receber";
 import { cameFromPaste, limparEndereco, packedFromHash, unpackData } from "@/lib/share-link";
-import { importTreinos, receivedFichaVersao } from "@/lib/link-client";
+import { importTreinos, receivedFichaVersao, textoDoAvisoDeEspaco, useEspacoDoApp } from "@/lib/link-client";
 import { hrefAluno } from "@/lib/rotas";
 
 /** Botão com nome no rótulo: a altura fixa (h-11/h-14) do Button vira mínima e o texto quebra sem vazar. */
@@ -623,6 +625,18 @@ function ReceberTreinos({
   const [noProfile, setNoProfile] = useState<boolean | null>(null);
   const deadEnd = useRef(false);
   const confirmacaoId = useId();
+  /** Quando o link abriu: a faixa de dias desde o treino mais recente (R4-06 e) conta até aqui. */
+  const abertoEm = useRef(new Date());
+  /** R4-16 a: a lista com mais treinos ("Ver mais N"). */
+  const [aberta, setAberta] = useState(false);
+  /** Depois de abrir a lista, o foco vai para o primeiro treino que apareceu. */
+  const primeiroNovo = useRef<HTMLLIElement>(null);
+  const focarNovo = useRef(false);
+  useEffect(() => {
+    if (!aberta || !focarNovo.current) return;
+    focarNovo.current = false;
+    primeiroNovo.current?.focus();
+  }, [aberta]);
 
   // Nenhum perfil neste navegador: no iPhone, quase sempre é o personal que usa o app da tela de início.
   useEffect(() => {
@@ -630,6 +644,9 @@ function ReceberTreinos({
   }, [ready, mode]);
 
   const showAppCard = ready && state === "pronto" && !done && iosBrowser && noProfile === true;
+  // R4-02: aviso do espaço do app (a partir de 70%) no painel do personal, medido depois que a tela abriu (fora do LCP).
+  const espaco = useEspacoDoApp(ready && state === "pronto" && mode === "local" && user?.role === "coach" && !returnTo);
+  const avisoEspaco = espaco === null ? null : avisoDoEspaco(espaco);
 
   // Beco sem saída: link que não abre, Safari do iPhone sem perfil, aparelho sem painel de personal ou sem alunos.
   useEffect(() => {
@@ -688,6 +705,10 @@ function ReceberTreinos({
       // personal: só com a confirmação explícita mostrada acima do botão (R3-1).
       const r = await importTreinos(packet, target, { coachId: user?.id, confirmedOther: pedeConfirmacao });
       const fichaVersao = await receivedFichaVersao(packet, target, user?.id).catch(() => "sem_info" as const);
+      // R4-06 e: só a faixa de dias ("0", "1", "2-3", "4-7", ">7") do treino mais recente do link até a abertura, nunca a
+      // data; data ilegível deixa a chave de fora.
+      const maisRecente = sessions[sessions.length - 1]?.startedAt;
+      const diasDesde = maisRecente ? faixaDeDias(maisRecente, abertoEm.current) : null;
       track("treinos_link_received", {
         sessions: packet.sessions.length,
         added: r.added,
@@ -697,6 +718,7 @@ function ReceberTreinos({
         ficha_versao: fichaVersao,
         via_paste: viaPaste,
         ios_browser: iosBrowser,
+        ...(diasDesde ? { dias_desde_treino: diasDesde } : {}),
       });
       setDone({ ...r, studentId: target });
     } catch (e) {
@@ -721,6 +743,13 @@ function ReceberTreinos({
   const inPanel = present && present.studentId === target ? present.ids : null;
   const preview = receivePreview(sessions.length, inPanel ? sessions.filter((s) => inPanel.has(s.id)).length : null, nameOf(target));
   const result = done ? receiveResult(done, nameOf(done.studentId)) : null;
+  // R4-16 a: os 8 mais recentes, "Ver mais N" até 20; a dor dos que ficam de fora aparece mesmo com a lista fechada.
+  const lista = listaDoReceber(sessions.length, aberta);
+  const mostrados = sessions.slice(sessions.length - lista.mostrar);
+  const escondidos = sessions.slice(0, sessions.length - lista.mostrar);
+  const dorEscondida = dorNosEscondidos(escondidos);
+  /** Quantos treinos o "Ver mais" acabou de acrescentar (os primeiros da lista aberta, os mais antigos). */
+  const novos = aberta ? Math.max(0, lista.mostrar - listaDoReceber(sessions.length, false).mostrar) : 0;
 
   return state === "lendo" || !ready ? (
     <div className="space-y-3" aria-busy="true">
@@ -761,8 +790,8 @@ function ReceberTreinos({
         {preview.line ? <p className="mt-1.5 text-steel">{preview.line}</p> : null}
       </div>
       <ul className="ruled rounded-[var(--radius-ficha)] border border-rule bg-paper text-[0.9375rem]">
-        {sessions.slice(-8).map((s) => (
-          <li key={s.id} className="flex items-center gap-3 px-4 py-2.5">
+        {mostrados.map((s, i) => (
+          <li key={s.id} ref={novos > 0 && i === 0 ? primeiroNovo : undefined} tabIndex={novos > 0 && i === 0 ? -1 : undefined} className="flex items-center gap-3 px-4 py-2.5">
             <span className="plate-type grid h-9 min-w-9 place-items-center rounded bg-iron px-1.5 text-chalk">{s.dayKey ?? "L"}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{s.dayTitle || (s.dayKey ? `Treino ${s.dayKey}` : "Treino livre")}</span>
@@ -777,6 +806,16 @@ function ReceberTreinos({
                   </span>
                 ) : null}
               </span>
+              {/* R4-10: exercício trocado no treino, "Leg press 45° (no lugar de Agachamento livre)". */}
+              {s.exercises.some((e) => e.trocadoDe) ? (
+                <span data-troca className="mt-0.5 block text-sm text-steel">
+                  {s.exercises.filter((e) => e.trocadoDe).length === 1 ? "Troca" : "Trocas"}:{" "}
+                  {s.exercises
+                    .filter((e) => e.trocadoDe)
+                    .map((e) => nomeComTroca(e))
+                    .join(", ")}
+                </span>
+              ) : null}
               {/* Dor marcada pelo aluno (R3-7): o nome de cada exercício, como na página do aluno e na mensagem. */}
               {s.exercises.some((e) => e.pain === true) ? (
                 <span data-dor className="mt-0.5 flex items-start gap-1.5 text-sm font-semibold text-iron">
@@ -795,7 +834,26 @@ function ReceberTreinos({
           </li>
         ))}
       </ul>
-      {sessions.length > 8 ? <p className="text-sm text-steel">E mais {sessions.length - 8} anteriores.</p> : null}
+      {/* R4-16 a: dor nos treinos fora da lista, visível sem abrir. */}
+      {dorEscondida ? (
+        <p data-dor-escondida className="ph-no-capture flex items-start gap-1.5 text-sm font-semibold text-iron">
+          <Info className="mt-0.5 size-4 shrink-0 text-info-ink" aria-hidden />
+          <span className="min-w-0">{dorEscondida}</span>
+        </p>
+      ) : null}
+      {lista.verMais > 0 ? (
+        <Button
+          variant="ghost"
+          className="w-full"
+          onClick={() => {
+            focarNovo.current = true;
+            setAberta(true);
+          }}
+        >
+          {textoVerMais(lista.verMais)}
+        </Button>
+      ) : null}
+      {lista.maisAnteriores > 0 ? <p className="text-sm text-steel">E mais {lista.maisAnteriores} anteriores.</p> : null}
 
       {mode === "supabase" ? (
         <Alert tone="info">Com conta no Shape Real, os treinos do aluno já aparecem no seu painel.</Alert>
@@ -814,6 +872,11 @@ function ReceberTreinos({
         <Alert tone="warn">Você ainda não tem alunos cadastrados neste aparelho. Cadastre {first} em Alunos e abra o link de novo.</Alert>
       ) : (
         <div className="space-y-3">
+          {avisoEspaco && espaco !== null ? (
+            <Alert tone={avisoEspaco === "forte" ? "error" : "warn"}>
+              <span data-espaco={avisoEspaco}>{textoDoAvisoDeEspaco(espaco, avisoEspaco)}</span>
+            </Alert>
+          ) : null}
           {/* R3-1: sem o aluno do link no painel, nada é escolhido pelo nome; o personal escolhe e confirma. */}
           {!known ? <p className="text-[0.9375rem] text-iron">{TEXTO_RETORNO_SEM_ALUNO}</p> : null}
           {deOutroPersonal ? <Alert tone="warn">{textoOutroPersonal(packet.studentName)}</Alert> : null}

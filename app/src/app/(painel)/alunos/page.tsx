@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CalendarClock, CalendarX, ChevronRight, ClipboardList, Clock, FileText, Hourglass, Inbox, MessageCircle, OctagonX, Search, Trash2, UserPlus, X, type LucideIcon } from "lucide-react";
+import { CalendarClock, CalendarX, ChevronRight, ClipboardList, Clock, FileText, Hourglass, Inbox, Info, MessageCircle, OctagonX, Search, Trash2, UserPlus, X, type LucideIcon } from "lucide-react";
 import { StudentForm, useQuestionarioLigado, type StudentSavedModo } from "@/components/student-form";
 import { InviteDialog } from "@/components/invite-dialog";
 import { InstallCard } from "@/components/pwa";
@@ -26,12 +26,16 @@ import {
   pendingText,
   programLine,
   reasonLabel,
+  reasonParaMedicao,
   resultsStatus,
   splitQueue,
   studentBand,
   topReason,
+  ultimoParcialTexto,
+  urgenciaDoAluno,
   type AttentionReason,
   type ContactReason,
+  type DorRecente,
 } from "@/lib/domain/attention";
 import { CARTAO_JEITO_KEY, CARTAO_JEITO_TEXTO, diasDePedidoPendente, mostrarCartaoJeito, seloDoAluno, type Selo } from "@/lib/domain/anamnese-perfil";
 import { todayISO } from "@/lib/domain/ids";
@@ -43,6 +47,8 @@ import { track } from "@/lib/analytics";
 import { limparRascunhosVencidos } from "@/lib/questionario-client";
 import { rotaDepoisDoCadastro } from "@/lib/student-form-state";
 import { telaAbreAgora } from "@/lib/tela-abre-agora";
+import { avisoDoEspaco } from "@/lib/espaco";
+import { textoDoAvisoDeEspaco, useEspacoDoApp } from "@/lib/link-client";
 import { hrefAluno } from "@/lib/rotas";
 import type { Repository } from "@/lib/data/repository";
 import type { Invite, Profile, StudentSummary } from "@/lib/domain/types";
@@ -81,6 +87,10 @@ interface Row {
   pedidoDias: number | null;
   /** Selo do questionário (spec §6.1): um por linha, nunca nomeia condição. */
   selo: { selo: Selo; texto: string } | null;
+  /** Dor marcada num treino dos últimos 14 dias que nenhum treino mais novo desfez (R4-12 b); null sem dor. */
+  dor: DorRecente | null;
+  /** O último treino recebido foi parcial (R4-12 a): só desempate e uma linha no cartão. */
+  ultimoParcial: { feitas: number; planejadas: number } | null;
   /** Urgência para ordenar a lista (maior primeiro). */
   score: number;
 }
@@ -96,6 +106,7 @@ const SELO_ICON: Record<Selo, { Icon: LucideIcon; tone: string }> = {
 /** Ícone de cada pendência do cartão (o de ficha é o mesmo de validityIcon). */
 const REASON_ICON: Record<AttentionReason, LucideIcon> = {
   sem_ficha: ClipboardList,
+  dor_marcada: Info,
   sem_noticias: Clock,
   ficha_vencida: CalendarX,
   ficha_vencendo: CalendarClock,
@@ -118,7 +129,10 @@ function toRow({ s, week, goal }: { s: StudentSummary; week: number | null; goal
   // Quem nunca mandou treino conta da ficha, se ela for mais nova que o vínculo: ficha recém-montada não nasce com alarme.
   const newsDays = daysWithoutNews({ lastSessionAt: s.lastSessionAt, linkedAt: s.linkedAt, programCreatedAt: s.activeProgram?.createdAt ?? null }, now);
   const quiet = newsDays >= inactiveThreshold(goal);
-  const score = (hasProgram ? 0 : 4) + (validity?.state === "expired" ? 3 : validity?.state === "soon" ? 1 : 0) + (quiet ? 2 : 0);
+  // R4-12: dor recente pesa logo abaixo de "sem ficha"; o último treino parcial só desempata (+1).
+  const dor = s.dorRecente ?? null;
+  const ultimoParcial = s.ultimoParcial ?? null;
+  const score = urgenciaDoAluno({ hasProgram, validity, quiet, dor: Boolean(dor), ultimoParcial: Boolean(ultimoParcial) });
   const pedidoDias = questionario ? diasDePedidoPendente(s.profile, now) : null;
   return {
     s,
@@ -127,10 +141,12 @@ function toRow({ s, week, goal }: { s: StudentSummary; week: number | null; goal
     newsDays,
     quiet,
     validity,
-    top: topReason({ hasProgram, quiet, validity }),
-    reason: contactReason(quiet, validity, hasProgram, pedidoDias),
+    top: topReason({ hasProgram, quiet, validity, dor: Boolean(dor) }),
+    reason: contactReason(quiet, validity, hasProgram, pedidoDias, Boolean(dor)),
     pedidoDias,
     selo: seloDoAluno(s.profile, now),
+    dor,
+    ultimoParcial,
     score,
   };
 }
@@ -173,6 +189,10 @@ function Alunos() {
 
   const canManage = repo.capabilities.managedStudents;
   const local = repo.mode === "local";
+  // R4-02: espaço do app neste aparelho, medido depois que a tela abriu (só modo local). Aviso a partir de 70%; a
+  // medição manda só a faixa, 1 vez por dia, fora da demonstração.
+  const espaco = useEspacoDoApp(local, { registrar: !isDemo });
+  const avisoEspaco = espaco === null ? null : avisoDoEspaco(espaco);
   // R3-15: no modo local o personal só tem os treinos que o aluno mandou ("mandou treino", nunca "treinou").
   const textos = textosDoPainel(local);
   const rows = useMemo(() => {
@@ -350,6 +370,11 @@ function Alunos() {
       <div className="mb-4 space-y-2 empty:hidden">
         <ColarLink />
         <BackupReminder where="alunos" />
+        {avisoEspaco && espaco !== null ? (
+          <Alert tone={avisoEspaco === "forte" ? "error" : "warn"}>
+            <span data-espaco={avisoEspaco}>{textoDoAvisoDeEspaco(espaco, avisoEspaco)}</span>
+          </Alert>
+        ) : null}
       </div>
 
       {!welcome ? (
@@ -496,15 +521,19 @@ function Alunos() {
                   const daysLeft = r.validity?.days ?? 0;
                   return (
                     <li key={r.s.profile.id} className="flex flex-col gap-2 py-2.5 last:pb-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                      <p className="min-w-0 text-sm leading-snug">
+                      {/* Dor (R4-12 b) é dado de saúde: fora da captura automática, e o evento sai sem `reason`. */}
+                      <p className={`min-w-0 text-sm leading-snug${reason === "dor_marcada" ? " ph-no-capture" : ""}`}>
                         <span className="font-semibold">{name}</span>
-                        <span className="text-steel"> · {reasonLabel(reason, { lastSessionAt: r.s.lastSessionAt, daysLeft, daysWithoutNews: r.newsDays, pedidoDias: r.pedidoDias ?? undefined }, repo.mode)}</span>
+                        <span className="text-steel"> · {reasonLabel(reason, { lastSessionAt: r.s.lastSessionAt, daysLeft, daysWithoutNews: r.newsDays, pedidoDias: r.pedidoDias ?? undefined, dor: r.dor }, repo.mode)}</span>
                       </p>
                       <a
-                        href={waLink(contactMessage(reason, r.s.profile.name, daysLeft), r.s.profile.phone)}
+                        href={waLink(contactMessage(reason, r.s.profile.name, daysLeft, r.dor), r.s.profile.phone)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        onClick={() => track("student_contacted", { where: "alerta_parados", reason })}
+                        onClick={() => {
+                          const motivo = reasonParaMedicao(reason);
+                          track("student_contacted", { where: "alerta_parados", ...(motivo ? { reason: motivo } : {}) });
+                        }}
                         className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-4 text-[0.9375rem] font-semibold hover:border-iron sm:w-auto"
                       >
                         <MessageCircle className="size-4 shrink-0" aria-hidden />
@@ -630,12 +659,19 @@ function StudentRow({ row, mode }: { row: Row; mode: "local" | "supabase" }) {
           {top && Icon ? (
             // Ícone na linha do texto (não numa coluna à parte): a 2ª linha usa a largura toda e
             // "Sem notícias há 12 dias · último treino recebido em 11/11" cabe em 2 linhas a 360 px.
-            <span data-pendencia={top} className="num block text-sm font-semibold leading-snug text-iron">
-              <Icon className="mr-1.5 inline-block size-4 align-[-3px] text-warn-ink" aria-hidden />
-              {pendingText(top, { lastSessionAt: s.lastSessionAt, daysWithoutNews: row.newsDays, validity }, mode)}
+            // Dor marcada (R4-12 b) é dado de saúde: ph-no-capture, como o selo do questionário.
+            <span data-pendencia={top} className={`num block text-sm font-semibold leading-snug text-iron${top === "dor_marcada" ? " ph-no-capture" : ""}`}>
+              <Icon className={`mr-1.5 inline-block size-4 align-[-3px] ${top === "dor_marcada" ? "text-info-ink" : "text-warn-ink"}`} aria-hidden />
+              {pendingText(top, { lastSessionAt: s.lastSessionAt, daysWithoutNews: row.newsDays, validity, dor: row.dor }, mode)}
             </span>
           ) : null}
           {summary ? <span className="num block text-sm text-steel">{summary}</span> : null}
+          {/* R4-12 a: o último treino recebido foi parcial ("Último treino parcial (1 de 24)"); só informa, não chama. */}
+          {row.ultimoParcial ? (
+            <span data-ultimo-parcial className="num block text-sm text-steel">
+              {ultimoParcialTexto(row.ultimoParcial)}
+            </span>
+          ) : null}
           {ficha ? (
             <span data-ficha className="flex min-w-0 items-baseline text-sm text-steel">
               {ficha.state ? (

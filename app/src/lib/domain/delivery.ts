@@ -475,6 +475,24 @@ export function textoDoLote(total: number, max: number): string | null {
 /** `markSessionsPrepared` não conseguiu gravar o toque: o status do diálogo diz isso (nunca "copiada às …"). */
 export const TEXTO_REGISTRO_FALHOU = "Não deu para registrar neste aparelho; o treino continua como para enviar.";
 
+/**
+ * Rodada 4 (R4-03 3), aparelho do personal: `markFichaPrepared` não gravou o toque do envio da ficha. No lugar de
+ * "Mensagem copiada às …" e "Envio iniciado às …" (diálogo da página do aluno, painel e barra do editor, barra da Dieta).
+ * O WhatsApp abriu ou a mensagem foi copiada do mesmo jeito; só o registro deste aparelho é que não mudou.
+ */
+export const TEXTO_REGISTRO_FICHA_FALHOU = "Não deu para registrar o envio neste aparelho; a ficha aparece como não enviada.";
+
+/**
+ * Decisão 1 (rodada 4): o aviso da R3-17 (`avisoDoLink`) diz também que o recado vai no link: "O link leva a ficha e a
+ * dieta de Marina e o seu recado. Quem tiver o link consegue ler: …". Sem recado, o aviso de sempre.
+ */
+export function avisoComRecado(aviso: string, temRecado: boolean): string {
+  if (!temRecado) return aviso;
+  const corte = aviso.indexOf(". Quem tiver o link");
+  if (aviso.startsWith("O link leva ") && corte > 0) return `${aviso.slice(0, corte)} e o seu recado${aviso.slice(corte)}`;
+  return `O link leva o seu recado. ${aviso}`;
+}
+
 /** Medição de `treinos_link_sent`: `resend` = algum treino do link já tinha toque; `novos` = quantos não tinham. */
 export function resendCounts(states: readonly SessionDelivery[]): { resend: boolean; novos: number } {
   const novos = states.filter((d) => d.kind === "nao_enviado").length;
@@ -714,6 +732,38 @@ export function receivePreview(total: number, present: number | null, studentFir
     line: `${present} ${present === 1 ? "já está" : "já estão"} no painel de ${studentFirst}.`,
     allPresent: false,
   };
+}
+
+// ---- R4-16 a (rodada 4): a lista de /receber não esconde nada importante ------------------------------------------------
+/** Treinos que a lista de /receber mostra fechada (os mais recentes). */
+export const RECEBER_VISIVEIS = 8;
+/** Máximo da lista aberta ("Ver mais N"): o mesmo limite de treinos por link (MAX_SESSIONS_PER_LINK em transfer.ts). */
+export const RECEBER_MAX_ABERTA = 20;
+
+/**
+ * Quantos treinos a lista mostra (os mais recentes), quantos o "Ver mais N" acrescenta e quantos ficam de fora mesmo
+ * aberta ("E mais K anteriores.", só num link com mais de 20).
+ */
+export function listaDoReceber(total: number, aberta: boolean): { mostrar: number; verMais: number; maisAnteriores: number } {
+  const t = Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
+  const mostrar = Math.min(t, aberta ? RECEBER_MAX_ABERTA : RECEBER_VISIVEIS);
+  return { mostrar, verMais: aberta ? 0 : Math.min(t, RECEBER_MAX_ABERTA) - mostrar, maisAnteriores: aberta ? t - mostrar : 0 };
+}
+
+/** "Ver mais 4 anteriores" / "Ver mais 1 anterior". */
+export function textoVerMais(n: number): string {
+  return `Ver mais ${n} ${n === 1 ? "anterior" : "anteriores"}`;
+}
+
+/**
+ * Dor marcada (R3-7) nos treinos que a lista de /receber não mostra: "Dor marcada também em treinos anteriores: Supino
+ * reto (20/11) e Agachamento livre (18/11)", na ordem dos treinos. null sem dor neles. A dor nunca fica escondida atrás
+ * do "Ver mais".
+ */
+export function dorNosEscondidos(escondidos: readonly Pick<Session, "startedAt" | "exercises">[]): string | null {
+  const itens: string[] = [];
+  for (const s of [...escondidos].sort((a, b) => a.startedAt.localeCompare(b.startedAt))) for (const e of s.exercises) if (e.pain === true) itens.push(`${e.name} (${fmtDayMonth(s.startedAt)})`);
+  return itens.length ? `Dor marcada também em treinos anteriores: ${joinPt(itens)}` : null;
 }
 
 /**

@@ -9,6 +9,8 @@ import { Alert, Button, Dialog, Empty, LinkButton, Skeleton, cx } from "@/compon
 import { useApp } from "@/lib/app-context";
 import { fmtNum, useLoad } from "@/lib/hooks";
 import { completedSets, volumeDaSessao, weekStart } from "@/lib/domain/progression";
+import { ehPorLado } from "@/lib/domain/format-scheme";
+import { nomeComTroca } from "@/lib/domain/format";
 import { completudeLinha, duracaoDoTreino, duracaoTexto } from "@/lib/domain/session-time";
 import { sessionDeliveryText, type SessionDelivery } from "@/lib/domain/delivery";
 import { downloadText } from "@/lib/domain/export";
@@ -165,7 +167,8 @@ export function HistoryView({
                           {s.exercises.map((e) => (
                             <tr key={e.uid} className="border-t border-rule first:border-0">
                               <td className="px-4 py-2 font-semibold">
-                                {e.name}
+                                {/* R4-10: exercício trocado no treino diz o da ficha ("Leg press 45° (no lugar de Agachamento livre)"). */}
+                                {nomeComTroca(e)}
                                 {s.prs.includes(e.exerciseId) ? <RecordMark variant="icon" className="ml-1.5 align-[-0.125em]" /> : null}
                                 {e.pain === true ? (
                                   <span className="mt-0.5 flex items-center gap-1 text-xs text-iron">
@@ -183,6 +186,8 @@ export function HistoryView({
                                       .map((x) => (x.loadKg ? `${fmtNum(x.loadKg)}×${x.reps}` : `${x.reps}`))
                                       .join(" · ")}
                                     {e.unit === "seg" ? " seg" : e.unit === "min" ? " min" : ""}
+                                    {/* R4-11 b: unilateral, as repetições (ou segundos) são de cada lado. */}
+                                    {ehPorLado(e.exerciseId, e.unit) ? " (por lado)" : ""}
                                   </>
                                 ) : (
                                   "Sem série feita"

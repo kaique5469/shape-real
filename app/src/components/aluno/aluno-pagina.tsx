@@ -244,7 +244,18 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
           </details>
         ) : null}
         {mode === "local" && !student.sample ? (
-          <SendToStudent student={student} where="pagina_aluno" showLines="page" version={deliveryTick} variant="primary" className="mt-3 w-full sm:w-auto" onSent={() => setDeliveryTick((n) => n + 1)} />
+          <SendToStudent
+            student={student}
+            where="pagina_aluno"
+            showLines="page"
+            version={deliveryTick}
+            variant="primary"
+            className="mt-3 w-full sm:w-auto"
+            onSent={() => setDeliveryTick((n) => n + 1)}
+            // Decisão 1: o recado salvo no diálogo entra no aluno desta página (uma gravação seguinte, feita a partir do
+            // registro de antes, apagaria o recado).
+            onProfileChange={setData}
+          />
         ) : null}
         <div className="mt-2 flex flex-wrap gap-2">
           {mode === "local" ? (
@@ -367,8 +378,9 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
       <Dialog open={confirm} onClose={() => setConfirm(false)} title={managed ? `Remover ${first}?` : `Desvincular ${first}?`}>
         <p className="text-[0.9375rem] text-steel">
           {/* R3-9 item 4: remover apaga deste aparelho, não do arquivo de cópia baixado antes (a frase das cópias). */}
+          {/* R4-14 b: o que sai é deste aparelho; o que já foi para o celular do aluno continua lá. */}
           {managed
-            ? `A ficha, a dieta, os treinos registrados, as medidas e as fotos deste aluno são apagados. Não dá para desfazer. ${TEXTO_COPIAS_ANTIGAS}`
+            ? `A ficha, a dieta, os treinos registrados, as medidas e as fotos deste aluno são apagados deste aparelho. O que você já mandou para o celular de ${first} continua lá. Não dá para desfazer. ${TEXTO_COPIAS_ANTIGAS}`
             : "Você perde o acesso aos treinos, medidas e fotos. O aluno mantém a conta e os dados dele."}
         </p>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

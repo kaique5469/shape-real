@@ -5,7 +5,7 @@ import { reportError, track, type FichaLinkWhere } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
 import { extraDoEnvioDaFicha } from "@/lib/domain/anamnese-perfil";
 import { coachSignature } from "@/lib/domain/cref";
-import { fichaSendSituation, type FichaDelivery, type PrepVia } from "@/lib/domain/delivery";
+import { avisoComRecado, fichaSendSituation, type FichaDelivery, type PrepVia } from "@/lib/domain/delivery";
 import { firstName, waPhone } from "@/lib/domain/format";
 import { avisoDoLink, oQueVaiNaFicha } from "@/lib/domain/link-aviso";
 import { buildFichaPacket, fichaLinkItems, fichaLinkMessage } from "@/lib/domain/transfer";
@@ -28,6 +28,8 @@ export interface FichaLinkEstado {
   /** O que foi no pacote; null = não foi (sem ficha ativa; dieta sem itens, orientações nem metas). */
   programa: Program | null;
   dieta: DietPlan | null;
+  /** Decisão 1 (rodada 4): o recado que foi no pacote (o guardado no registro do aluno); null sem recado. */
+  recado: { at: string; texto: string } | null;
   /**
    * R3-17: o que o link leva e o aviso de que quem tiver o link consegue ler ("O link leva a ficha e a dieta e o peso,
    * a altura e as limitações de Marina. Quem tiver o link consegue ler: mande só para Marina."). Montado do pacote.
@@ -38,6 +40,12 @@ export interface FichaLinkEstado {
 export interface FichaLinkToque {
   via: PrepVia;
   at: string;
+  /**
+   * R4-03 (3): o toque ficou gravado no registro de envio deste aparelho (`markFichaPrepared`). false = não gravou
+   * (cota cheia, armazenamento bloqueado): a tela mostra TEXTO_REGISTRO_FICHA_FALHOU no lugar de "copiada às" ou "Envio
+   * iniciado", e quem chama não trata o envio como registrado. Fora do registro (nuvem, aluno de exemplo): sempre true.
+   */
+  registrado: boolean;
 }
 
 export interface FichaLink {
@@ -79,17 +87,27 @@ export function useFichaLink(student: Profile, enabled: boolean, opts: { where?:
     setErro(null);
     setToque(null);
     (async () => {
-      const [programs, savedDiet, exercises, foods] = await Promise.all([repo.listPrograms(student.id), repo.getDiet(student.id), repo.listCustomExercises(user.id), repo.listCustomFoods(user.id)]);
+      const [programs, savedDiet, exercises, foods, salvo] = await Promise.all([
+        repo.listPrograms(student.id),
+        repo.getDiet(student.id),
+        repo.listCustomExercises(user.id),
+        repo.listCustomFoods(user.id),
+        // Decisão 1: o recado vem do registro do aluno como está no aparelho agora (o `student` de quem chama pode ser
+        // de antes de salvar o recado): os três pontos de envio (página do aluno, barra do editor, Dieta) levam o mesmo.
+        repo.getProfile(student.id).catch(() => null),
+      ]);
       const { program, diet } = fichaLinkItems(programs, savedDiet);
-      const packet = buildFichaPacket({ coach: user, student, program, diet, customExercises: exercises, customFoods: foods });
+      const recadoGuardado = salvo ? salvo.recadoParaAluno : student.recadoParaAluno;
+      const packet = buildFichaPacket({ coach: user, student, program, diet, customExercises: exercises, customFoods: foods, recado: recadoGuardado ?? null });
       const link = `${origin()}/abrir#d=${await packData(packet)}`;
       const first = firstName(student.name);
       // Assinatura única do personal ("Nome · CREF …"), a mesma da ficha impressa, da dieta e do relatório.
       const coachName = user.name.trim() && user.name !== "Personal" ? coachSignature({ name: user.name, cref: user.cref }) : undefined;
       const texto = fichaLinkMessage({ studentFirstName: first, coachSignature: coachName, hasProgram: Boolean(program), hasDiet: Boolean(diet), link });
       const entrega = tracking ? readFichaDelivery(student.id, { programAt: program?.updatedAt ?? null, dietAt: diet?.updatedAt ?? null }) : null;
-      const aviso = avisoDoLink({ ...oQueVaiNaFicha(packet), aluno: student.name });
-      if (alive) setBuilt({ estado: { link, texto, programa: program, dieta: diet, aviso }, entrega });
+      // R3-17 + decisão 1: o aviso diz também que o recado vai no link ("… e o seu recado.").
+      const aviso = avisoComRecado(avisoDoLink({ ...oQueVaiNaFicha(packet), aluno: student.name }), Boolean(packet.recado));
+      if (alive) setBuilt({ estado: { link, texto, programa: program, dieta: diet, recado: packet.recado ?? null, aviso }, entrega });
     })().catch((e) => {
       reportError(e, "link:montar-ficha");
       if (alive) setErro("Não foi possível montar o link. Tente de novo.");
@@ -107,7 +125,9 @@ export function useFichaLink(student: Profile, enabled: boolean, opts: { where?:
       // Antes de gravar o toque: havia registro de envio deste aluno? Só existe no modo local, com aluno real; fora
       // dele, `primeira` não teria evidência e as chaves do questionário não vão.
       const extra = tracking ? extraDoEnvioDaFicha(student, fichaSendRecord(student.id) === null, at) : null;
-      if (tracking) markFichaPrepared(student.id, { at, via, programAt: estado.programa?.updatedAt ?? null, dietAt: estado.dieta?.updatedAt ?? null });
+      // R4-03 (3): o envio aconteceu (o toque abre o WhatsApp ou a mensagem foi copiada) e é medido do mesmo jeito; só a
+      // tela muda quando o registro não gravou.
+      const registrado = tracking ? markFichaPrepared(student.id, { at, via, programAt: estado.programa?.updatedAt ?? null, dietAt: estado.dieta?.updatedAt ?? null }) : true;
       track("ficha_link_sent", {
         via,
         has_program: Boolean(estado.programa),
@@ -117,7 +137,7 @@ export function useFichaLink(student: Profile, enabled: boolean, opts: { where?:
         situacao: entrega ? fichaSendSituation(entrega) : "sem_info",
         ...extra,
       });
-      const t = { via, at };
+      const t = { via, at, registrado };
       setToque(t);
       return t;
     },
