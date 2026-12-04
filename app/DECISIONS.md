@@ -2179,9 +2179,19 @@ de `rodada4/e2e/*.part.js`).
   sai a busca inteira (ids e `?k=`) e o `#`, e os ids dos caminhos antigos e do convite viram `:id`, `:pid` e `:codigo`.
   O `cleanUrl` do `before_send` passa a usá-lo, e as chaves limpas incluem `pathname` (`$pathname`, `$initial_pathname`,
   `$prev_pageview_pathname`). Ponto único: todo evento passa pelo `before_send`, inclusive os da fila de antes do SDK.
-  Texto que não é endereço (`$direct`) passa como está. Testes: `url-da-medicao.test.ts` (14) e um caso novo no
-  `before_send` de `analytics.fila.test.ts` (com `$set_once`). Fica para o advogado (J9, Pergunta 4): apagar no PostHog
-  os eventos antigos que levam esses códigos.
+  Texto que não é endereço (`$direct`) passa como está. Testes: `url-da-medicao.test.ts` (15) e um caso novo no
+  `before_send` de `analytics.fila.test.ts` (com `$set_once`).
+  **Segundo vazamento, achado pela conferência contra o build local:** o pedido de feature flags do SDK (`/ingest/flags/`)
+  não passa pelo `before_send` e levava em `person_properties.$initial_current_url` o endereço cru da primeira visita
+  deste navegador (ex.: `/alunos/ver/ficha?id=<aluno>&pid=<ficha>`). Pré-existente (todo init desde a instrumentação).
+  O app não usa flags nem pesquisas: `advanced_disable_flags: true` corta o `/flags` e a configuração remota
+  (`/array/<token>/config`), dois pedidos a menos por abertura. Tudo o que a medição usa já estava no init (exceções,
+  cliques, páginas, gravação desligada). MEDIDO no build local (token fictício, `/ingest` respondido no navegador):
+  nenhum `/flags` nem `/array`, `$pageview` e `$exception` chegam (erro lançado na página), e o `r4.js` (sessão, painel,
+  receber, decisão 1, hoje e privacidade) passa com a conferência nova: 278 endereços lidos, nenhum com busca fora de
+  `utm_*`, `#` ou id; nenhum corpo com os ids dos dados fictícios (antes do corte do `/flags`, 1 falha: o id do aluno no
+  `person_properties`). Fica para o advogado (J9, Pergunta 4): apagar no PostHog o que foi gravado antes com esses
+  códigos.
 
 ### O que mudou (por item)
 

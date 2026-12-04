@@ -557,6 +557,8 @@ describe("posthog-init.ts", () => {
       person_profiles: "identified_only",
       persistence: "memory",
       disable_session_recording: true,
+      // R4-17: sem /flags (levava o endereço cru da primeira visita em person_properties, fora do before_send).
+      advanced_disable_flags: true,
       // Correção da revisão: web vitals, mapa de calor e clique morto desligados no código (não dependem do painel).
       capture_performance: false,
       capture_heatmaps: false,

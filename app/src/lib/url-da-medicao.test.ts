@@ -78,4 +78,7 @@ describe("posthog-init usa a limpeza em todas as chaves de endereço", () => {
     expect(f).toContain('return typeof value === "string" ? urlDaMedicao(value, window.location.origin) : value;');
     expect(f).toContain("const CHAVE_DE_URL = /url|referrer|href|pathname/i;");
   });
+  it("sem o pedido de feature flags, que não passa pelo before_send", () => {
+    expect(f).toContain("advanced_disable_flags: true,");
+  });
 });

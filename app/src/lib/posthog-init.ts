@@ -108,6 +108,11 @@ export function iniciarPosthog(token: string, abertura: LocalPagina, persistence
     // "memory" em /questionario sem perfil de personal (o aluno do link); "localStorage" no resto, inclusive o junto.
     persistence,
     disable_session_recording: true,
+    // R4-17: sem o pedido de feature flags (/flags) nem a configuração remota. O app não usa flags nem pesquisas, e o
+    // /flags não passa pelo before_send: levava em `person_properties.$initial_current_url` o endereço cru da primeira
+    // visita, com os ids do aparelho (achado pela conferência da R4-17 contra o build local). Tudo o que a medição usa
+    // está configurado aqui mesmo (exceções, cliques, páginas); são dois pedidos a menos por abertura no celular.
+    advanced_disable_flags: true,
     // Correção da revisão (DECISIONS): nada que dependa do painel. Web vitals (o app não usa; o peso é medido pelo kit) e
     // mapa de calor e clique morto (ignoram `ph-no-capture` e levam a posição de cada toque nas telas de saúde).
     capture_performance: false,
