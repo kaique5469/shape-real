@@ -594,6 +594,26 @@ describe("posthog-init.ts", () => {
     });
     expect(JSON.stringify(vitals.properties)).not.toMatch(/k=|#/);
     expect(vitals.properties.$web_vitals_FCP_event).toMatchObject({ name: "FCP", value: 812, navigationURL: "https://app.test/testar", $current_url: "https://app.test/testar" });
+    // R4-17: os ids do aparelho (na busca e nos caminhos antigos) não saem, nem em $pathname e $set_once; $direct fica.
+    const comIds = (before_send as (e: unknown) => { properties: Record<string, unknown>; $set_once: Record<string, unknown> })({
+      event: "$pageview",
+      properties: {
+        $current_url: "https://app.test/alunos/ver/ficha?id=id-7f3a&pid=p-91",
+        $pathname: "/alunos/id-7f3a/ficha/p-91",
+        $prev_pageview_pathname: "/treinos/p-91",
+        $referrer: "$direct",
+      },
+      $set_once: { $initial_current_url: "https://app.test/sessao?p=p-91&d=A&utm_source=wa", $initial_pathname: "/convite/AB12CD34" },
+    });
+    expect(comIds.properties).toEqual({
+      $current_url: "https://app.test/alunos/ver/ficha",
+      $pathname: "/alunos/:id/ficha/:pid",
+      $prev_pageview_pathname: "/treinos/:id",
+      $referrer: "$direct",
+      $ip: null,
+      $geoip_disable: true,
+    });
+    expect(comIds.$set_once).toEqual({ $initial_current_url: "https://app.test/sessao?utm_source=wa", $initial_pathname: "/convite/:codigo" });
     const descartar = before_send as (e: unknown) => unknown;
     expect(descartar({ event: "$$heatmap", properties: { $heatmap_data: { "https://app.test/questionario": [{ x: 180, y: 552 }] } } })).toBeNull();
     expect(descartar({ event: "$dead_click", properties: { $current_url: "https://app.test/sessao" } })).toBeNull();

@@ -2163,8 +2163,25 @@ de `rodada4/e2e/*.part.js`).
   esconder de novo uma regra que continua valendo. Nenhum traz valor nutricional, dica ou regra nova de exercício. O
   pacote foi corrigido: esses itens dizem "No app desde a rodada 4: revise o texto que está no ar", com o texto exato
   do código; o que voltar como "muda" ou "tira" entra numa rodada seguinte. Continuam propostas, fora do app: as 65
-  dicas, os "parecidos", frango e patinho crus, a frase "pare este exercício e fale com…", rest-pause e cluster, e a
-  versão do texto do perfil (J6).
+  dicas, os "parecidos", frango e patinho crus, a frase "pare este exercício e fale com…" no momento de marcar a dor (no
+  treino seguinte ela já aparecia, A1), rest-pause e cluster, e a versão do texto do perfil (J6). A correção dos pacotes
+  passou por três rodadas de verificação adversarial (texto contra o código e coerência), que acharam 10, 3 e 2 defeitos
+  no profissional e 10, 4 e 5 no jurídico, todos corrigidos. Os que importam para o revisor: a política diz que quem
+  treina sozinho autoriza os dados de saúde na Dieta e na Evolução, mas a caixa só existe na Dieta (J6, Pergunta 4); a
+  mensagem pronta sobre dor e o registro da troca de exercício, que entraram no escopo da rodada 4, acrescentam dado e
+  agora estão no J5; e o J9 prometia que nenhum identificador ia para a medição, o que era falso (R4-17, abaixo).
+- **R4-17 — a medição deixa de levar os códigos do aluno e da ficha no endereço.** A verificação do pacote jurídico achou
+  que o J9 prometia ao advogado "sem identificadores de alunos", mas o `$current_url` levava `/alunos/ver?id=<aluno>`,
+  `/alunos/ver/ficha?id=…&pid=…`, `/treinos/ver?id=…` e `/sessao?p=<ficha>` (o achado pré-existente de "Para depois").
+  Opções: (a) contar ao advogado e perguntar; (b) limpar agora. Decisão (04/12, por delegação): **(b)**. A regra do dono
+  já era "a medição nunca leva ids"; os códigos não servem a nenhuma análise (as telas se distinguem pelo caminho); e é
+  menos dado, não mais (LGPD, necessidade). `lib/url-da-medicao.ts` (puro, sem import) deixa só o caminho e os `utm_*`:
+  sai a busca inteira (ids e `?k=`) e o `#`, e os ids dos caminhos antigos e do convite viram `:id`, `:pid` e `:codigo`.
+  O `cleanUrl` do `before_send` passa a usá-lo, e as chaves limpas incluem `pathname` (`$pathname`, `$initial_pathname`,
+  `$prev_pageview_pathname`). Ponto único: todo evento passa pelo `before_send`, inclusive os da fila de antes do SDK.
+  Texto que não é endereço (`$direct`) passa como está. Testes: `url-da-medicao.test.ts` (14) e um caso novo no
+  `before_send` de `analytics.fila.test.ts` (com `$set_once`). Fica para o advogado (J9, Pergunta 4): apagar no PostHog
+  os eventos antigos que levam esses códigos.
 
 ### O que mudou (por item)
 
@@ -2348,9 +2365,10 @@ revisão dava duas saídas, a escolhida e o porquê estão no item.
 - **R4-15 a** (funil do primeiro treino): medir o abandono entre `onboarding_completed` e `workout_started` no piloto.
 - **R4-16 b** (a lista de enviados para em 500): ~3 anos a 3 treinos por semana (ESTIMADO); quando houver aluno com
   300+ treinos no aparelho.
-- **Achado pré-existente (desde a M-B, fora desta rodada):** o `$current_url` dos eventos leva os parâmetros das
+- ~~**Achado pré-existente (desde a M-B, fora desta rodada):** o `$current_url` dos eventos leva os parâmetros das
   cascas e da sessão (`/sessao?p=<id da ficha>&d=A`, `/alunos/ver/ficha?id=<aluno>&pid=<ficha>`), ids aleatórios do
-  aparelho, sem nome. Vale uma decisão do dono sobre limpar a busca no `limparEventoPosthog`.
+  aparelho, sem nome.~~ Resolvido na própria rodada 4 (R4-17, em "Decisões do dono aplicadas"). Continua com o
+  advogado: apagar no PostHog os eventos antigos que levam esses códigos (J9, Pergunta 4).
 
 ### Medição: base 148293e × rodada 4
 

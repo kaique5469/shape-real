@@ -1,10 +1,12 @@
-# Pacote do revisor — rodada 4 (Shape Real)
+# Rascunho interno dos itens da rodada 4 (Shape Real)
 
-Rascunho para o revisor profissional (decisão 4) e, no que couber, o jurídico (decisão 5). **Nada deste pacote está no app.** Cada item tem o texto proposto, de onde ele vem e uma resposta: **aprovar / mudar / tirar**. Só o que voltar aprovado (com o nome de quem revisou e a data, registrados no DECISIONS.md) entra numa rodada seguinte.
+**Rascunho interno da equipe: não vai para os revisores.** Os seis itens daqui estão no revisao-profissional.md, na versão que vai para a revisão, cuja resposta decide o que entra no app (seções 1 a 5) ou se o texto que já está no ar muda ou sai (seção 6): seção 1 → parte C; seção 2 → parte D; seção 3 → E1 e E2; seção 4 → A4; seção 5 → F9; seção 6 → E8 e E9. Os textos daqui não foram igualados aos de lá (MEDIDO em 04/12: 59 das 65 dicas têm texto diferente, e as opções da frase de dor são outras); onde diferem, vale o revisao-profissional.md. Este arquivo fica como registro de onde as propostas saíram e, por ser interno, usa os nomes do código (pri, motor, nomes de arquivo, códigos R4-xx).
 
-Escrito pela trilha M da rodada 4 em 04/12/2026. Convenção: **MEDIDO** (contado no código agora), **LIDO** (lido no código, sem rodar), **HIPÓTESE** (a conferir).
+**O que está e o que não está no app.** As propostas das seções 1 a 5 (as 65 dicas, os "parecidos", frango e patinho crus, a frase do momento de marcar dor e a regra de rest-pause e cluster) **não estão no app**: nada do que está marcado como proposta vai para o app sem a resposta do revisor (no revisao-profissional.md), e só o que voltar aprovado (com o nome de quem revisou e a data, registrados no DECISIONS.md) entra numa rodada seguinte. A seção 6 (o rótulo "Exemplo calculado pelo app" e o aviso de restrição alimentar) está **no app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação), porque só acrescenta aviso: o revisor revê o texto que está no ar do mesmo jeito (E8 e E9 do revisao-profissional.md); o que voltar como "muda" ou "tira" é aplicado numa rodada seguinte. Onde uma seção descreve o que o app faz hoje, é o comportamento da rodada 4, para dar contexto.
 
-Como responder: em cada linha, marque uma opção. Em "mudar", escreva o texto novo. Em "tirar", o item não entra (e fica registrado que foi visto).
+Escrito pela trilha M da rodada 4 em 04/12/2026 e conferido com o código da rodada 4 no mesmo dia. Versão do app: rodada 4 (publicada em 04/12/2026; o número aparece no rodapé da tela Conta). Convenção: **MEDIDO** (contado no código agora), **LIDO** (lido no código, sem rodar), **HIPÓTESE** (a conferir).
+
+Como responder: não responda aqui. As colunas "aprovar / mudar / tirar" abaixo são do rascunho; a resposta do revisor vai no revisao-profissional.md.
 
 Sumário:
 1. Dicas de execução dos 65 exercícios sem dica (R4-09)
@@ -18,9 +20,9 @@ Sumário:
 
 ## 1. Dicas de execução (R4-09)
 
-MEDIDO (exercises.ts, 04/12): 200 exercícios, 135 com dica. Básicos (pri 2): 12 de 20 com dica. Muito comuns (pri 1): 20 de 50. Sem pri: 103 de 130. Faltam **65**, dos quais **38 têm pri** (o motor escolhe esses primeiro para quem treina sozinho).
+MEDIDO (exercises.ts, 04/12): 200 exercícios, 135 com dica. Básicos (pri 2): 12 de 20 com dica. Muito comuns (pri 1): 20 de 50. Sem pri: 103 de 130. Faltam **65**, dos quais **38 têm pri** (o motor escolhe esses primeiro para quem treina sozinho). MEDIDO de novo no código da rodada 4: nenhum dos 65 exercícios abaixo tem dica no app.
 
-Regras do rascunho: o mesmo estilo das 135 dicas atuais (frase curta de execução, sem promessa de resultado e sem orientação de saúde), até **90 caracteres** (limite testado em engine.test.ts), sem mídia. A dica aparece na sessão, embaixo do nome do exercício.
+Regras do rascunho: o mesmo estilo das 135 dicas atuais (frase curta de execução, sem promessa de resultado e sem orientação de saúde), até **90 caracteres** (limite testado em engine.test.ts), sem mídia. A dica aparece na sessão, no item "Dica" do exercício (abre com um toque).
 
 Exemplos do estilo atual (já no app): "Escápulas presas no banco, barra desce até o meio do peito." (supino reto com barra) · "Puxe com os cotovelos em direção ao quadril, peito aberto." (puxada frontal) · "Não descole a lombar do encosto na descida." (leg press).
 
@@ -110,7 +112,7 @@ Pergunta geral: alguma destas dicas deveria ter um aviso de segurança em vez de
 
 ## 2. Exercícios "parecidos" para a troca no treino (R4-15 b)
 
-Hoje (LIDO): na troca de exercício durante o treino, o seletor abre a biblioteca inteira; nesta rodada ele abre já filtrado no grupo muscular do exercício (só navegação, sem lista nova). A proposta para depois é uma seção "Parecidos" no topo da troca, com a regra abaixo. Como ela **escolhe exercício para quem relatou limitação**, a lista passa pelo revisor antes.
+No app (rodada 4, LIDO): na troca de exercício durante o treino, o seletor abre já filtrado no grupo muscular do exercício que sai, e "Todos" tira o filtro (só navegação, sem lista nova; antes da rodada 4, abria a biblioteca inteira). A proposta para depois é uma seção "Parecidos" no topo da troca, com a regra abaixo. Como ela **escolhe exercício para quem relatou limitação**, a lista passa pelo revisor antes.
 
 Regra proposta (`alternativasPara(exercício, perfil)`): mesmo **padrão de movimento** e mesmo **grupo muscular** do exercício da ficha; só o que o equipamento do aluno permite (academia: todos; em casa: os marcados para casa); e **fora** os exercícios que a regra atual de limitações já evita para o que o aluno escreveu (limitacoes.ts, a mesma do motor).
 
@@ -200,7 +202,7 @@ Perguntas: (a) a regra (mesmo padrão e grupo) serve ou falta algum critério (e
 
 ## 3. Peito de frango e patinho crus (R4-08 c)
 
-Hoje (LIDO, foods.ts): a base tem só os grelhados ("Peito de frango grelhado" 159 kcal, 32,0 g de proteína, 2,5 g de gordura por 100 g; "Patinho grelhado" 219 kcal, 35,9 g, 7,3 g). Quem pesa a carne crua e escreve "150 g de frango cru" recebe "Confira" sem uma saída útil. Arroz, macarrão e feijão crus já existem (R3-5). Nesta rodada o app só oferece "Pesou cru?" para os pares que já estão na base; frango e patinho dependem destes valores.
+No app (rodada 4; LIDO em foods.ts): a base tem só os grelhados ("Peito de frango grelhado" 159 kcal, 32,0 g de proteína, 2,5 g de gordura por 100 g; "Patinho grelhado" 219 kcal, 35,9 g, 7,3 g). Quem pesa a carne crua e escreve "150 g de frango cru" recebe "Confira" sem uma saída útil: "Você escreveu “cru” e a base só tem peito de frango grelhado. Confira." (MEDIDO, com o leitor de texto da dieta). Arroz, macarrão e feijão crus já existem (R3-5). Desde a rodada 4, o app oferece "Pesou cru?" só para esses três pares (ex.: "150 g de arroz" mostra "Pesou cru? Usar arroz branco cru", MEDIDO); frango e patinho dependem destes valores.
 
 Valores propostos, por 100 g do alimento cru, da **TACO 4ª ed. (NEPA/UNICAMP)** — **HIPÓTESE: a conferir na tabela** (o adendo trouxe kcal e proteína; a gordura foi acrescentada por esta trilha e também precisa ser conferida):
 
@@ -215,7 +217,7 @@ Como entraria (para o revisor só conferir o comportamento): "150 g de frango cr
 
 ## 4. A frase do momento de marcar dor (R4-01)
 
-Hoje (LIDO): quando a pessoa toca em "Senti dor" durante o treino, a sugestão de carga some e aparece: **"Sem sugestão de carga hoje: você marcou dor neste exercício."** Nesta rodada, com personal e telefone, entra embaixo o link "Falar com {primeiro nome}" (só o link, sem orientação). Quando a dor foi marcada **no treino anterior**, o texto já existente é: "Sem sugestão de carga hoje: você marcou dor neste exercício da última vez. Se a dor aparecer, pare este exercício e fale com seu personal ou um profissional de saúde."
+No app (rodada 4, LIDO): quando a pessoa toca em "Senti dor" durante o treino, a sugestão de carga some e aparece: **"Sem sugestão de carga hoje: você marcou dor neste exercício."** Desde a rodada 4, se o personal tem telefone, aparece embaixo o link "Falar com {primeiro nome}" (WhatsApp do personal; só o link, sem orientação), também quando a dor foi marcada da última vez; nunca no "Ver como aluno". Quando a dor foi marcada **no treino anterior**, o texto já existente é: "Sem sugestão de carga hoje: você marcou dor neste exercício da última vez. Se a dor aparecer, pare este exercício e fale com seu personal ou um profissional de saúde."
 
 Proposta: acrescentar uma orientação também no momento da marcação. Opções:
 
@@ -231,7 +233,7 @@ Pergunta: "pare este exercício" é a orientação certa para qualquer dor, ou d
 
 ## 5. Rest-pause e cluster na progressão (R4-11 e)
 
-Hoje (LIDO, progression.ts): a sugestão da próxima carga trata rest-pause e cluster como séries comuns na progressão dupla. Só pirâmide (crescente e decrescente) e drop-set têm regra própria ("Cargas variadas: repita o esquema e tente mais 1 rep na série mais pesada."). **HIPÓTESE** do efeito: se a pessoa registra as mini-séries do rest-pause como séries separadas (poucas repetições cada), o app pode entender que a carga ficou pesada demais e sugerir reduzir, ou nunca chegar ao topo da faixa para sugerir subir.
+No app (rodada 4, LIDO em progression.ts): a sugestão da próxima carga trata rest-pause e cluster como séries comuns na progressão dupla. Só pirâmide (crescente e decrescente) e drop-set têm regra própria ("Cargas variadas: repita o esquema e tente mais 1 rep na série mais pesada."). **HIPÓTESE** do efeito: se a pessoa registra as mini-séries do rest-pause como séries separadas (poucas repetições cada), o app pode entender que a carga ficou pesada demais e sugerir reduzir, ou nunca chegar ao topo da faixa para sugerir subir.
 
 Proposta (do adendo): com a técnica rest-pause ou cluster na ficha, a sugestão vira **manter**, com o texto:
 
@@ -247,12 +249,23 @@ Proposta (do adendo): com a técnica rest-pause ou cluster na ficha, a sugestão
 
 ## 6. O rótulo do cardápio automático (decisão 2)
 
-Decidido pelo dono (04/12, por delegação): o cardápio que o app monta para quem treina sozinho **fica**, com o rótulo **"Exemplo calculado pelo app"** onde ele aparece e na origem do plano (leitura e editor), e o diálogo de montar diz que é um exemplo e não um plano individual. O rótulo não viaja no link da ficha; vai na cópia de segurança.
+**No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+
+Como funciona (LIDO): o cardápio que o app monta para quem treina sozinho **fica**, marcado como exemplo. O mesmo vale para o cardápio que o personal monta pelo app na aba Dieta do aluno. O rótulo não viaja no link da ficha; vai na cópia de segurança. O aviso de restrição só aparece para o personal, na aba Dieta e no diálogo do cardápio, quando o aluno autorizou os dados de saúde no questionário e marcou alguma restrição (a doença celíaca já tem um aviso fixo próprio e não é repetida aqui). O cardápio automático não tira nenhum alimento por causa das restrições.
+
+Texto no app ({primeiro} = primeiro nome do aluno; {dd/mm} = data das respostas; {restrições} = as marcadas no questionário):
+- Origem do plano, na leitura e no editor: "Exemplo calculado pelo app"
+- Diálogo "Montar cardápio automático": "O app monta um exemplo com alimentos do dia a dia que fecha as metas de calorias e proteína. É um exemplo calculado pelo app, não um plano individual: troque alimentos e ajuste as porções." (com a IA ligada, no diálogo "Gerar cardápio com IA", só a segunda frase)
+- Cardápio vazio: "Comece por um exemplo calculado pelo app, com alimentos do dia a dia que fecham as metas de calorias e proteína, ou monte refeição por refeição."
+- Depois de montar: "Exemplo montado pelo app. Ajuste as porções e salve."
+- Aviso de restrição (para o personal): "{primeiro} informou em {dd/mm}: {restrições}. O cardápio automático não considera restrições: revise cada item." Exemplo fictício: "Ana informou em 20/11: vegetariano(a), alergia alimentar (amendoim). O cardápio automático não considera restrições: revise cada item."
 
 | Pergunta | Resposta |
 |---|---|
 | "Exemplo calculado pelo app" basta para quem treina sozinho entender que não é um plano feito por nutricionista? | aprovar / mudar / tirar |
-| Falta algum aviso (ex.: gestantes, diabetes, restrições alimentares)? Nesta rodada, o app passa a avisar o personal (na aba Dieta e no diálogo do cardápio) que o cardápio automático não considera as restrições informadas no questionário. | escrever |
+| Os textos do diálogo, do cardápio vazio e de depois de montar (acima) | aprovar / mudar / tirar |
+| O aviso de restrição para o personal (acima) | aprovar / mudar / tirar |
+| Falta algum aviso (ex.: gestantes, diabetes)? Para quem treina sozinho, o app não mostra aviso de restrição. | escrever |
 
 ---
 

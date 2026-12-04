@@ -1,14 +1,24 @@
 # Revisão jurídica (LGPD) do Shape Real (beta)
 
 **Para quem:** advogado(a) com prática em LGPD.
-**Data do pacote:** 04/12/2026. **Versão do app no ar:** 148293e (beta gratuito). Textos copiados do código nessa data.
+**Data do pacote:** 04/12/2026. **Versão do app:** rodada 4 (publicada em 04/12/2026; o número aparece no rodapé da tela
+Conta), beta gratuito. Textos copiados do código da rodada 4 nessa data.
 **Quem preparou:** a equipe técnica do app, sem formação jurídica. As referências a leis e resoluções abaixo são
 pistas para você conferir, não conclusões nossas.
 
 ## Como responder
 
-- Cada item tem **onde aparece**, o **texto de hoje** (ou a **proposta**, quando ainda não está no app), o que o código
-  faz de fato e uma **pergunta**.
+- Cada item tem **onde aparece**, o **texto de hoje** (o que está no app), a **proposta** quando ainda não está no app, o
+  que o código faz de fato e uma **pergunta**.
+- Nada do que está marcado como **proposta** vai para o app sem a sua resposta. Os itens marcados **No app desde a
+  rodada 4** já estão no ar: o recado do personal (J5), os dados novos da medição (J9) e os textos de apagar e remover
+  (J14, J15) por decisão do dono em 04/12, por delegação; a mensagem pronta sobre dor e o registro da troca de
+  exercício (os dois no J5) entraram no escopo da própria rodada 4. Os textos de apagar e remover só acrescentam aviso.
+  O recado, a mensagem sobre dor, a troca de exercício e os dados novos da medição **acrescentam dado**: o recado é um
+  texto livre novo dentro do link, a mensagem sobre dor leva ao WhatsApp o exercício em que o aluno marcou dor e a
+  data, a troca leva no link dos treinos o nome do exercício da ficha que saiu (sem o motivo), e a medição leva chaves
+  novas ao PostHog. Olhe esses quatro com mais atenção. Revise o texto no ar do mesmo jeito: o que voltar como "Muda
+  para" ou "Tira" é aplicado numa rodada seguinte.
 - Responda com uma de três: **Aprova** · **Muda para:** (escreva o texto novo) · **Tira**. Nas perguntas de
   múltipla escolha, marque a opção.
 - Onde houver **[PREENCHER]**, é informação que só o dono tem; a lista completa está no fim.
@@ -32,7 +42,8 @@ pistas para você conferir, não conclusões nossas.
 |---|---|---|
 | Navegador do aparelho | perfil, treinos, cargas, dieta, peso, medidas, fotos, limitações; no personal, também os alunos e as respostas do questionário | quem usa o aparelho |
 | Arquivo da cópia de segurança | tudo acima, menos as fotos; arquivo comum, sem senha nem cifra (LIDO) | quem tiver o arquivo |
-| Link no WhatsApp | ficha, dieta, treinos ou respostas do questionário (detalhe no J5) | quem tiver o link |
+| Link no WhatsApp | ficha, dieta, recado do personal, treinos ou respostas do questionário (detalhe no J5) | quem tiver o link |
+| Mensagem pronta sobre dor, no WhatsApp | o exercício em que o aluno marcou dor e a data, que o personal manda ao aluno (detalhe no J5) | quem tem a conversa |
 | PostHog (EUA) | uso das telas e erros, com um código aleatório (detalhe no J9) | a equipe do app |
 | Hospedagem (Vercel) | registro técnico de acesso às páginas; nunca a parte depois do "#" | a equipe do app |
 
@@ -82,6 +93,8 @@ pistas para você conferir, não conclusões nossas.
   > - Dados de saúde (sensíveis): peso, medidas, percentual de gordura, fotos de evolução, dieta e limitações físicas que você informar.
   > - No aparelho do personal: os alunos, as fichas, os treinos que eles mandaram e as respostas do questionário.
   >
+  > […] (aqui vem o parágrafo da medição de uso, "A medição de uso é a exceção: …", citado inteiro no J9)
+  >
   > Os dados ficam neste aparelho até você apagar (Conta → Apagar dados deste aparelho) ou até o navegador limpar os dados do site. Não existe um prazo fixo de guarda: depende de você e do navegador. Quem usa este aparelho consegue ver o que está nele.
   >
   > A cópia de segurança é um arquivo com os seus dados, inclusive os de saúde (no aparelho do personal, também os dos alunos). Ela serve para levar tudo a outro aparelho. Guarde o arquivo com cuidado e não mande para outras pessoas. As fotos de evolução ficam só no aparelho: não entram na cópia.
@@ -92,9 +105,11 @@ pistas para você conferir, não conclusões nossas.
   cifra da cópia)?
 - **Sua resposta:**
 
-## J5 · Dado de saúde dentro do link (#d=)
+## J5 · Dado de saúde no link (#d=) e na mensagem sobre dor
 
-- **Onde:** /privacidade, bloco "O que você manda pelo WhatsApp", e o texto de autorização do questionário (J7).
+- **Onde:** /privacidade, bloco "O que você manda pelo WhatsApp", e o texto de autorização do questionário (J7). O recado
+  do personal fica no diálogo de envio da ficha, e a mensagem sobre dor, na lista de alunos do personal (detalhes
+  abaixo).
 - **Texto de hoje:**
   > Ficha, dieta, treinos e respostas do questionário vão dentro do próprio link, depois do “#”: o conteúdo não passa pelo nosso servidor. Quem recebe guarda uma cópia no celular dele e nas cópias de segurança que fizer.
   >
@@ -105,47 +120,95 @@ pistas para você conferir, não conclusões nossas.
 
 | Link | Quem manda | O que vai dentro |
 |---|---|---|
-| Ficha (/abrir#d=) | personal → aluno | nome, telefone e CREF do personal; do aluno: nome, sexo, ano de nascimento, altura, peso, nível de atividade, objetivo, nível, dias por semana, minutos por treino, equipamento e **limitações** (texto livre, até 1.000 caracteres); a ficha de treino; a dieta; exercícios e alimentos criados pelo personal. **Novo nesta rodada:** um recado opcional do personal, até 280 caracteres, com a data. |
-| Treinos (/receber#d=) | aluno → personal | nome do aluno; treinos com exercícios, cargas, repetições, anotações, sentimento, minutos e a marca **"Senti dor"**; peso e medidas. |
-| Pedido de questionário (/questionario#d=) | personal → aluno | nome, telefone e CREF do personal; nome do aluno; quais partes responder. |
-| Respostas do questionário (/receber#d=) | aluno → personal | todas as respostas, inclusive as de **saúde** (doenças, remédios, dores, gestação), só se o aluno autorizou; a autorização com data e versão do texto ("c1") e, para menor, o nome do responsável. Sem autorização, vai só a parte sem saúde. |
+| Ficha (/abrir#d=) | personal → aluno | nome, telefone e CREF do personal; do aluno: nome, sexo, ano de nascimento, altura, peso, nível de atividade, objetivo, nível, dias por semana, minutos por treino, equipamento e **limitações** (texto livre, até 1.000 caracteres); a ficha de treino; a dieta; exercícios e alimentos criados pelo personal. **No app desde a rodada 4:** um recado opcional do personal (texto livre, até 280 caracteres), com a data em que foi escrito. |
+| Treinos (/receber#d=) | aluno → personal | nome do aluno; treinos com exercícios, cargas, repetições, anotações, sentimento, minutos e a marca **"Senti dor"**; peso e medidas. **No app desde a rodada 4** (entrou no escopo da própria rodada 4): quando a pessoa troca no treino um exercício da ficha, também qual exercício da ficha saiu (nome e código do exercício; o motivo da troca não é registrado). Com até 3 treinos, o texto da mensagem mostra o mesmo: "{exercício novo} (no lugar de {exercício da ficha})". |
+| Pedido de questionário (/questionario#d=) | personal → aluno | nome, telefone e CREF do personal; nome do aluno; quais partes responder; até 3 perguntas escritas pelo personal (texto livre, até 100 caracteres cada); o tipo de atendimento (academia, casa, online, misto ou turmas), se é reavaliação e a opção de letra maior. |
+| Respostas do questionário (/receber#d=) | aluno → personal | todas as respostas, inclusive as de **saúde** (doenças, remédios, dores, gestação), só se o aluno autorizou; as respostas às perguntas escritas pelo personal, junto com a pergunta (texto livre, até 300 caracteres cada); a autorização com data e versão do texto ("c1") e, para menor, o nome do responsável. Sem autorização, vai só a parte sem saúde. |
 
 - **Por que o servidor não lê (LIDO, com referência técnica para conferir):** o navegador não envia ao servidor a parte
   do endereço depois do "#" (é a regra da web para o "fragmento", RFC 3986, seção 3.5). O app lê o conteúdo no
   próprio celular. A medição apaga o "#" e o que vem depois antes de enviar qualquer endereço ao PostHog. O conteúdo vai
   compactado e codificado para caber no link, **sem senha e sem cifra**. A mensagem fica nos dois celulares e nos
   backups do WhatsApp, fora do controle do app.
+- **Recado do personal: No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está
+  no ar.
+  - **Como funciona (LIDO):** no aparelho do personal, o diálogo de envio da ficha tem "Escrever um recado (opcional)".
+    O recado fica guardado no registro do aluno nesse aparelho e vai dentro do link em todo envio da ficha, até o
+    personal tirar. Não entra no texto da mensagem do WhatsApp, só no link. No celular do aluno, o recado de cada link
+    substitui o anterior, e um link sem recado tira o recado de lá. O recado nunca vai para a medição de uso. O campo
+    não tem aviso sobre dado de saúde.
+  - **Texto no app** ({primeiro} = primeiro nome do aluno; {primeiro do personal} = primeiro nome do personal; {dd/mm}
+    = data do recado; {N} = caracteres digitados):
+    > (personal, campo) Recado para {primeiro} · "{N} de 280 caracteres" · botões "Salvar recado" e "Cancelar"
+    >
+    > (personal, depois de salvar) Recado salvo. Ele vai junto no link para {primeiro}.
+    >
+    > (personal, recado guardado) Seu recado de {dd/mm} vai junto no link: {recado} · botões "Editar recado" e "Tirar recado"
+    >
+    > (personal, depois de tirar) Recado tirado. O próximo envio vai sem recado.
+    >
+    > (personal, aviso do link; exemplo sem dado de saúde) O link leva a ficha e a dieta de {primeiro} e o seu recado. Quem tiver o link consegue ler: mande só para {primeiro}.
+    >
+    > (aluno, ao abrir o link, abaixo do botão de salvar, e na tela inicial do app, chamada Hoje) Recado de {primeiro do personal} ({dd/mm}): {recado}
+    >
+    > (aluno, sem o nome do personal) Recado do seu personal ({dd/mm}): {recado}
+- **Mensagem pronta sobre dor: No app desde a rodada 4** (entrou no escopo da própria rodada 4; é o A5 do pacote
+  profissional): revise o texto que está no ar.
+  - **Como funciona (LIDO):** quando chega ao personal um treino em que o aluno marcou "Senti dor" (a marca já vai no
+    link dos treinos, tabela acima), a lista de alunos do personal mostra, por 14 dias (ou até chegar um treino mais novo
+    com o mesmo exercício sem dor), "Dor marcada: {exercício} ({dd/mm})" no cartão do aluno (só "Sem ficha ativa" vem
+    antes) e põe o aluno no aviso "{nome} precisa de uma mensagem", com o botão "Chamar {nome}". O botão abre o
+    WhatsApp do personal com a mensagem abaixo, para o telefone do aluno quando ele está no cadastro; o personal pode
+    editar ou não mandar. A mensagem sai do celular do personal pelo WhatsApp, fora do app. O toque em "Chamar" por dor
+    não gera evento de medição (o motivo revelaria a dor), e a linha da dor fica fora da captura automática de toques.
+  - **Texto no app** ({nome} = primeiro nome do aluno, ou o nome inteiro se dois alunos têm o mesmo primeiro nome;
+    {primeiro} = primeiro nome do aluno; {exercício} = nome do exercício; {dd/mm} = data do treino):
+    > (personal, cartão do aluno e aviso) Dor marcada: {exercício} ({dd/mm}) · botão "Chamar {nome}"
+    >
+    > (mensagem pronta no WhatsApp) Oi, {primeiro}! Vi que você marcou dor no exercício {exercício} no treino de {dd/mm}. Como está? Me conta que a gente ajusta.
 - **Pergunta 1:** o texto de hoje basta para o beta?
 - **Pergunta 2:** link sem cifra com dado de saúde é aceitável no beta? Antes do uso comercial, é preciso cifra?
-- **Pergunta 3:** o recado do personal é texto livre e pode conter dado de saúde. Precisa de algum aviso ao personal
-  (por exemplo, "Não escreva dados de saúde no recado")? Ele nunca vai para a medição.
+- **Pergunta 3:** aprova os textos do recado? Ele é texto livre e pode conter dado de saúde: precisa de algum aviso ao
+  personal no campo (por exemplo, "Não escreva dados de saúde no recado")? A política precisa citar o recado?
+- **Pergunta 4:** aprova a mensagem pronta sobre dor (aprova · muda para … · tira)? Ela põe dado de saúde (o exercício
+  com dor e a data) numa mensagem de WhatsApp que o personal manda ao próprio aluno. A política precisa citar?
+- **Pergunta 5:** aprova levar no link dos treinos qual exercício da ficha foi trocado (aprova · muda para … · tira)?
 - **Sua resposta:**
 
 ## J6 · Consentimento no perfil (sem a versão do texto)
 
 - **Onde e textos de hoje (LIDO):**
   - Cadastro do aluno pelo personal (caixa de marcar): "O aluno autorizou registrar estes dados de saúde"
-  - Aluno que abre o link da ficha (frase logo acima do botão; o toque no botão registra a autorização): "Ao salvar,
-    você autoriza guardar neste celular seus dados de treino e saúde enviados por {personal}." (variantes: "Ao
-    atualizar, …" e "Ao atualizar ou criar o perfil, você autoriza guardar neste celular os dados de treino e saúde
-    deste link, enviados por {personal}.")
-  - Quem usa sozinho, ao salvar peso, medidas ou dieta pela primeira vez (caixa de marcar): "Autorizo guardar meus
-    dados de saúde neste celular"
+  - Aluno que abre o link da ficha (frase logo acima do botão; o toque no botão registra a autorização; {personal} = o
+    nome do personal como veio no link, inteiro, não só o primeiro): "Ao salvar, você autoriza guardar neste celular
+    seus dados de treino e saúde enviados por {personal}." (variantes: "Ao atualizar, …" e "Ao atualizar ou criar o
+    perfil, você autoriza guardar neste celular os dados de treino e saúde deste link, enviados por {personal}.")
+  - Quem usa sozinho, na primeira vez que salva os dados do corpo na Dieta (sexo, ano de nascimento, altura e peso,
+    para o app calcular as metas), na caixa de marcar: "Autorizo guardar meus dados de saúde neste celular". Na Evolução
+    (peso e medidas) não há caixa para quem usa sozinho: sem a autorização, o app mostra "Para registrar peso e medidas,
+    autorize o uso de dados de saúde em Conta." e a pessoa marca a caixa da Conta (abaixo).
   - Conta, perfil (caixa de marcar): "Autorizo guardar meus dados de saúde (peso, medidas, fotos e dieta) para
     acompanhar meu treino. Fica neste celular; só vai para o personal o que você enviar."
 - **Como a política descreve:**
   > Dados de saúde são tratados com consentimento específico, exclusivamente para montar e acompanhar o treino e a dieta. O app guarda a data da autorização e por qual caminho ela foi dada: […] No uso sem cadastro, a autorização nunca é registrada sozinha: ela depende sempre de uma dessas ações. Você pode revogar o consentimento a qualquer momento apagando os dados deste aparelho. O que você já enviou fica com quem recebeu.
 - **Fato (LIDO):** o perfil grava a data e quem marcou, **mas não qual versão do texto** foi aceita. Só o questionário
-  grava a versão ("c1"). **Proposta desta rodada:** gravar também a versão do texto do perfil, campo opcional.
+  grava a versão ("c1"). **Proposta desta rodada** (não está no app; conferido no código em 04/12): gravar também a
+  versão do texto do perfil, campo opcional.
+- **Fato (LIDO): a política não bate com o código para quem usa sozinho.** Ela diz: "Na primeira vez que salva peso ou
+  medidas, a pessoa marca “Autorizo guardar meus dados de saúde neste celular”." No código, essa caixa só aparece nos
+  dados do corpo da Dieta. Para peso e medidas na Evolução, a autorização vem da caixa da Conta, que tem outro texto.
 - **Pergunta 1:** o toque em "Salvar" do aluno do link vale como consentimento específico e destacado (art. 11, I)?
 - **Pergunta 2:** a caixa do personal ("o aluno autorizou") basta como registro do consentimento do aluno?
 - **Pergunta 3:** gravar a versão do texto é necessário? Aprova a proposta?
+- **Pergunta 4:** para quem usa sozinho, a política deve descrever os dois caminhos que o app tem (caixa nos dados do
+  corpo da Dieta e caixa da Conta, com textos diferentes), ou o app deve passar a mostrar a caixa também na Evolução?
 - **Sua resposta:**
 
 ## J7 · Consentimento do questionário (texto versão "c1") e menor de idade
 
 - **Onde:** fim do questionário que o aluno responde pelo link, antes de enviar. A versão "c1" é gravada com a data.
-- **Texto de hoje ({personal} = nome do personal; {assinatura} = nome e CREF do personal):**
+- **Texto de hoje ({personal} = primeiro nome do personal; {nome do personal} = o nome inteiro, como veio no link, usado
+  nas duas caixas de marcar; {assinatura} = nome e CREF do personal):**
   > **Autorização para usar seus dados de saúde**
   >
   > Este questionário tem dados de saúde (doenças, remédios, dores, gestação). Pela LGPD, eles só podem ser usados com a sua autorização.
@@ -154,13 +217,13 @@ pistas para você conferir, não conclusões nossas.
   > - **Como:** as respostas vão dentro do link que você manda pelo WhatsApp e ficam guardadas no celular de {personal} e nas cópias de segurança que {personal} fizer. Quem tiver o link consegue ler as respostas: não encaminhe essa mensagem para outras pessoas.
   > - **Seus direitos:** pedir para ver, corrigir ou apagar suas respostas e retirar esta autorização quando quiser, falando com {personal}.
   >
-  > ☐ **Autorizo {personal} a guardar e usar minhas respostas de saúde para montar e acompanhar meu treino.**
+  > ☐ **Autorizo {nome do personal} a guardar e usar minhas respostas de saúde para montar e acompanhar meu treino.**
   >
   > *Sem autorização, você pode enviar só o resto (objetivo, rotina e treino). As perguntas de saúde ficam para {personal} fazer pessoalmente.*
 - **Menor de 18 anos (texto de hoje):**
   > Como você tem menos de 18 anos, seu responsável precisa autorizar também.
   >
-  > ☐ **Sou responsável por {aluno} ({responsável}) e autorizo {personal} a guardar e usar estas respostas de saúde para montar e acompanhar o treino.**
+  > ☐ **Sou responsável por {aluno} ({responsável}) e autorizo {nome do personal} a guardar e usar estas respostas de saúde para montar e acompanhar o treino.**
 - **Preenchido junto, no celular do personal (texto de hoje):** "{Aluno} autorizou guardar as respostas de saúde para
   montar e acompanhar o treino." e "Sem a autorização, as perguntas de saúde ficam de fora."
 - **Fatos (LIDO):** o responsável marca a caixa no celular do menor; o app não pede documento. Abaixo de 12 anos, o
@@ -179,7 +242,7 @@ pistas para você conferir, não conclusões nossas.
 
 ## J9 · Medição de uso: o que vai e o que não vai
 
-- **Onde:** /privacidade (dois trechos), Conta (painel "Versão beta" e "Ambiente de teste") e rodapé do questionário.
+- **Onde:** /privacidade (três trechos), Conta (painel "Versão beta" e "Ambiente de teste") e rodapé do questionário.
 - **Textos de hoje:**
   > A medição de uso é a exceção: quais telas e recursos são usados e os erros técnicos que acontecem vão para o PostHog (veja Medição de uso e erros), para corrigir falhas e melhorar o produto. Esses registros não levam dados de saúde, nomes de alunos, telefones nem o texto que você digita.
   >
@@ -194,23 +257,57 @@ pistas para você conferir, não conclusões nossas.
   - telas abertas e toques, sem o texto e sem os atributos dos elementos tocados;
   - eventos de uso com propriedades de uma lista fechada (categorias e contagens), conferida por teste automático;
   - erros técnicos;
-  - o endereço da página sem o "#" e sem o código do link de teste;
+  - o endereço da página, só com o caminho da tela: sem a busca (sai tudo depois do "?", menos os parâmetros de
+    campanha `utm_source`, `utm_medium`, `utm_campaign`, `utm_content` e `utm_term`) e sem o "#". Assim saem os códigos
+    aleatórios criados no aparelho que algumas telas levam no endereço (do aluno e da ficha, ex.: /alunos/ver?id=…,
+    /alunos/ver/ficha?id=…&pid=…, /treinos/ver?id=…, /sessao?p=…) e o código do link de teste. Nos endereços antigos
+    que levam o código no próprio caminho (/alunos/{código}, /alunos/{código}/ficha/{código}, /treinos/{código},
+    /convite/{código}), ele é trocado por ":id", ":pid" ou ":codigo". Vale também para a página anterior e a primeira
+    página da visita (LIDO; conferido por teste automático). **No app desde a rodada 4** (decidido em 04/12 pelo dono,
+    por delegação): antes, a limpeza tirava só o "#" e o código do link de teste, e esses códigos iam para a medição,
+    sem nome;
   - dados técnicos que o PostHog manda por padrão, como tipo de aparelho, sistema e navegador (HIPÓTESE pelo
     comportamento do SDK);
   - um código aleatório guardado no navegador (chaves "ph_…" no armazenamento local; sem cookie), que muda ao apagar os
     dados do app. Sem conta, o PostHog não cria perfil de pessoa.
 - **O que nunca vai (LIDO):** dado de saúde ou derivado dele (a marca de dor incluída), nome, telefone, e-mail, carga,
-  texto digitado (o recado do personal incluído), identificadores de alunos e o conteúdo dos links. Gravação de tela,
-  mapa de calor e "clique morto" estão desligados.
+  texto digitado (o recado do personal incluído), o conteúdo dos links e, desde a rodada 4, os códigos do aluno e da
+  ficha que alguns endereços levam. Gravação de tela, mapa de calor e "clique morto" estão desligados.
 - **Aluno que abre o questionário pelo link (LIDO):** o código fica só na memória da página (some ao fechar) e o IP é
   enviado vazio. No projeto do PostHog, "Discard client IP data" está ligado desde 21/11 (registrado; o dono deve
   reconferir no painel).
-- **Novo nesta rodada (decidido pelo dono, para você confirmar):** versão do app em todos os eventos; se a pessoa tem
-  personal ou não (sim/não, sem nome nem id do personal); a resposta ao "Já enviei / Copiar de novo / Dispensar" do envio
-  de treinos; faixas de dias entre o treino e o envio ("0", "1", "2-3", "4-7", ">7"); faixa do espaço usado no aparelho
-  ("<50", "50-70", "70-90", ">90" %).
+- **Dados novos: No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o que passou a ir para
+  a medição (os textos da medição acima não mudaram). **Como funciona (LIDO):** são exatamente estas chaves, e as listas
+  fechadas que as contêm são conferidas por teste automático.
+  - Em todos os eventos e erros do navegador (os erros das rotas do servidor não levam estas chaves):
+    - `app_build`: a versão do app (o código curto de 7 caracteres, o mesmo do rodapé da Conta), ou "local" fora de
+      uma publicação;
+    - `acompanhado`: `true` (aluno com personal, pelo link ou pelo vínculo) ou `false` (quem treina
+      sozinho). Sem nome nem identificador do personal. A chave não existe para o personal, para quem ainda não
+      escolheu perfil e no modo "Ver como aluno" (o personal vendo o app como o aluno vê).
+  - Evento novo `storage_band`, no máximo 1 vez por dia por aparelho, ao abrir a Conta ou a lista de alunos (fora da
+    demonstração): só `faixa`, a parte usada do espaço do app no aparelho: "<50", "50-70", "70-90" ou ">90" (%). A
+    porcentagem exata aparece só na tela e nunca vai para a medição: na Conta ("Espaço do app neste aparelho: {N}%") e,
+    a partir de 70%, no aviso da lista de alunos e da tela que registra os treinos recebidos, as duas no aparelho do
+    personal ("Espaço do app neste aparelho: {N}%. Faça uma cópia de segurança. Perto de 100%, o app para de registrar
+    treinos recebidos."; a partir de 90%, "O espaço do app neste aparelho está quase cheio ({N}%). Faça uma cópia de
+    segurança agora: quando encher, o app para de registrar treinos recebidos e alunos novos.").
+  - Evento novo `treinos_send_confirmed`, quando a pessoa toca "Já enviei" ou "Dispensar" no lembrete da tela inicial do
+    app (Hoje) "Você copiou {N} treinos. Já colou na conversa?" (só depois de gravar; nunca no modo "Ver como aluno"):
+    `resposta` ("ja_enviei" ou "dispensar"), `where` (sempre "hoje") e `n` (quantos treinos o lembrete tinha). O botão
+    "Enviar de novo" do mesmo lembrete não entra neste evento.
+  - Duas chaves novas em eventos que já existiam, só a faixa de dias, nunca a data: `dias_pendente` no envio dos treinos
+    (do treino mais antigo do envio até o toque) e `dias_desde_treino` quando o personal registra os treinos recebidos
+    (do treino mais recente do link até a abertura). Valores: "0", "1", "2-3", "4-7" ou ">7". Sem data legível, a chave
+    não vai.
+  - O botão "Chamar" da mensagem sobre dor (J5, novo na rodada 4) não gera evento (o motivo revelaria a dor). O
+    "Chamar" pelos outros motivos (sem notícias, ficha vencendo, questionário pendente) continua contado, com o motivo.
 - **Pergunta 1:** o código aleatório é dado pessoal (pseudônimo)? Os textos de hoje descrevem bem a medição?
-- **Pergunta 2:** os dados novos desta rodada precisam ser citados na política?
+- **Pergunta 2:** os dados novos da rodada 4 precisam ser citados na política?
+- **Pergunta 3:** aprova os dados novos da rodada 4 (`app_build`, `acompanhado`, os eventos `storage_band` e
+  `treinos_send_confirmed`, `dias_pendente`, `dias_desde_treino`)? Para cada um: aprova · muda para … · tira.
+- **Pergunta 4:** os eventos gravados no PostHog antes da rodada 4 levam no endereço os códigos aleatórios do aluno e
+  da ficha (sem nome). Precisam ser apagados lá, ou basta a limpeza daqui para frente?
 - **Sua resposta:**
 
 ## J10 · Medição: base legal, aviso e oposição
@@ -275,32 +372,47 @@ pistas para você conferir, não conclusões nossas.
 
 - **Onde:** Conta → "Seus dados" → botão "Apagar dados deste aparelho"; no ambiente de teste, "Apagar tudo e
   recomeçar".
-- **Texto de hoje (diálogo "Apagar dados deste aparelho?"):**
+- **Texto de hoje (diálogo "Apagar dados deste aparelho?", como o aluno e quem usa sozinho veem):**
   > Fichas, treinos, medidas, fotos e dieta serão apagados definitivamente. Se quiser guardar, faça a cópia de segurança antes. Digite APAGAR para confirmar.
   >
   > [botão] Apagar definitivamente
 - **Texto de hoje (diálogo "Apagar tudo e recomeçar?", só no teste):**
   > Alunos, fichas, treinos, medidas, fotos e dietas deste aparelho são apagados, e o ambiente de teste volta ao início com os três alunos de exemplo.
+- **Frase nova: No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+  - **Texto no app:** no aparelho do personal, o diálogo "Apagar dados deste aparelho?" tem, antes de "Digite APAGAR
+    para confirmar", a frase:
+    > O que você já mandou pelo WhatsApp fica com quem recebeu.
+  - **Como funciona (LIDO):** a frase aparece só para o personal; para o aluno e para quem usa sozinho, o diálogo é o
+    texto acima, sem ela. Antes da rodada 4, ninguém via essa frase.
 - **Fatos (LIDO):** no aparelho do personal, "Apagar dados deste aparelho" apaga também todos os alunos, mas o texto
   não diz "alunos". O código da medição muda junto. Cópias de segurança e o que foi mandado pelo WhatsApp continuam.
-- **Proposta desta rodada:** acrescentar "O que você já mandou pelo WhatsApp fica com quem recebeu."
 - **Pergunta 1:** o texto atende ao pedido de eliminação no beta? Deve citar os alunos no aparelho do personal?
-- **Pergunta 2:** aprova a proposta?
+- **Pergunta 2:** aprova a frase nova? Ela deve aparecer também para o aluno, que manda treinos e respostas ao personal
+  pelo WhatsApp?
 - **Sua resposta:**
 
 ## J15 · "Remover aluno" e "apagar as respostas do questionário"
 
 - **Onde:** aparelho do personal, página do aluno → menu → "Remover aluno"; e "Apagar respostas" no Resumo do
   questionário (ou desmarcar a autorização em "Editar dados").
-- **Texto de hoje (diálogo "Remover {primeiro}?"):**
-  > A ficha, a dieta, os treinos registrados, as medidas e as fotos deste aluno são apagados. Não dá para desfazer. Cópias de segurança feitas antes continuam com esses dados. Apague os arquivos se não precisar deles.
+- **Texto de hoje (diálogo "Remover {primeiro}?"; {primeiro} = primeiro nome do aluno):**
+  > A ficha, a dieta, os treinos registrados, as medidas e as fotos deste aluno são apagados deste aparelho. O que você já mandou para o celular de {primeiro} continua lá. Não dá para desfazer. Cópias de segurança feitas antes continuam com esses dados. Apague os arquivos se não precisar deles.
   >
   > [botão] Remover aluno
-- **Proposta desta rodada:**
-  > A ficha, a dieta, os treinos registrados, as medidas e as fotos deste aluno são apagados deste aparelho. O que você já mandou para o celular de {nome} continua lá. Não dá para desfazer. Cópias de segurança feitas antes continuam com esses dados. Apague os arquivos se não precisar deles.
+- **"deste aparelho" e a frase "O que você já mandou para o celular de {primeiro} continua lá.": No app desde a rodada
+  4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar. Antes da rodada 4, o diálogo dizia
+  só "são apagados", sem essa frase.
+- **Texto de hoje (diálogo "Apagar as respostas do questionário de {primeiro}?", aberto pelo botão "Apagar respostas"
+  do Resumo do questionário ou por "Apagar respostas do questionário" no menu da página do aluno; não mudou na rodada
+  4):**
+  > Saem deste aparelho as respostas, as liberações registradas e o pedido pendente. Não dá para desfazer. Cópias de segurança feitas antes continuam com esses dados. Apague os arquivos se não precisar deles.
+  >
+  > ☐ Apagar também as limitações e medidas copiadas para o cadastro
+  >
+  > [botão] Apagar respostas
 - **Texto de hoje (desmarcar a autorização de saúde):**
   > As respostas de saúde do questionário e as liberações registradas serão apagadas. Cópias de segurança feitas antes continuam com esses dados. Apague os arquivos se não precisar deles.
-- **Pergunta 1:** aprova os textos de hoje e a proposta?
+- **Pergunta 1:** aprova os textos de hoje, inclusive o que entrou na rodada 4?
 - **Pergunta 2:** quando o aluno pede ao personal para apagar, isso basta para o direito de eliminação, já que o app
   não alcança as cópias que o aluno ou o personal mandaram?
 - **Sua resposta:**
@@ -338,6 +450,13 @@ pistas para você conferir, não conclusões nossas.
   grátis? Como a política deve descrever a portabilidade?
 - **Sua resposta:**
 
+## Quem revisou
+
+- Nome:
+- OAB (número e seccional):
+- Data:
+- Itens revisados:
+
 ---
 
 ## O que o dono precisa preencher (antes ou junto da revisão)
@@ -353,27 +472,32 @@ pistas para você conferir, não conclusões nossas.
 7. **Idade mínima** para usar o app sem personal. [PREENCHER]
 8. **Foro** (cidade e estado) para os Termos. [PREENCHER]
 9. **Data de vigência** das versões revisadas da política e dos Termos. [PREENCHER]
-10. **Quem revisou:** nome, OAB e data, para registro interno. [PREENCHER]
 
-## Apêndice · Onde está cada texto no código (arquivo:linha, em 04/12/2026)
+## Apêndice · Onde está cada texto no código (arquivo:linha na rodada 4, em 04/12/2026)
 
-Caminhos a partir de src/.
+Caminhos a partir de src/. (next.config.ts fica fora de src/.)
 - J1: app/(site)/privacidade/page.tsx:106
 - J2: app/(site)/privacidade/page.tsx:24, :61-65, :74-76
 - J4: app/(site)/privacidade/page.tsx:19-41; sem cifra: lib/share-link.ts:3-4 (nenhum uso de cifra no código)
-- J5: app/(site)/privacidade/page.tsx:47-55; esquemas: lib/domain/transfer.ts:196-232 (ficha e treinos), lib/domain/questionario-link.ts:318-341 (pedido e respostas); compactação: lib/share-link.ts:3-4 e :49; o "#" fora da medição: lib/posthog-init.ts (cleanUrl)
-- J6: components/student-form.tsx:433; app/abrir/page.tsx:200-201; components/views/diet-view.tsx:1073; components/views/evolution-view.tsx:301; app/(painel)/conta/page.tsx:318-319; app/(site)/privacidade/page.tsx:69-88; campos gravados: lib/domain/types.ts:169-171
-- J7: lib/questionario-flow.ts:430-431, :452-465, :485; versão "c1": lib/domain/anamnese-types.ts:12; tela: components/anamnese/questionario-form.tsx:1240-1275
+- J5: app/(site)/privacidade/page.tsx:47-55; esquemas: lib/domain/transfer.ts:159-194 (treino, com a troca de exercício em :182; no texto da mensagem: :568 e lib/domain/format.ts:89-92), :210-236 (ficha, com o recado em :235) e :238-249 (pacote de treinos), lib/domain/questionario-link.ts:319-332 (pedido; as perguntas do personal em :330 e :421) e :334-342 (respostas; as respostas a essas perguntas em :263); compactação: lib/share-link.ts:3-4 e :49; o "#" fora da medição: lib/url-da-medicao.ts:37-53 (urlDaMedicao), chamado por lib/posthog-init.ts:21-23 (cleanUrl)
+- J5, recado: lib/domain/recado.ts:11 (280 caracteres) e :27-32 (linha do aluno); campo do personal: components/transfer-share.tsx:206-338; aviso do link: lib/domain/delivery.ts:507-512; validação no link: lib/domain/transfer.ts:275-281; no celular do aluno: lib/link-client.ts:124-127, app/abrir/page.tsx:419-422, app/(painel)/hoje/page.tsx:204 e :506-508
+- J5, mensagem sobre dor: "Dor marcada: …" em lib/domain/attention.ts:109-110; mensagem pronta: lib/domain/attention.ts:150-156 (texto em :155); 14 dias: lib/domain/attention-base.ts:38-55; tela: app/(painel)/alunos/page.tsx:517-543 (aviso, linha fora da captura em :527, "Chamar" em :532-543) e :665-668 (cartão)
+- J6: components/student-form.tsx:433; app/abrir/page.tsx:201-202; components/views/diet-view.tsx:1102 (caixa dos dados do corpo da Dieta); components/views/evolution-view.tsx:302, :314 (a caixa da Evolução só aparece para o personal) e :466-472 (aviso para quem usa sozinho); política de quem usa sozinho: app/(site)/privacidade/page.tsx:82; app/(painel)/conta/page.tsx:322-323; app/(site)/privacidade/page.tsx:69-88; campos gravados: lib/domain/types.ts:176-178
+- J7: lib/questionario-flow.ts:430-431, :452-465, :485 (primeiro nome por :309; as caixas usam o nome inteiro: components/anamnese/questionario-form.tsx:1261 e :1270); versão "c1": lib/domain/anamnese-types.ts:12; tela: components/anamnese/questionario-form.tsx:1240-1275
 - J8: app/(site)/privacidade/page.tsx:69
-- J9: app/(site)/privacidade/page.tsx:27-28, :61-65, :99-102; app/(painel)/conta/page.tsx:412 e :428; rodapé do questionário: lib/questionario-flow.ts:413; configuração: lib/posthog-init.ts; lista fechada de propriedades: lib/analytics-props.ts:17
-- J10 e J11: next.config.ts:50-55 (caminho até o PostHog nos EUA); lib/posthog-server.ts; app/(site)/privacidade/page.tsx:99
+- J9: app/(site)/privacidade/page.tsx:27-28, :61-65, :99-102; app/(painel)/conta/page.tsx:416 e :432; rodapé do questionário: lib/questionario-flow.ts:413; configuração: lib/posthog-init.ts; lista fechada de propriedades: lib/analytics-props.ts:17; limpeza do endereço (rodada 4): lib/url-da-medicao.ts:15-53 (busca, "#" e códigos dos caminhos; testes em lib/url-da-medicao.test.ts e lib/analytics.fila.test.ts), chamada por lib/posthog-init.ts:21-26 (cleanUrl e as chaves de endereço, inclusive `pathname`); endereços que levam os códigos: lib/rotas.ts:6-7 e lib/entry-points.ts:19 (/sessao)
+- J9, rodada 4: chaves novas em lib/analytics-props.ts:66-68 e :91-93; contexto de todos os eventos: lib/analytics-props.ts:109; tipos: lib/analytics.ts:240-247; `app_build`: lib/posthog-init.ts:138 e lib/app-context.tsx:587; `acompanhado`: lib/app-context.tsx:83-86 e :577-584; `storage_band`: lib/espaco-client.ts:36-45, faixas em lib/espaco.ts:21; porcentagem na tela: lib/espaco-client.ts:94-103 (avisos e linha da Conta), app/(painel)/conta/page.tsx:502, app/(painel)/alunos/page.tsx:377 e app/receber/page.tsx:878; `treinos_send_confirmed`: app/(painel)/hoje/page.tsx:170; faixas de dias: lib/domain/faixas.ts:6-27, components/send-to-coach.tsx:241, app/receber/page.tsx:709-723; dor sem evento: lib/domain/attention.ts:94-106 e app/(painel)/alunos/page.tsx:537-538; lembrete "Você copiou…": lib/domain/delivery.ts:430 e app/(painel)/hoje/page.tsx:441-468
+- J10 e J11: next.config.ts:51-55 (caminho até o PostHog nos EUA); lib/posthog-server.ts; app/(site)/privacidade/page.tsx:99
 - J12: app/(site)/privacidade/page.tsx:31-32 e :117
 - J13: app/(site)/termos/page.tsx:9-34
-- J14: app/(painel)/conta/page.tsx:522, :564-565, :586-588
-- J15: components/aluno/aluno-pagina.tsx:367-372; lib/domain/anamnese-perfil.ts:114 e :117
+- J14: app/(painel)/conta/page.tsx:532 (botão), :574-575 (diálogo do teste), :596-600 (diálogo; a frase nova em :600), :625
+- J15: components/aluno/aluno-pagina.tsx:378-391 (texto em :383); lib/domain/anamnese-perfil.ts:114 e :117; "Apagar
+  respostas": components/anamnese/apagar-respostas-dialog.tsx:55-71 (texto em :58), título e caixa em
+  lib/domain/anamnese-perfil.ts:383-384, botões em components/anamnese/resumo-aluno.tsx:365-366 e
+  components/aluno/aluno-pagina.tsx:331
 - J16: components/tester.tsx:89-105
 - J17: app/(site)/privacidade/page.tsx:92-95
 - J18: app/(site)/privacidade/page.tsx:13 e :15; app/(site)/termos/page.tsx:9-10
-- J19: app/(painel)/conta/page.tsx:187 e :531; lib/app-context.tsx:572-584
-- Propostas sem linha no código: o recado do personal (J5), a versão do texto do perfil (J6), os dados novos da medição
-  (J9) e os textos novos do J14 e do J15.
+- J19: app/(painel)/conta/page.tsx:191 e :541; lib/app-context.tsx:592-603
+- Proposta sem linha no código: a versão do texto do perfil (J6). Conferido em 04/12 por busca no código: o perfil
+  grava só a data e a origem da autorização (lib/domain/types.ts:176-178).

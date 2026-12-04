@@ -3,34 +3,27 @@ import { anexarPosthog, type ErroCedo, type InicioDaPagina } from "@/lib/analyti
 import { filtrarProps } from "@/lib/analytics-props";
 import { shaDoBuild } from "@/lib/build-sha";
 import { limparEventoPosthog, type LocalPagina } from "@/lib/questionario-base";
+import { urlDaMedicao } from "@/lib/url-da-medicao";
 
 /**
  * Liga o PostHog. Este módulo (e o posthog-js, ~120 KB gzip) não entra no primeiro carregamento:
  * src/instrumentation-client.ts o pede 3 s depois do `load`, quando o navegador fica ocioso (rodada M, RM-03).
  * Privacidade, igual a antes: nenhum texto da tela é enviado (nomes de alunos, medidas e dieta ficam no aparelho), a
- * gravação de sessão fica desligada e o código do link de teste e o `#` saem das URLs. O init abaixo é o mesmo que
- * ficava em instrumentation-client.ts (11de1ab), linha por linha; só a persistência e a página da abertura chegam por
- * parâmetro, decididas lá na abertura.
+ * gravação de sessão fica desligada e a busca (menos `utm_*`), o `#` e os ids dos caminhos saem das URLs (R4-17). O init
+ * abaixo é o mesmo que ficava em instrumentation-client.ts (11de1ab), linha por linha; só a persistência e a página da
+ * abertura chegam por parâmetro, decididas lá na abertura.
  */
 
-/** Tira da URL o código do link de teste (`?k=`), que não deve sair do aparelho. */
 /**
- * Tira da URL o que não pode ir para a medição: a chave do link de teste (?k=) e tudo depois do "#",
- * onde viajam a ficha, a dieta e os treinos enviados por link entre personal e aluno.
+ * Tira da URL o que não pode ir para a medição (url-da-medicao.ts): a busca inteira menos os `utm_*` (ids do aparelho e
+ * a chave do link de teste), tudo depois do "#" (a ficha, a dieta e os treinos enviados por link) e os ids dos caminhos.
  */
 function cleanUrl(value: unknown): unknown {
-  if (typeof value !== "string" || !/[?&]k=|#/.test(value)) return value;
-  try {
-    const url = new URL(value, window.location.origin);
-    url.searchParams.delete("k");
-    url.hash = "";
-    return /^https?:/i.test(value) ? url.toString() : `${url.pathname}${url.search}`;
-  } catch {
-    return value.replace(/#.*$/, "").replace(/([?&])k=[^&#]*/g, "$1");
-  }
+  return typeof value === "string" ? urlDaMedicao(value, window.location.origin) : value;
 }
 
-const CHAVE_DE_URL = /url|referrer|href/i;
+// R4-17: `pathname` também (`$pathname`, `$initial_pathname`, `$prev_pageview_pathname`), por causa dos ids nos caminhos.
+const CHAVE_DE_URL = /url|referrer|href|pathname/i;
 
 /**
  * Limpa as URLs de um objeto de propriedades (`cleanUrl` em todo texto sob chave que parece URL), também dentro de objetos

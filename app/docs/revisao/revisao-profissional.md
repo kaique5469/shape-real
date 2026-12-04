@@ -2,20 +2,25 @@
 
 **Para quem:** profissional de educação física com CREF (partes A, B, C, D e F) e nutricionista com CRN (parte E e os
 itens B4 e B5). O item B3 tem uma linha (transtorno alimentar) que vale para os dois.
-**Data do pacote:** 04/12/2026. **Versão do app no ar:** 148293e (beta gratuito). Textos copiados do código nessa data.
+**Data do pacote:** 04/12/2026. **Versão do app:** rodada 4 (publicada em 04/12/2026; o número aparece no rodapé da
+tela Conta). Textos copiados do código da rodada 4 nessa data.
 **Quem preparou:** a equipe do app, sem formação em educação física ou nutrição. Por isso este pacote existe.
 
 ## Como responder
 
-- Cada item tem **onde aparece** no app, o **texto de hoje** (ou a **proposta**, quando ainda não está no app) e uma
+- Cada item tem **onde aparece** no app, o **texto no app** (ou a **proposta**, quando ainda não está no app) e uma
   **pergunta**.
 - Responda com uma de três: **Aprova** · **Muda para:** (escreva o texto novo) · **Tira**. Se não for da sua área,
   escreva "não opino".
 - O que está entre chaves, como {primeiro}, {dd/mm} ou {carga}, o app preenche sozinho (nome, data, número). Pode
   mudar o resto da frase.
-- Nas tabelas, escreva na última coluna, ou responda citando o número ("C14: muda para …").
+- Nas tabelas, escreva na última coluna, ou responda citando o número ("C1-14: muda para …").
 - O app é usado no celular, muitas vezes na academia: frase curta funciona melhor. Dica tem no máximo 90 caracteres.
 - Nada do que está marcado como **proposta** vai para o app sem a sua resposta.
+- Os itens marcados **No app desde a rodada 4** já estão no ar porque só acrescentam aviso, mostram a conta ou deixam a
+  sugestão mais conservadora; o link "Falar com {primeiro}" do A4 e o A5, porque só abrem a conversa entre aluno e
+  personal, sem orientação de saúde (a frase do A4 no momento de marcar continua proposta). Revise o texto no ar do
+  mesmo jeito: o que voltar como "muda" ou "tira" é aplicado numa rodada seguinte.
 
 ## O app em poucas linhas
 
@@ -32,7 +37,10 @@ feijão e 150 g de frango"). No beta, tudo fica no celular de cada pessoa; o app
 nunca deduz dor pela anotação. Quando a pessoa marca: (1) a sugestão de carga daquele exercício some no treino de hoje;
 (2) as séries ainda não feitas ficam com o campo de carga vazio; (3) da próxima vez que o exercício aparecer, ele
 começa sem sugestão de carga; (4) se a pessoa tem personal, a marca vai junto na mensagem dos treinos ("Dor marcada:
-Supino reto com barra (20/11)"). A marca de dor nunca vai para a medição de uso do app.
+Supino reto com barra (20/11)"); (5) desde a rodada 4, se o personal mandou o telefone, aparece o link "Falar com
+{primeiro}" (A4); (6) desde a rodada 4, quando o treino com a dor chega ao personal, a lista de alunos dele mostra
+"Dor marcada: {exercício} ({dd/mm})" e oferece uma mensagem pronta de WhatsApp (A5). A marca de dor nunca vai para a
+medição de uso do app.
 
 ### A1 · Dor marcada da última vez
 - **Onde:** tela do treino, acima das séries do exercício, no treino seguinte ao que teve "Senti dor".
@@ -64,13 +72,21 @@ Supino reto com barra (20/11)"). A marca de dor nunca vai para a medição de us
 - **Pergunta:** aprova / muda para … / tira?
 - **Sua resposta:**
 
-### A4 · O momento de marcar deve dizer "pare este exercício e fale com…"?
+### A4 · O momento de marcar deve dizer "pare este exercício e fale com…"? (a frase é proposta; o link "Falar com {primeiro}" já está no app desde a rodada 4)
 - **Hoje:** não diz. A orientação "pare… e fale com…" só aparece no treino seguinte (A1) e nos Termos de uso, que
   dizem: "Interrompa o exercício em caso de dor e procure um profissional." Na rodada anterior decidimos não dar
-  orientação nova nesse momento sem revisão profissional.
-- **Previsto para esta rodada:** quando o aluno tem personal com telefone, aparece abaixo do aviso um link "Falar
-  com {primeiro}" que abre a conversa no WhatsApp.
-- **Pergunta (marque uma):**
+  orientação nova nesse momento sem revisão profissional. A frase abaixo, no momento de marcar, é **proposta**: ao
+  marcar, ela não aparece no app (a opção 1 repete o texto que o A1 já mostra no treino seguinte).
+- **No app desde a rodada 4 (é só o contato com o personal, sem orientação de saúde):** com "Senti dor" marcado agora
+  ou da última vez, e só quando o personal mandou o telefone, aparece acima das séries, logo abaixo da linha "Sem
+  sugestão de carga hoje…" (ou de "Última vez", quando essa linha não aparece, como na dor marcada agora num exercício
+  por tempo ou de cardio), o link:
+  > Falar com {primeiro}
+
+  ("Falar com seu personal" quando o app não tem o nome). Ele abre a conversa do WhatsApp com "Oi, {primeiro}!" ("Oi!"
+  sem o nome). Sem personal com telefone, e quando o personal abre "Ver como aluno", o link não aparece.
+- **O link:** aprova / muda para … / tira?
+- **A frase (marque uma):**
   - ( ) Sim, acrescentar no momento de marcar: "Pare este exercício e fale com seu personal ou um profissional de
     saúde."
   - ( ) Sim, com duas versões: com personal "Pare este exercício e fale com {primeiro} ou com um profissional de
@@ -78,6 +94,18 @@ Supino reto com barra (20/11)"). A marca de dor nunca vai para a medição de us
   - ( ) Sim, com outro texto: …
   - ( ) Não: o aviso do A3 basta.
 - **E no A1:** se o momento de marcar passar a orientar, o A1 continua com "Se a dor aparecer, pare…"? ( ) sim ( ) não
+- **Sua resposta:**
+
+### A5 · Mensagem pronta para o personal chamar o aluno que marcou dor
+- **No app desde a rodada 4** (é só o contato com o aluno, sem orientação de saúde): revise o texto que está no ar.
+- **Onde:** aparelho do personal, lista de alunos. Por 14 dias depois do treino com a dor (ou até chegar um treino
+  mais novo com o mesmo exercício sem dor), o cartão do aluno mostra "Dor marcada: {exercício} ({dd/mm})" (só "Sem
+  ficha ativa" vem antes), e o aluno entra no aviso "{nome} precisa de uma mensagem", com o botão "Chamar {nome}". A
+  dor passa na frente dos outros motivos de chamar. O botão abre o WhatsApp com a mensagem abaixo, que o personal
+  pode editar antes de enviar.
+- **Texto no app** ({primeiro} é o primeiro nome do aluno):
+  > Oi, {primeiro}! Vi que você marcou dor no exercício {exercício} no treino de {dd/mm}. Como está? Me conta que a gente ajusta.
+- **Pergunta:** aprova / muda para … / tira?
 - **Sua resposta:**
 
 ---
@@ -130,8 +158,8 @@ itens B1 a B3 tratam do nível "Cuidado" e da frase que aparece quando não há 
 - **Sua resposta:**
 
 ### B5 · Frase da água (CRN)
-- **Onde:** a terceira frase da mesma nota do B4. Estava "até a decisão do dono"; como ele ainda não tem revisor, a decisão
-  vem para você.
+- **Onde:** a terceira frase da mesma nota do B4. Essa frase está no app desde antes da rodada 4 e nunca passou por
+  nutricionista; a decisão de mantê-la, mudar ou tirar é sua.
 - **No app hoje:**
   > Beba cerca de 35 ml de água por kg de peso ao longo do dia.
 - **Pergunta:** aprova / muda para … / tira?
@@ -239,9 +267,12 @@ execução; nada de promessa de resultado nem de diagnóstico.
 
 ## Parte D · Exercícios "parecidos" na troca (CREF)
 
-**Contexto.** No treino, quando o aparelho está ocupado, a pessoa toca em "Trocar" e hoje o app abre a lista inteira
-(200 exercícios). A proposta é mostrar primeiro uma seção "Parecidos", montada por uma regra. Nada disso está no app;
-as listas abaixo foram geradas pela regra sobre a biblioteca de hoje.
+**Contexto.** No treino, quando o aparelho está ocupado, a pessoa toca em "Trocar só neste treino" (no treino livre,
+sem ficha, "Trocar exercício"). Desde a rodada 4, a lista (200
+exercícios) abre já filtrada pelo grupo muscular do exercício que sai (supino → Peito); "Todos" tira o filtro, e
+digitar na busca antes de mexer no filtro procura em todos os grupos. A proposta é mostrar primeiro uma seção "Parecidos", montada por uma
+regra. A seção e a regra **não estão no app**; as listas abaixo foram geradas pela regra sobre a biblioteca de hoje
+(a mesma da rodada 4).
 
 **A regra proposta, em linguagem simples.** Um exercício é "parecido" com o da ficha quando:
 1. tem o **mesmo padrão de movimento** (empurrar à frente, empurrar para cima, remar, puxar de cima para baixo,
@@ -260,7 +291,7 @@ segundos; "(versão de casa)" = versão sem máquina ou com elástico; "(um lado
 - **Sua resposta:**
 
 ### D2 · Nível
-- **Hoje a regra não olha o nível.** Um iniciante vê, por exemplo, "Agachamento frontal (avançado)".
+- **A regra proposta não olha o nível.** Um iniciante veria, por exemplo, "Agachamento frontal (avançado)".
 - **Pergunta:** esconder da lista o que está acima do nível da pessoa? ( ) sim ( ) não ( ) só o "avançado"
 - **Sua resposta:**
 
@@ -474,11 +505,14 @@ segundos; "(versão de casa)" = versão sem máquina ou com elástico; "(um lado
 **Contexto.** A pessoa escreve o que comeu ("arroz, feijão e bife"). O app reconhece os alimentos numa base própria
 (valores por 100 g, na maior parte da Tabela TACO 4ª ed.; o que a TACO não traz, como whey e pizza, vem da tabela
 americana USDA ou da média de rótulos), estima calorias e macros e compara com as metas. Antes das dicas, a pessoa
-confere item por item e pode corrigir a quantidade. Os itens abaixo são propostas desta rodada.
+confere item por item e pode corrigir a quantidade. E1 e E2 são **propostas** (não estão no app). E3 a E7 e E9 estão
+**no app desde a rodada 4**, porque só acrescentam aviso ou mostram a conta: revise o texto no ar. E8 é decisão do
+dono, também no app.
 
 ### E1 · Peito de frango cru (proposta, não está no app)
-- **Por quê:** hoje só existe "Peito de frango grelhado". Quem escreve "200 g de frango cru" recebe um "Confira" sem
-  saída útil.
+- **Por quê:** hoje só existe "Peito de frango grelhado". Quem escreve "200 g de frango cru" recebe "Confira: Você
+  escreveu “cru” e a base só tem peito de frango grelhado. Confira.", sem saída útil (MEDIDO). Sem este valor, o
+  "Pesou cru?" (E3) também não aparece para frango.
 - **Valores propostos por 100 g (A CONFERIR na Tabela TACO 4ª ed.; não conferimos no documento, são valores
   lembrados):**
 
@@ -502,22 +536,34 @@ confere item por item e pode corrigir a quantidade. Os itens abaixo são propost
   ( ) sim ( ) não: …
 - **Sua resposta:**
 
-### E3 · "Pesou cru?" (proposta)
-- **Como funcionaria:** quando a pessoa escreve gramas sem dizer o preparo ("200 g de frango") e a base tem as duas
-  versões, o app pergunta "Pesou cru?". Se sim, troca o alimento para a versão crua e **mantém os gramas**. O app
-  **não** aplica fator de rendimento (não converte cru em cozido).
-- **Pergunta:** aprova não usar fator de rendimento? ( ) aprova ( ) muda: …
+### E3 · "Pesou cru?"
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+- **Como funciona:** quando a pessoa escreve gramas sem dizer o preparo ("200 g de arroz") e a base tem a versão crua
+  do alimento lido, aparece embaixo do item o botão:
+  > Pesou cru? Usar {alimento cru}
+
+  Hoje vale só para os pares que já estavam na base: arroz → "arroz branco cru", macarrão → "macarrão cru" (peso seco)
+  e feijão → "feijão carioca cru" (MEDIDO). Frango e patinho dependem do E1 e do E2. Tocar troca o alimento para a
+  versão crua e **mantém os gramas**; o app **não** aplica fator de rendimento (não converte cru em cozido) e nunca
+  troca sozinho.
+- **Antes da rodada 4:** "200 g de arroz" ficava como arroz cozido, sem pergunta.
+- **Pergunta:** aprova o botão e não usar fator de rendimento? ( ) aprova ( ) muda para: … ( ) tira
 - **Sua resposta:**
 
-### E4 · Porção usual quando não há quantidade (proposta de texto; a regra já existe)
-- **Hoje:** quando a pessoa não diz a quantidade ("arroz, feijão e bife"), o app já usa uma porção usual, mas sem
-  avisar. A regra: a medida caseira do alimento na base (1 unidade, 1 fatia, 1 concha…); para "colher de servir", 3
-  colheres; para "pegador", 2; para "colher de sopa" de carboidrato leve (menos de 300 kcal por 100 g), 2 colheres;
-  sem medida caseira, 100 g.
-- **Proposta de texto, no item lido:**
-  > Sem quantidade: usei 3 colheres de servir (135 g). Ajuste se foi diferente.
-- **E no resumo da análise:** "· {N} itens com porção usual".
-- **Porções usuais que o app usa hoje (calculadas pela função do app em 04/12):**
+### E4 · Porção usual quando não há quantidade
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+- **A regra (não mudou na rodada 4):** quando a pessoa não diz a quantidade ("arroz, feijão e frango"), o app usa a
+  medida caseira do alimento na base (1 unidade, 1 fatia, 1 concha…); para "colher de servir", 3 colheres; para
+  "pegador", 2; para "colher de sopa" de carboidrato leve (menos de 300 kcal por 100 g), 2 colheres; sem medida
+  caseira, 100 g ("a porção usual").
+- **Antes da rodada 4:** o app usava a porção usual sem avisar.
+- **Texto no app, no item lido:**
+  > Sem quantidade: usei {porção} ({g} g). Ajuste se foi diferente.
+
+  Exemplo: "Sem quantidade: usei 3 colheres de servir (135 g). Ajuste se foi diferente."
+- **No resumo da análise**, no fim da linha do total: "· {N} itens com porção usual." ("1 item" com um só). Na
+  demonstração da página inicial: "{N} itens com porção usual: escreva a quantidade se foi diferente."
+- **Porções usuais que o app usa (MEDIDO com a função do app na rodada 4, 04/12):**
 
 | Escrito | Lido como | Porção usual | Gramas | Sua resposta |
 |---|---|---|---|---|
@@ -534,7 +580,7 @@ confere item por item e pode corrigir a quantidade. Os itens abaixo são propost
 | aveia | Aveia em flocos | 1 colher de sopa | 15 | |
 | granola | Granola | 1 colher de sopa | 12 | |
 | frango | Peito de frango grelhado | 1 filé | 120 | |
-| bife | Patinho grelhado | 1 bife | 100 | |
+| bife (*) | Patinho grelhado | 1 bife | 100 | |
 | carne moída | Carne moída refogada | 3 colheres de servir | 150 | |
 | peixe | Tilápia grelhada | 1 filé | 120 | |
 | ovo | Ovo cozido | 1 unidade | 50 | |
@@ -552,25 +598,56 @@ confere item por item e pode corrigir a quantidade. Os itens abaixo são propost
 | manteiga | Manteiga | 1 colher de chá | 5 | |
 | suco de laranja | Suco de laranja natural | 1 copo | 200 | |
 
-- **Exemplo que aparece hoje na caixa de texto (ensina a escrever sem quantidade):**
-  > Café: 2 ovos, 1 pão francês com requeijão / Almoço: arroz, feijão, 150g de frango e salada / Lanche: whey com banana
-- **Proposta de exemplo:** "Café: 2 ovos, 1 pão francês com 1 colher de requeijão / Almoço: 3 colheres de arroz, 1
-  concha de feijão, 150 g de frango e salada / Lanche: 1 scoop de whey com 1 banana"
-- **Pergunta:** aprova a regra, o texto, as porções e o exemplo? Marque na tabela o que mudaria.
+(*) "bife" sozinho é lido como a medida "1 bife": o item mostra "1 bife ≈ 100 g (patinho grelhado)" (E6) e não conta
+como porção usual (MEDIDO).
+
+- **Exemplo na caixa de texto, no app desde a rodada 4** (ensina a escrever com quantidade):
+  > Café: 2 ovos, 1 pão francês com 1 colher de requeijão
+  >
+  > Almoço: 4 colheres de arroz, 1 concha de feijão, 150g de frango e 1 prato de salada
+  >
+  > Lanche: 1 scoop de whey com 1 banana
+
+  No aparelho do personal, a caixa mostra "Cole aqui o que o aluno mandou no WhatsApp." e as duas primeiras linhas. O
+  app lê o exemplo como 4 colheres de servir de arroz (180 g), 1 concha de feijão (86 g) e 1 prato de salada (60 g)
+  (MEDIDO).
+- **Antes da rodada 4, o exemplo ensinava a escrever sem quantidade:** "Café: 2 ovos, 1 pão francês com requeijão /
+  Almoço: arroz, feijão, 150g de frango e salada / Lanche: whey com banana"
+- **Pergunta:** aprova a regra, o texto, as porções e o exemplo? (aprova / muda para … / tira) Marque na tabela o que
+  mudaria.
 - **Sua resposta:**
 
-### E5 · Conselho sobre a meta quando há porção usual (proposta)
-- **Hoje:** o conselho de % da meta ("faltou proteína", por exemplo) é calculado também sobre as porções presumidas,
-  sem dizer.
-- **Proposta:** acrescentar ao conselho a ressalva "com porção usual em {N} itens". O total não vira "parcial".
+### E5 · Conselho sobre a meta quando há porção usual
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+- **Como funciona:** os conselhos que comparam com a meta levam a ressalva "com porção usual em {N} itens" ("1 item"
+  com um só). O total não vira "parcial".
+- **Texto no app:**
+  > Proteína em dia: {X} g de {meta} g, com porção usual em {N} itens.
+  >
+  > Faltam cerca de {X} g de proteína (com porção usual em {N} itens). Equivale a …
+  >
+  > Calorias {P}% acima da meta ({X} de {meta} kcal, com porção usual em {N} itens). Reduza primeiro as porções de carboidrato ou gordura.
+  >
+  > Calorias {P}% abaixo da meta ({X} de {meta} kcal, com porção usual em {N} itens). Se o dia foi isso mesmo, falta comida para treinar e recuperar bem; se faltou anotar algo, complete.
+  >
+  > Calorias dentro da faixa: {X} de {meta} kcal, com porção usual em {N} itens.
+- **Antes da rodada 4:** o conselho era calculado também sobre as porções presumidas, sem dizer.
 - **Pergunta:** aprova / muda para … / tira (não dar conselho de % quando há porção usual)?
 - **Sua resposta:**
 
-### E6 · Conversões de medida caseira (proposta de texto; os valores já existem)
-- **Hoje:** "3 colheres de arroz" vira 135 g sem dizer como. Proposta: mostrar a conversão no item lido.
-  > 3 colheres de servir ≈ 135 g (arroz: 1 colher = 45 g)
+### E6 · Conversões de medida caseira à vista
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+- **Texto no app, no item lido** (os valores já existiam; MEDIDO):
+  > 3 colheres de servir ≈ 135 g (arroz branco cozido: 1 colher de servir = 45 g)
   >
-  > Para medida genérica: 1 concha ≈ 90 g (medida usual)
+  > 1 concha ≈ 86 g (feijão carioca cozido)
+  >
+  > 2 unidades ≈ 100 g (ovo cozido: 1 unidade = 50 g)
+  >
+  > 2 conchas ≈ 180 g (medida usual: 1 concha = 90 g)
+
+  A última é "2 conchas de iogurte": o iogurte não tem concha na base, então vale o valor genérico da tabela abaixo.
+- **Antes da rodada 4:** "3 colheres de arroz" virava 135 g sem dizer como.
 - **Valores genéricos que o app usa quando o alimento não tem medida própria:**
 
 | Medida | Gramas | Medida | Gramas |
@@ -589,36 +666,61 @@ confere item por item e pode corrigir a quantidade. Os itens abaixo são propost
 | posta | 150 | porção | 100 |
 
 - Líquidos: só água, sucos, leites, refrigerantes e bebidas à base de água viram gramas 1 para 1 ("200 ml ≈ 200 g
-  (leite integral: 1 ml ≈ 1 g)", já no app).
-- **Pergunta:** aprova os valores e o texto? Marque o que mudaria.
+  (leite integral: 1 ml ≈ 1 g)", já no app antes da rodada 4).
+- **Pergunta:** aprova os valores e o texto? (aprova / muda para … / tira) Marque o que mudaria.
 - **Sua resposta:**
 
-### E7 · Rodapé da fonte (proposta)
-- **Proposta da rodada:** "Valores aproximados da Tabela TACO."
+### E7 · Rodapé da fonte
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+- **Onde:** embaixo da análise da Dieta, quando algum item foi lido, e na demonstração da página inicial.
+- **Texto no app:**
+  > Valores aproximados, principalmente da Tabela TACO.
+- **Antes da rodada 4:** só a demonstração da página inicial tinha rodapé: "Base de alimentos com valores aproximados
+  (TACO)."
 - **Atenção:** a base não é só TACO (whey, pizza, lanches e industrializados vêm da USDA ou de rótulos; preparações
   caseiras são estimadas pela receita).
-- **Alternativa nossa:** "Valores aproximados, na maior parte da Tabela TACO (4ª ed.); alguns de rótulos e da tabela
-  americana (USDA)."
-- **Pergunta:** ( ) a da rodada ( ) a alternativa ( ) outra: …
+- **Pergunta:** ( ) aprova ( ) muda para: "Valores aproximados, na maior parte da Tabela TACO (4ª ed.); alguns de
+  rótulos e da tabela americana (USDA)." ( ) muda para outro: … ( ) tira
 - **Sua resposta:**
 
 ### E8 · Rótulo "Exemplo calculado pelo app" no cardápio automático (decisão do dono)
-- **Decidido:** o cardápio automático de quem treina sozinho continua, com o rótulo **"Exemplo calculado pelo app"**
-  onde ele aparece (diálogo "Montar cardápio automático" e topo do cardápio salvo) e na origem do plano.
-- **No app hoje, no diálogo:**
-  > O app monta um cardápio base com alimentos do dia a dia que fecha as metas de calorias e proteína. Depois você troca alimentos e ajusta as porções.
+- **No app desde a rodada 4** (decisão 2 do dono, 04/12): o cardápio que o app monta (de quem treina sozinho, ou pelo
+  personal na aba Dieta do aluno) continua, com o rótulo **"Exemplo calculado pelo app"** na linha de origem do
+  cardápio (no editor e na leitura; no aparelho do personal, no editor), e os textos abaixo dizem que é um exemplo. O
+  rótulo fica no aparelho de quem montou: não vai no link para o aluno.
+- **Texto no app, no cardápio vazio** (com as metas definidas):
+  > Comece por um exemplo calculado pelo app, com alimentos do dia a dia que fecham as metas de calorias e proteína, ou monte refeição por refeição.
+- **Texto no app, no diálogo "Montar cardápio automático":**
+  > O app monta um exemplo com alimentos do dia a dia que fecha as metas de calorias e proteína. É um exemplo calculado pelo app, não um plano individual: troque alimentos e ajuste as porções.
+
+  Com a IA desligada, o primeiro cardápio sai direto do botão do cardápio vazio, sem o diálogo; o diálogo aparece ao
+  montar outro. Com a IA ligada, o diálogo "Gerar cardápio com IA" mostra só a segunda frase. Depois de montar,
+  aparece: "Exemplo montado pelo app. Ajuste as porções e salve." (com a IA ligada e sem internet: "Sem conexão agora:
+  este exemplo foi montado pelo app, sem a IA. Ajuste as porções e salve.")
+- **Antes da rodada 4, no diálogo:** "O app monta um cardápio base com alimentos do dia a dia que fecha as metas de
+  calorias e proteína. Depois você troca alimentos e ajusta as porções."
 - **Para você ver o que o rótulo marca:** dois cardápios gerados pelo app para perfis fictícios estão no Apêndice 2.
-- **Pergunta 1:** o rótulo está bom? aprova / muda para …
+- **Pergunta 1:** o rótulo e os textos acima estão bons? aprova / muda para … / tira (o que voltar como "muda" ou
+  "tira" é aplicado numa rodada seguinte)
 - **Pergunta 2 (opcional):** algo nos exemplos do Apêndice 2 não deveria sair do app? (por exemplo, 430 g de arroz
   no almoço do perfil de 3.020 kcal)
 - **Sua resposta:**
 
-### E9 · Restrição alimentar informada no questionário (proposta)
-- **Onde:** aba Dieta e diálogo do cardápio automático, só quando o aluno autorizou os dados de saúde.
-- **Proposta de texto:**
-  > {Aluno} informou em {dd/mm}: vegetariano(a), alergia alimentar (amendoim). O cardápio automático não considera restrições: revise cada item.
+### E9 · Restrição alimentar informada no questionário
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+- **Onde:** aparelho do personal, aba Dieta do aluno e diálogo do cardápio automático, só quando o aluno autorizou os
+  dados de saúde e marcou alguma restrição no questionário.
+- **Texto no app:**
+  > {primeiro} informou em {dd/mm}: {restrições}. O cardápio automático não considera restrições: revise cada item.
+
+  {primeiro} é o primeiro nome do aluno ("Este aluno" sem nome). {restrições} sai das respostas: vegetariano(a),
+  vegano(a), intolerância à lactose, alergia alimentar ({o que o aluno escreveu}). Exemplo: "… informou em {dd/mm}:
+  vegetariano(a), alergia alimentar (amendoim). O cardápio automático não considera restrições: revise cada item."
+  Doença celíaca não entra nessa linha: ela já liga o aviso fixo da aba, que existia antes da rodada 4.
 - O app não filtra alimentos; só avisa.
-- **Pergunta:** aprova / muda para … / tira?
+- **Pergunta 1:** aprova / muda para … / tira?
+- **Pergunta 2 (opcional):** falta algum aviso (por exemplo, gestante ou diabetes)? Quem treina sozinho não vê este
+  aviso de restrição.
 - **Sua resposta:**
 
 ---
@@ -627,7 +729,7 @@ confere item por item e pode corrigir a quantidade. Os itens abaixo são propost
 
 **Contexto.** A cada treino, o app olha o último registro do exercício e sugere a carga de hoje numa linha acima das
 séries. A dor marcada (Parte A) vence todas as regras abaixo. Os exemplos foram **calculados pela própria função do app**
-em 04/12 (3 séries de 8 a 12 repetições no supino reto com barra, salvo quando dito).
+na rodada 4, em 04/12 (MEDIDO; 3 séries de 8 a 12 repetições no supino reto com barra, salvo quando dito).
 
 ### F1 · Primeira vez
 - **No app hoje:** com repetições: "Primeira vez: escolha uma carga que deixe 2 reps de sobra." · por tempo: "Primeira
@@ -683,12 +785,18 @@ em 04/12 (3 séries de 8 a 12 repetições no supino reto com barra, salvo quand
 - **Pergunta:** concorda / muda?
 - **Sua resposta:**
 
-### F7 · Pausa e faixa nova ao mesmo tempo (proposta, não está no app)
-- **Hoje:** com 30 dias parado e faixa nova, vale só a F6 (42,5 kg, sem redução), enquanto a tela Hoje diz que as
-  cargas vêm mais leves.
-- **Proposta:** aplicar também os 90% da F5 → 37,5 kg, com o texto:
-  > Faz 30 dias e a faixa mudou: comece com cerca de 37,5 kg e ajuste.
-- **Conta (ESTIMADA, à mão):** 40 × (1 + 12 ÷ 30) = 56; 56 ÷ (1 + 6 ÷ 30) × 0,95 ≈ 44,3; × 0,9 ≈ 39,9 → 37,5 kg.
+### F7 · Pausa e faixa nova ao mesmo tempo
+- **No app desde a rodada 4** (decidido em 04/12 pelo dono, por delegação): revise o texto que está no ar.
+- **Como funciona:** com 14 dias ou mais sem o exercício e faixa nova, o app faz a conta da F6 e aplica também os 90%
+  da F5 sobre ela, arredondando para baixo. Texto no app:
+  > Faz {N} dias e a faixa mudou: comece com cerca de {carga} e ajuste.
+- **Exemplo (MEDIDO com a função do app):** 40 kg × 12, 12, 12 da última vez, faixa nova 4–6, 30 dias parado →
+  "Faz 30 dias e a faixa mudou: comece com cerca de 37,5 kg e ajuste." Sem a pausa, a F6 dá 42,5 kg.
+- **A conta:** 40 × (1 + 12 ÷ 30) = 56; 56 ÷ (1 + 6 ÷ 30) × 0,95 ≈ 44,3; × 0,9 ≈ 39,9 → 37,5 kg (múltiplo de 2,5 kg
+  abaixo). Com carga tão leve que os 10% a menos ficariam abaixo do primeiro degrau, fica a carga da F6 sem a redução
+  (LIDO).
+- **Antes da rodada 4:** valia só a F6 (42,5 kg, sem redução), enquanto a tela Hoje dizia que as cargas vinham mais
+  leves.
 - **Pergunta:** aprova / muda para … / tira?
 - **Sua resposta:**
 
@@ -703,8 +811,8 @@ em 04/12 (3 séries de 8 a 12 repetições no supino reto com barra, salvo quand
 ### F9 · Técnicas com cargas diferentes
 - **No app hoje:** pirâmide, pirâmide decrescente, drop-set ou cargas diferentes entre séries → "Cargas variadas:
   repita o esquema e tente mais 1 rep na série mais pesada."
-- **Proposta (não está no app):** rest-pause e cluster (hoje tratados como séries comuns) → "Técnica com pausas
-  curtas: repita o esquema com a mesma carga e tente 1 rep a mais no total."
+- **Proposta (não está no app):** rest-pause e cluster (hoje tratados como séries comuns, também na rodada 4) →
+  "Técnica com pausas curtas: repita o esquema com a mesma carga e tente 1 rep a mais no total."
 - **Pergunta:** aprova as duas / muda: …
 - **Sua resposta:**
 
@@ -732,25 +840,34 @@ em 04/12 (3 séries de 8 a 12 repetições no supino reto com barra, salvo quand
 
 ---
 
-## Apêndice 1 · Onde está cada texto no código (arquivo:linha, em 04/12/2026)
+## Apêndice 1 · Onde está cada texto no código (arquivo:linha, na árvore da rodada 4, em 04/12/2026)
 
 Caminhos a partir de src/.
-- A1: lib/domain/progression.ts:281-282 (PAIN_SUGGESTION_TEXT)
-- A2: lib/domain/session-flow.ts:388 (PAIN_NOW_SUGGESTION_TEXT); botão: app/(painel)/sessao/page.tsx:1549
-- A3: lib/domain/session-flow.ts:382 (PAIN_MARKED_NOTE) e :418-425 (painSummaryNote); resumo: app/(painel)/sessao/page.tsx:1931
-- A4: Termos, app/(site)/termos/page.tsx:26; mensagem do personal: lib/domain/transfer.ts:527
+- A1: lib/domain/progression.ts:315-316 (PAIN_SUGGESTION_TEXT)
+- A2: lib/domain/session-flow.ts:447 (PAIN_NOW_SUGGESTION_TEXT); botão "Senti dor": app/(painel)/sessao/page.tsx:1611-1622
+- A3: lib/domain/session-flow.ts:441 (PAIN_MARKED_NOTE) e :524-530 (painSummaryNote); resumo: app/(painel)/sessao/page.tsx:2057 (bloco) e :2081 (frase)
+- A4: Termos, app/(site)/termos/page.tsx:26; mensagem do personal: lib/domain/transfer.ts:592-597; link "Falar com {primeiro}": lib/domain/session-flow.ts:478-482 (falarComNaDor), lib/hooks.ts:422-423 (texto e "Oi, {primeiro}!") e app/(painel)/sessao/page.tsx:1451-1460 (tela)
+- A5: lib/domain/attention.ts:109-110 ("Dor marcada: …"), :126 (dor antes dos outros motivos de chamar), :198-199 (no cartão, só "Sem ficha ativa" antes) e :150-156 (mensagem); 14 dias: lib/domain/attention-base.ts:38-55; tela: app/(painel)/alunos/page.tsx:517-543 (aviso e "Chamar") e :668 (cartão)
 - B1: lib/domain/resumo.ts:22-24 · B2: lib/domain/resumo.ts:32-35
 - B3: lib/domain/triagem.ts:60-64 (nível e base), :284-313 (título e recomendado), :20-21 (sinais para parar), :16 (rótulo "Cuidado"); tela: components/anamnese/resumo-aluno.tsx:168-204
 - B4 e B5: lib/domain/nutrition-base.ts:48-49 (NOTA_CARDAPIO_BASE)
 - C: lib/domain/exercises.ts (uma linha por exercício, abaixo); limite de 90 caracteres: lib/domain/engine.test.ts:98
-- D: regra proposta sobre lib/domain/generator.ts:71-75 (equipamento) e lib/domain/limitacoes.ts:196-198 (limitações); troca hoje: components/exercise-picker.tsx
-- E1/E2: grelhados em lib/domain/foods.ts:74 e :80 · E4: lib/domain/nutrition.ts:206-214 (porção usual); exemplo da caixa: components/views/diet-view.tsx:1621 · E6: lib/domain/nutrition.ts:160-190 · E7: hoje só na demonstração da página inicial, components/landing/diet-demo.tsx:69 · E8: components/views/diet-view.tsx:859
-- F: lib/domain/progression.ts:227-254 (degraus), :294 (14 dias), :374-524 (regras e textos); tela Hoje: lib/hooks.ts:238
-- Propostas sem linha no código: A4, C (as 65 dicas), D (a regra e as listas), E1-E3, E4-E7 (os textos), E8 (o rótulo), E9, F7, F9 (rest-pause e cluster).
+- D: regra proposta sobre lib/domain/generator.ts:71-75 (equipamento) e lib/domain/limitacoes.ts:196-198 (limitações); troca hoje: components/exercise-picker.tsx, com o grupo do exercício que sai em app/(painel)/sessao/page.tsx:1169; nome do botão: lib/domain/session-flow.ts:201-205 (swapCopy)
+- E1/E2: grelhados em lib/domain/foods.ts:74 e :80; pares crus que já existem: foods.ts:27-29
+- E3: lib/domain/nutrition.ts:320 (pares) e :403-406 (regra); botão: components/views/diet-view.tsx:1890-1892
+- E4: lib/domain/nutrition.ts:240-247 (porção usual), :645-647 (texto no item), :650-652 e :697 (resumo); exemplo da caixa: components/views/diet-view.tsx:55-59 e :1671
+- E5: lib/domain/nutrition.ts:572 (ressalva) e :583-596 (conselhos)
+- E6: lib/domain/nutrition.ts:160-163 (valores genéricos), :183-210 (medidas) e :313-317 (texto)
+- E7: lib/domain/nutrition.ts:658 (RODAPE_VALORES); tela: components/views/diet-view.tsx:1798 e components/landing/diet-demo.tsx:83
+- E8: components/views/diet-view.tsx:51-53 (textos), :670 (cardápio vazio), :383 e :397 (marca ao montar), :386 (sem conexão) e :877-888 (diálogo); rótulo: lib/domain/diet-plan.ts:131 e :196-201; fora do link: lib/domain/transfer.ts:316-321
+- E9: lib/domain/anamnese-perfil.ts:241-260; tela: components/views/diet-view.tsx:444-447 e :888
+- F: lib/domain/progression.ts:268-288 (degraus), :328 (14 dias), :384-541 (regras e textos; F7 em :457-472); tela Hoje: lib/hooks.ts:240
+- No app desde a rodada 4 (linhas acima): o link do A4, A5, E3 a E9 e F7.
+- Propostas sem linha no código: a frase do A4 no momento de marcar (o mesmo texto já existe no A1, lib/domain/progression.ts:316), C (as 65 dicas), D (a seção "Parecidos", a regra e as listas), E1 e E2, F9 (rest-pause e cluster).
 
 Linha de cada exercício da parte C em lib/domain/exercises.ts: Supino inclinado com halteres: exercises.ts:19; Supino declinado com barra: exercises.ts:20; Supino reto na máquina (supino vertical): exercises.ts:21; Voador (peck deck): exercises.ts:23; Crossover polia alta: exercises.ts:24; Paralelas (foco peito): exercises.ts:26; Puxada com triângulo: exercises.ts:39; Barra fixa assistida (graviton/gravitron): exercises.ts:41; Remada unilateral com halter (serrote): exercises.ts:43; Remada baixa com triângulo: exercises.ts:44; Remada cavalinho (T-bar): exercises.ts:45; Remada na máquina articulada: exercises.ts:46; Pulldown na polia (pullover na polia alta): exercises.ts:47; Remada com elástico: exercises.ts:48; Encolhimento de ombros com halteres (trapézio): exercises.ts:49; Desenvolvimento com halteres: exercises.ts:68; Desenvolvimento na máquina: exercises.ts:69; Elevação lateral na polia: exercises.ts:71; Elevação frontal com halteres: exercises.ts:72; Crucifixo inverso com halteres: exercises.ts:73; Face pull na polia (posterior de ombro): exercises.ts:74; Remada alta com barra: exercises.ts:75; Rosca alternada com halteres: exercises.ts:88; Rosca martelo: exercises.ts:89; Rosca Scott com barra W: exercises.ts:90; Rosca direta na polia baixa: exercises.ts:91; Rosca concentrada: exercises.ts:92; Rosca com elástico: exercises.ts:93; Tríceps pulley com barra: exercises.ts:102; Tríceps testa com barra W: exercises.ts:103; Tríceps francês com halter: exercises.ts:104; Tríceps banco (mergulho no banco): exercises.ts:105; Supino fechado: exercises.ts:106; Flexão diamante: exercises.ts:107; Tríceps coice com halter: exercises.ts:108; Agachamento no Smith: exercises.ts:117; Agachamento frontal: exercises.ts:118; Agachamento goblet: exercises.ts:119; Agachamento livre sem carga: exercises.ts:121; Agachamento hack: exercises.ts:123; Cadeira extensora: exercises.ts:124; Afundo com halteres: exercises.ts:125; Passada (avanço caminhando): exercises.ts:126; Stiff com halteres: exercises.ts:141; Mesa flexora: exercises.ts:142; Cadeira flexora: exercises.ts:143; Flexora em pé unilateral: exercises.ts:144; Bom dia (good morning): exercises.ts:145; Ponte de glúteo: exercises.ts:154; Cadeira abdutora: exercises.ts:155; Glúteo na polia (coice): exercises.ts:156; Abdução de quadril com elástico (mini band): exercises.ts:157; Kettlebell swing: exercises.ts:158; Panturrilha sentado: exercises.ts:179; Panturrilha no leg press: exercises.ts:180; Panturrilha unilateral no degrau: exercises.ts:181; Abdominal supra: exercises.ts:189; Abdominal infra (elevação de pernas): exercises.ts:190; Abdominal na polia (crunch): exercises.ts:191; Elevação de pernas na barra: exercises.ts:192; Abdominal com roda: exercises.ts:193; Pallof press: exercises.ts:194; Prancha lateral: exercises.ts:195; Rosca de punho: exercises.ts:211; Farmer walk (caminhada do fazendeiro): exercises.ts:212.
 
-## Apêndice 2 · Dois cardápios automáticos de exemplo (perfis fictícios, gerados pelo app em 04/12)
+## Apêndice 2 · Dois cardápios automáticos de exemplo (perfis fictícios, gerados pelo app da rodada 4 em 04/12; MEDIDO)
 
 **Mulher fictícia, 30 anos, 62 kg, 165 cm, atividade moderada, objetivo emagrecimento.**
 Metas: 1.660 kcal · 124 g proteína · 179 g carboidrato · 50 g gordura.
