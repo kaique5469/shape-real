@@ -10,7 +10,7 @@ import { Logo } from "@/components/brand";
 export function SiteHeader() {
   return (
     // Redesenho de 05/12: o piso preto da academia (a primeira dobra continua nele). Sólido, sem vidro.
-    <header data-surface="dark" className="sticky top-0 z-30 border-b border-white/10 bg-iron text-white">
+    <header data-surface="dark" className="sticky top-0 z-30 border-b border-white/10 bg-borracha text-white">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
         {/* Alvos de 44 px no celular (RM-17): o logo, "Entrar" e os links do rodapé. */}
         <Link href="/" aria-label="Shape Real — início" className="inline-flex min-h-11 items-center">
@@ -42,7 +42,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer data-surface="dark" className="bg-iron text-white">
+    <footer data-surface="dark" className="bg-borracha text-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <Logo />

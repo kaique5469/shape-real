@@ -1,11 +1,10 @@
-import { ArrowRight } from "lucide-react";
-import { BarraHero } from "@/components/landing/barra-hero";
+import { ArrowRight, Plus } from "lucide-react";
 import { Campo } from "@/components/landing/campo";
 import { CtaLink } from "@/components/landing/cta-link";
 import { SystemPicker } from "@/components/landing/system-picker";
 import { DietDemo } from "@/components/landing/diet-demo";
 import { DemoButton } from "@/components/landing/demo-button";
-import { HeroCtas } from "@/components/landing/hero-ctas";
+import { Hero } from "@/components/landing/hero";
 import { CoachMock, EvolutionMock, SessionPhone } from "@/components/landing/mocks";
 import { Pricing } from "@/components/landing/pricing";
 import { SiteFooter, SiteHeader } from "@/components/landing/site-chrome";
@@ -78,25 +77,7 @@ export default function Landing() {
     <>
       <SiteHeader />
       <main id="conteudo">
-        {/* Primeira dobra: o piso preto e a barra carregando para a próxima carga do aluno. Cada frase do título fica numa
-            linha (nowrap): a troca da fonte de reserva pela de placa não muda a altura. "NUM PAINEL SÓ." a 3,25rem = 310 px
-            (MEDIDO), cabe nos 328 px de 360. */}
-        <section data-surface="dark" className="relative isolate overflow-hidden bg-iron text-white">
-          <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-x-12 gap-y-6 px-4 pb-14 pt-7 sm:pt-12 lg:grid-cols-2 lg:items-center lg:pb-24 lg:pt-16">
-            <div>
-              <h1 className="display-type text-[3.25rem] sm:text-[5rem] lg:text-[4.5rem] xl:text-[5.25rem]">
-                <span className="block whitespace-nowrap">Cada aluno.</span>{" "}
-                <span className="block whitespace-nowrap">Cada carga.</span>{" "}
-                <span className="block whitespace-nowrap text-plate-yellow">Num painel só.</span>
-              </h1>
-              <p className="mt-4 max-w-[34rem] text-base leading-relaxed text-chalk/85 sm:mt-5 sm:text-[1.0625rem]">
-                Ficha de treino para personal: monte, mande pelo WhatsApp e veja quem treinou e quanto levantou. O app lembra cada carga e sugere quando subir o peso.
-              </p>
-              <HeroCtas />
-            </div>
-            <BarraHero />
-          </div>
-        </section>
+        <Hero />
 
         {/* 10 kg · verde: o sistema de treino */}
         <Campo anilha={10} id="como-funciona">
@@ -194,7 +175,7 @@ export default function Landing() {
         </section>
 
         {/* Dieta */}
-        <section className="border-t-4 border-iron bg-chalk">
+        <section className="trilho bg-chalk">
           <div className="mx-auto max-w-6xl px-4 py-16 lg:py-24">
             <div className="max-w-3xl">
               <h2 className={H2}>Escreva o que comeu como no WhatsApp.</h2>
@@ -209,7 +190,7 @@ export default function Landing() {
         </section>
 
         {/* Planos: só valem depois do beta */}
-        <section id="planos" className="border-t-4 border-iron bg-paper">
+        <section id="planos" className="trilho bg-paper">
           <div className="mx-auto max-w-6xl px-4 py-16 lg:py-24">
             <h2 className={H2}>Depois do beta</h2>
             <p className="mt-3 max-w-2xl text-[1.0625rem] leading-relaxed text-steel">
@@ -225,7 +206,7 @@ export default function Landing() {
         </section>
 
         {/* FAQ */}
-        <section className="border-t-4 border-iron bg-chalk">
+        <section className="trilho bg-chalk">
           <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 lg:grid-cols-[minmax(0,1fr)_2fr] lg:gap-10 lg:py-24">
             <h2 className={H2}>Perguntas frequentes</h2>
             <div className="ruled border-y border-rule">
@@ -235,9 +216,7 @@ export default function Landing() {
                 <details key={f.q} className="group py-2">
                   <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-semibold">
                     {f.q}
-                    <span className="display-type text-[1.75rem] text-plate-red transition-transform group-open:rotate-45" aria-hidden>
-                      +
-                    </span>
+                    <Plus className="size-6 shrink-0 text-plate-red transition-transform group-open:rotate-45" strokeWidth={2.5} aria-hidden />
                   </summary>
                   <p className="mt-0.5 max-w-[65ch] pb-2 leading-relaxed text-steel">{f.a}</p>
                 </details>

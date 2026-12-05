@@ -60,10 +60,10 @@ export function SystemPicker() {
               Montar uma ficha {s.short}
             </LinkButton>
           </div>
-          <ul className="ruled self-start rounded-[8px] border border-rule">
+          <ul className="ruled self-start border-t-2 border-iron">
             {s.templates.map((t) => (
-              <li key={t.key} className="flex items-baseline gap-4 px-4 py-3">
-                <span className="display-type w-14 shrink-0 text-[1.75rem] text-plate-green">{t.key}</span>
+              <li key={t.key} className="flex items-baseline gap-3 py-3 sm:gap-4 sm:px-4">
+                <span className="display-type w-7 shrink-0 text-[1.75rem] text-plate-green sm:w-14">{t.key}</span>
                 <span className="min-w-0">
                   <span className="block font-semibold">{t.title}</span>
                   <span className="block text-sm text-steel">{t.focus.map((g) => GROUP_LABEL[g]).join(" · ")}</span>

@@ -11,40 +11,44 @@ export function SessionPhone() {
     { kg: "52,5", reps: null, done: false },
   ];
   return (
-    <div className="mx-auto w-[280px] rounded-[38px] border-[10px] border-iron bg-iron shadow-lift">
-      <div className="overflow-hidden rounded-[28px] bg-chalk">
-        <div className="flex items-center justify-between bg-iron px-4 pb-3 pt-4 text-chalk">
-          <span className="text-xs text-chalk/70">Treino A · 3/5</span>
-          <span className="num text-xs font-semibold">38:12</span>
-        </div>
-        <div className="space-y-3 p-4">
-          <div>
-            <p className="text-[0.95rem] font-bold leading-tight">Supino reto com barra</p>
-            <p className="num text-xs text-steel">4 × 6–8 · Última: 50 kg × 8 · 8 · 8 · 8</p>
+    <div className="mx-auto w-[280px]">
+      <div className="rounded-[38px] border-[10px] border-iron bg-iron shadow-lift">
+        <div className="overflow-hidden rounded-[28px] bg-chalk">
+          <div className="flex items-center justify-between bg-iron px-4 pb-3 pt-4 text-chalk">
+            <span className="text-xs text-chalk/70">Treino A · 3/5</span>
+            <span className="num text-xs font-semibold">38:12</span>
           </div>
-          <div className="flex items-center gap-2 rounded-[6px] bg-plate-red px-3 py-2 text-white">
-            <Trophy className="size-4" aria-hidden />
-            <span className="text-xs font-bold">Sugestão: subir para 52,5 kg</span>
+          <div className="space-y-3 p-4">
+            <div>
+              <p className="text-[0.95rem] font-bold leading-tight">Supino reto com barra</p>
+              <p className="num text-xs text-steel">4 × 6–8 · Última: 50 kg × 8 · 8 · 8 · 8</p>
+            </div>
+            <div className="flex items-center gap-2 rounded-[6px] bg-plate-red px-3 py-2 text-white">
+              <Trophy className="size-4" aria-hidden />
+              <span className="text-xs font-bold">Sugestão: subir para 52,5 kg</span>
+            </div>
+            <ol className="space-y-1.5">
+              {sets.map((s, i) => (
+                <li key={i} className={`num grid grid-cols-[1.25rem_1fr_1fr_2rem] items-center gap-2 rounded-[6px] border px-2 py-1.5 text-sm ${s.active ? "border-iron bg-paper" : "border-rule bg-paper/70"}`}>
+                  <span className="text-xs text-steel">{i + 1}</span>
+                  <span className="font-bold">{s.kg} kg</span>
+                  <span className="font-bold">{s.reps ?? "—"} reps</span>
+                  <span className={`grid size-7 place-items-center rounded ${s.done ? "bg-plate-green text-white" : "border border-rule-strong"}`}>{s.done ? <Check className="size-4" /> : null}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="flex items-center justify-between rounded-[6px] bg-iron px-3 py-2.5 text-chalk">
+              <span className="flex items-center gap-1.5 text-xs text-chalk/70">
+                <Timer className="size-4" aria-hidden /> Descanso
+              </span>
+              <span className="num display-type text-[1.75rem]">1:24</span>
+            </div>
+            <BarbellView totalKg={52.5} />
           </div>
-          <ol className="space-y-1.5">
-            {sets.map((s, i) => (
-              <li key={i} className={`num grid grid-cols-[1.25rem_1fr_1fr_2rem] items-center gap-2 rounded-[6px] border px-2 py-1.5 text-sm ${s.active ? "border-iron bg-paper" : "border-rule bg-paper/70"}`}>
-                <span className="text-xs text-steel">{i + 1}</span>
-                <span className="font-bold">{s.kg} kg</span>
-                <span className="font-bold">{s.reps ?? "—"} reps</span>
-                <span className={`grid size-7 place-items-center rounded ${s.done ? "bg-plate-green text-white" : "border border-rule-strong"}`}>{s.done ? <Check className="size-4" /> : null}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="flex items-center justify-between rounded-[6px] bg-iron px-3 py-2.5 text-chalk">
-            <span className="flex items-center gap-1.5 text-xs text-chalk/70">
-              <Timer className="size-4" aria-hidden /> Descanso
-            </span>
-            <span className="num display-type text-[1.75rem]">1:24</span>
-          </div>
-          <BarbellView totalKg={52.5} />
         </div>
       </div>
+      {/* O único mock sem rótulo até a revisão de acabamento de 05/12 (PRODUCT.md, princípio 3). */}
+      <p className="mt-3 text-center text-xs text-iron/80">Dados ilustrativos</p>
     </div>
   );
 }

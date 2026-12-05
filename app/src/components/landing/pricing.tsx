@@ -47,7 +47,7 @@ export function Pricing() {
           const monthly = yearly && p.priceYearly ? p.priceYearly / 12 : p.priceMonthly;
           const anual = yearly ? rotuloAnual(p) : null;
           return (
-            <div key={p.id} className={cx("flex w-[85%] shrink-0 snap-start flex-col rounded-[10px] border p-6 lg:w-auto", featured ? "border-iron bg-iron text-white" : "border-rule-strong bg-paper")} data-surface={featured ? "dark" : undefined}>
+            <div key={p.id} className={cx("flex w-[85%] shrink-0 snap-start flex-col rounded-[10px] border p-6 lg:w-auto", featured ? "border-borracha bg-borracha text-white" : "border-rule-strong bg-paper")} data-surface={featured ? "dark" : undefined}>
               <div className="flex items-baseline justify-between gap-2">
                 <h3 className="display-type text-[2rem]">{p.name}</h3>
                 {featured ? <span className="rounded bg-plate-yellow px-1.5 py-0.5 text-xs font-bold text-iron">Para personais</span> : null}

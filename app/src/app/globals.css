@@ -66,6 +66,8 @@
   --color-paper: #ffffff;
   --color-iron: #12151a;
   --color-iron-2: #232830;
+  /* Piso de borracha da página inicial (redesenho de 05/12): preto neutro, sem o azul do iron. Só a landing usa. */
+  --color-borracha: #161616;
   --color-steel: #535b67;
   --color-pencil: #858c96;
   --color-rule: #d9dcd5;
@@ -256,6 +258,17 @@ a {
 /* Campo amarelo (anilha de 15): o anel de foco azul vira iron (o azul sobre o amarelo fica abaixo de 3:1 em telas ruins). */
 [data-surface="amarelo"] :focus-visible {
   outline-color: var(--color-iron);
+}
+/* Primeira dobra da página inicial (hero.tsx): do lg para cima, texto e ações à esquerda, barra à direita. */
+@media (width >= 64rem) {
+  .hero-areas {
+    grid-template-areas: "h1 fig" "p fig" "ctas ctl" "solo ctl";
+  }
+}
+/* Trilho cromado entre seções claras da página inicial: 4 px de cromo sobre 1 px de aço. */
+.trilho {
+  border-top: 4px solid var(--color-plate-chrome);
+  box-shadow: inset 0 1px 0 #6b7179;
 }
 /* A anilha nova desliza para a manga vinda de fora (--de: -1 à esquerda, 1 à direita) e assenta. */
 @keyframes anilha-entra {
