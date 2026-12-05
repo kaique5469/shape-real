@@ -4,7 +4,7 @@ import { cx } from "@/lib/cx";
 /**
  * Campo de anilha (redesenho de 05/12): uma seção inteira na cor de uma anilha de competição, com o número moldado ao
  * fundo, como na borracha. A página desce 10 → 15 → 20 → 25: cada etapa do personal pesa mais, até o fechamento.
- * Texto: branco no verde (4,77:1), no azul (6,4:1) e no vermelho (5,2:1); iron no amarelo (10,2:1). O número moldado é
+ * Texto: branco no verde (4,77:1), no azul (6,8:1) e no vermelho (5,2:1); iron no amarelo (10,2:1). O número moldado é
  * decorativo (aria-hidden) e mais escuro que o campo: onde passa por baixo do texto, o contraste só aumenta.
  */
 const CAMPO = {

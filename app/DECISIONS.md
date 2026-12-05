@@ -2636,3 +2636,31 @@ do bot (seg–qui 09:00 UTC).
 - Fica com o dono (afirmações sem comprovação no blog, fora do recorte): "+42k leitores/mês", "128 reviews honestos",
   "preços conferidos diariamente pela nossa equipe", "notas baseadas em testes da equipe", "nossa equipe monitora 14
   fontes", "por uma equipe que treina e estuda" (og:description).
+
+## 2026-12-05 · Página inicial no visual "Código das anilhas" (só a página inicial; o app fica para a fase 2)
+
+Pedido do dono: a página estava "muito simples e fraca de design". Respostas dele: público principal = personal; fotos
+livres permitidas (não usadas: a barra desenhada fez o papel); marca = só o nome; direção = "Código das anilhas".
+- O que mudou: página inicial, cabeçalho e rodapé do site, imagem de pré-visualização do link (opengraph-image.png) e
+  a marca escrita (brand.tsx) na fonte de títulos. Padrão registrado em DESIGN.md e .impeccable/design.json.
+- Fonte nova: Big Shoulders Display 700–900, OFL, recortada para pt-BR (20,5 KB, sem preload). A marca escrita usa essa
+  fonte em todas as telas, então o app também baixa os 20,5 KB na primeira visita. Aceito porque a marca fica igual em
+  todo lugar e a fase 2 leva a fonte para as telas do app; a troca é `swap`, não atrasa o primeiro texto.
+- Telas do app sem mudança visual nesta etapa (fase 2): BarbellView, `.plate-type`, botões e campos continuam os de
+  antes. Dentro da página inicial, o celular de exemplo ainda mostra a barra do app.
+- Os números do exemplo (Rafael, supino 100 → 102,5 kg; por lado 25 + 15 → 25 + 15 + 1,25) vêm das funções do app
+  (loadIncrement, platesFor), conferidas em barra-hero.test.ts. Sem JavaScript, a página mostra a barra carregada e a
+  frase certa.
+- Contraste (calculado pela fórmula da WCAG): branco no verde 4,77:1, no azul 6,81:1, no vermelho 5,20:1; iron no
+  amarelo 10,24:1. A cor da anilha nunca vai no número sobre o preto: azul ali fica abaixo de 3:1.
+- Revisão de acabamento: feita num modo reduzido (sem versões concorrentes; revisor separado, sem o histórico da
+  construção). Resultado "pode sair" vale para as correções pontuadas, não é aprovação da página inteira. Dívida que
+  fica: números moldados cortados nas emendas das seções; as anilhas de 5 kg (branca) e 20 kg (azul) nunca aparecem na
+  barra. Meta de altura (8.000 px a 360) não atingida: 9.374 px (era 10.100).
+- LCP ao vivo, produção (233719a) × prévia do redesenho (5c57523), intercalado no mesmo horário (3 rodadas × 3,
+  mediana de 9; Android médio emulado): / 832 → 868 ms (+4,3%); /testar até a lista do personal 3.716 → 3.764 (+1,3%);
+  /entrar 2.024 → 2.112 (+4,3%). Todos dentro do teto de +10%. JS antes do load igual (±0,5 KB). O evento load ficou
+  ~400 ms mais tarde em / e /entrar: a fonte nova disputa a banda de 1,6 Mbps, e a prévia passa pela proteção de
+  acesso da Vercel (a produção não); as duas causas não foram separadas.
+- Rollback: promover de volta o deployment da 233719a (dpl_9xUxUveeN5opxG1U4P3zjTnrHvuY). Nenhum dado, link ou
+  armazenamento mudou.

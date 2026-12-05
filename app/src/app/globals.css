@@ -52,7 +52,7 @@
  * anilhas de competição (25 vermelho, 20 azul, 15 amarelo, 10 verde, 5 branco).
  * Cor tem significado (tokens semânticos abaixo, regras em DECISIONS.md): vermelho vivo = marca, anilha
  * ou recorde (sempre com troféu + palavra); vinho = destrutivo, erro e bloqueio (nunca fundo sólido);
- * âmbar = atenção; verde = concluído; azul = informação e foco. Componentes não usam plate-* direto.
+ * âmbar = atenção; verde = concluído; azul = informação e foco. Componentes do app não usam plate-* direto; a página inicial (redesenho de 05/12) usa as cores das anilhas como campos inteiros (DESIGN.md).
  * Cena de uso: piso de academia sob luz fluorescente, celular na mão entre séries →
  * fundo claro de alto contraste, alvos de toque grandes, números grandes.
  */

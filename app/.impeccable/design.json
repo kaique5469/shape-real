@@ -1,0 +1,678 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T21:17:23Z",
+  "title": "Design System: Shape Real",
+  "extensions": {
+    "colorMeta": {
+      "plate-red": {
+        "role": "primary",
+        "displayName": "Vermelho 25",
+        "canonical": "#d3241c",
+        "oklch": "oklch(55.9% 0.209 28.9)",
+        "tonalRamp": [
+          "oklch(15% 0.061 28.9)",
+          "oklch(26% 0.107 28.9)",
+          "oklch(38% 0.155 28.9)",
+          "oklch(49% 0.201 28.9)",
+          "oklch(61% 0.209 28.9)",
+          "oklch(72% 0.173 28.9)",
+          "oklch(84% 0.089 28.9)",
+          "oklch(95% 0.023 28.9)"
+        ]
+      },
+      "plate-blue": {
+        "role": "primary",
+        "displayName": "Azul 20",
+        "canonical": "#1e4fd0",
+        "oklch": "oklch(48.3% 0.206 264.1)",
+        "tonalRamp": [
+          "oklch(15% 0.104 264.1)",
+          "oklch(26% 0.182 264.1)",
+          "oklch(38% 0.206 264.1)",
+          "oklch(49% 0.206 264.1)",
+          "oklch(61% 0.206 264.1)",
+          "oklch(72% 0.144 264.1)",
+          "oklch(84% 0.080 264.1)",
+          "oklch(95% 0.022 264.1)"
+        ]
+      },
+      "plate-yellow": {
+        "role": "primary",
+        "displayName": "Amarelo 15",
+        "canonical": "#f3b905",
+        "oklch": "oklch(81.6% 0.167 85.6)",
+        "tonalRamp": [
+          "oklch(15% 0.031 85.6)",
+          "oklch(26% 0.055 85.6)",
+          "oklch(38% 0.077 85.6)",
+          "oklch(49% 0.101 85.6)",
+          "oklch(61% 0.123 85.6)",
+          "oklch(72% 0.147 85.6)",
+          "oklch(84% 0.167 85.6)",
+          "oklch(95% 0.053 85.6)"
+        ]
+      },
+      "plate-yellow-hover": {
+        "role": "primary",
+        "displayName": "Amarelo Aceso",
+        "canonical": "#ffc81a",
+        "oklch": "oklch(85.8% 0.171 87.9)",
+        "tonalRamp": [
+          "oklch(15% 0.031 87.9)",
+          "oklch(26% 0.053 87.9)",
+          "oklch(38% 0.077 87.9)",
+          "oklch(49% 0.099 87.9)",
+          "oklch(61% 0.123 87.9)",
+          "oklch(72% 0.147 87.9)",
+          "oklch(84% 0.169 87.9)",
+          "oklch(95% 0.057 87.9)"
+        ]
+      },
+      "plate-green": {
+        "role": "primary",
+        "displayName": "Verde 10",
+        "canonical": "#12843f",
+        "oklch": "oklch(53.9% 0.141 150.3)",
+        "tonalRamp": [
+          "oklch(15% 0.041 150.3)",
+          "oklch(26% 0.071 150.3)",
+          "oklch(38% 0.103 150.3)",
+          "oklch(49% 0.133 150.3)",
+          "oklch(61% 0.141 150.3)",
+          "oklch(72% 0.141 150.3)",
+          "oklch(84% 0.141 150.3)",
+          "oklch(95% 0.081 150.3)"
+        ]
+      },
+      "plate-white": {
+        "role": "primary",
+        "displayName": "Branco 5",
+        "canonical": "#fbfbf9",
+        "oklch": "oklch(98.8% 0.003 106.4)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "plate-chrome": {
+        "role": "secondary",
+        "displayName": "Cromo",
+        "canonical": "#a9afb6",
+        "oklch": "oklch(75.1% 0.012 252.1)",
+        "tonalRamp": [
+          "oklch(15% 0.012 252.1)",
+          "oklch(26% 0.012 252.1)",
+          "oklch(38% 0.012 252.1)",
+          "oklch(49% 0.012 252.1)",
+          "oklch(61% 0.012 252.1)",
+          "oklch(72% 0.012 252.1)",
+          "oklch(84% 0.012 252.1)",
+          "oklch(95% 0.012 252.1)"
+        ]
+      },
+      "cromo-claro": {
+        "role": "secondary",
+        "displayName": "Cromo Claro",
+        "canonical": "#d9dde1",
+        "oklch": "oklch(89.6% 0.007 247.9)",
+        "tonalRamp": [
+          "oklch(15% 0.007 247.9)",
+          "oklch(26% 0.007 247.9)",
+          "oklch(38% 0.007 247.9)",
+          "oklch(49% 0.007 247.9)",
+          "oklch(61% 0.007 247.9)",
+          "oklch(72% 0.007 247.9)",
+          "oklch(84% 0.007 247.9)",
+          "oklch(95% 0.007 247.9)"
+        ]
+      },
+      "cromo-sombra": {
+        "role": "secondary",
+        "displayName": "Sombra do Cromo",
+        "canonical": "#6b7179",
+        "oklch": "oklch(54.6% 0.014 255.6)",
+        "tonalRamp": [
+          "oklch(15% 0.014 255.6)",
+          "oklch(26% 0.014 255.6)",
+          "oklch(38% 0.014 255.6)",
+          "oklch(49% 0.014 255.6)",
+          "oklch(61% 0.014 255.6)",
+          "oklch(72% 0.014 255.6)",
+          "oklch(84% 0.014 255.6)",
+          "oklch(95% 0.014 255.6)"
+        ]
+      },
+      "trava": {
+        "role": "secondary",
+        "displayName": "Trava",
+        "canonical": "#5b6169",
+        "oklch": "oklch(49.0% 0.015 255.6)",
+        "tonalRamp": [
+          "oklch(15% 0.015 255.6)",
+          "oklch(26% 0.015 255.6)",
+          "oklch(38% 0.015 255.6)",
+          "oklch(49% 0.015 255.6)",
+          "oklch(61% 0.015 255.6)",
+          "oklch(72% 0.015 255.6)",
+          "oklch(84% 0.015 255.6)",
+          "oklch(95% 0.015 255.6)"
+        ]
+      },
+      "molde-10": {
+        "role": "tertiary",
+        "displayName": "Molde 10",
+        "canonical": "#0e7136",
+        "oklch": "oklch(48.2% 0.125 150.7)",
+        "tonalRamp": [
+          "oklch(15% 0.041 150.7)",
+          "oklch(26% 0.071 150.7)",
+          "oklch(38% 0.101 150.7)",
+          "oklch(49% 0.125 150.7)",
+          "oklch(61% 0.125 150.7)",
+          "oklch(72% 0.125 150.7)",
+          "oklch(84% 0.125 150.7)",
+          "oklch(95% 0.081 150.7)"
+        ]
+      },
+      "molde-15": {
+        "role": "tertiary",
+        "displayName": "Molde 15",
+        "canonical": "#e2ab00",
+        "oklch": "oklch(77.1% 0.158 85.2)",
+        "tonalRamp": [
+          "oklch(15% 0.032 85.2)",
+          "oklch(26% 0.054 85.2)",
+          "oklch(38% 0.076 85.2)",
+          "oklch(49% 0.100 85.2)",
+          "oklch(61% 0.124 85.2)",
+          "oklch(72% 0.146 85.2)",
+          "oklch(84% 0.158 85.2)",
+          "oklch(95% 0.052 85.2)"
+        ]
+      },
+      "molde-20": {
+        "role": "tertiary",
+        "displayName": "Molde 20",
+        "canonical": "#1a45b8",
+        "oklch": "oklch(44.1% 0.188 264.2)",
+        "tonalRamp": [
+          "oklch(15% 0.104 264.2)",
+          "oklch(26% 0.182 264.2)",
+          "oklch(38% 0.188 264.2)",
+          "oklch(49% 0.188 264.2)",
+          "oklch(61% 0.188 264.2)",
+          "oklch(72% 0.144 264.2)",
+          "oklch(84% 0.080 264.2)",
+          "oklch(95% 0.024 264.2)"
+        ]
+      },
+      "molde-25": {
+        "role": "tertiary",
+        "displayName": "Molde 25",
+        "canonical": "#bd1f18",
+        "oklch": "oklch(51.4% 0.193 28.8)",
+        "tonalRamp": [
+          "oklch(15% 0.063 28.8)",
+          "oklch(26% 0.107 28.8)",
+          "oklch(38% 0.155 28.8)",
+          "oklch(49% 0.193 28.8)",
+          "oklch(61% 0.193 28.8)",
+          "oklch(72% 0.173 28.8)",
+          "oklch(84% 0.091 28.8)",
+          "oklch(95% 0.025 28.8)"
+        ]
+      },
+      "borracha": {
+        "role": "neutral",
+        "displayName": "Borracha",
+        "canonical": "#161616",
+        "oklch": "oklch(20.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "iron": {
+        "role": "neutral",
+        "displayName": "Iron",
+        "canonical": "#12151a",
+        "oklch": "oklch(19.5% 0.011 260.7)",
+        "tonalRamp": [
+          "oklch(15% 0.011 260.7)",
+          "oklch(26% 0.011 260.7)",
+          "oklch(38% 0.011 260.7)",
+          "oklch(49% 0.011 260.7)",
+          "oklch(61% 0.011 260.7)",
+          "oklch(72% 0.011 260.7)",
+          "oklch(84% 0.011 260.7)",
+          "oklch(95% 0.011 260.7)"
+        ]
+      },
+      "iron-2": {
+        "role": "neutral",
+        "displayName": "Iron 2",
+        "canonical": "#232830",
+        "oklch": "oklch(27.5% 0.016 259.8)",
+        "tonalRamp": [
+          "oklch(15% 0.016 259.8)",
+          "oklch(26% 0.016 259.8)",
+          "oklch(38% 0.016 259.8)",
+          "oklch(49% 0.016 259.8)",
+          "oklch(61% 0.016 259.8)",
+          "oklch(72% 0.016 259.8)",
+          "oklch(84% 0.016 259.8)",
+          "oklch(95% 0.016 259.8)"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Giz",
+        "canonical": "#f1f2ee",
+        "oklch": "oklch(95.9% 0.005 117.9)",
+        "tonalRamp": [
+          "oklch(15% 0.005 117.9)",
+          "oklch(26% 0.005 117.9)",
+          "oklch(38% 0.005 117.9)",
+          "oklch(49% 0.005 117.9)",
+          "oklch(61% 0.005 117.9)",
+          "oklch(72% 0.005 117.9)",
+          "oklch(84% 0.005 117.9)",
+          "oklch(95% 0.005 117.9)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Papel",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "white": {
+        "role": "neutral",
+        "displayName": "Branco",
+        "canonical": "#ffffff",
+        "oklch": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(49% 0 0)",
+          "oklch(61% 0 0)",
+          "oklch(72% 0 0)",
+          "oklch(84% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "steel": {
+        "role": "neutral",
+        "displayName": "Aço",
+        "canonical": "#535b67",
+        "oklch": "oklch(46.9% 0.022 258.4)",
+        "tonalRamp": [
+          "oklch(15% 0.022 258.4)",
+          "oklch(26% 0.022 258.4)",
+          "oklch(38% 0.022 258.4)",
+          "oklch(49% 0.022 258.4)",
+          "oklch(61% 0.022 258.4)",
+          "oklch(72% 0.022 258.4)",
+          "oklch(84% 0.022 258.4)",
+          "oklch(95% 0.022 258.4)"
+        ]
+      },
+      "pencil": {
+        "role": "neutral",
+        "displayName": "Lápis",
+        "canonical": "#858c96",
+        "oklch": "oklch(63.8% 0.017 257.2)",
+        "tonalRamp": [
+          "oklch(15% 0.017 257.2)",
+          "oklch(26% 0.017 257.2)",
+          "oklch(38% 0.017 257.2)",
+          "oklch(49% 0.017 257.2)",
+          "oklch(61% 0.017 257.2)",
+          "oklch(72% 0.017 257.2)",
+          "oklch(84% 0.017 257.2)",
+          "oklch(95% 0.017 257.2)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Pauta",
+        "canonical": "#d9dcd5",
+        "oklch": "oklch(89.0% 0.010 125.7)",
+        "tonalRamp": [
+          "oklch(15% 0.010 125.7)",
+          "oklch(26% 0.010 125.7)",
+          "oklch(38% 0.010 125.7)",
+          "oklch(49% 0.010 125.7)",
+          "oklch(61% 0.010 125.7)",
+          "oklch(72% 0.010 125.7)",
+          "oklch(84% 0.010 125.7)",
+          "oklch(95% 0.010 125.7)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Pauta Forte",
+        "canonical": "#b8bcb4",
+        "oklch": "oklch(79.0% 0.012 128.6)",
+        "tonalRamp": [
+          "oklch(15% 0.012 128.6)",
+          "oklch(26% 0.012 128.6)",
+          "oklch(38% 0.012 128.6)",
+          "oklch(49% 0.012 128.6)",
+          "oklch(61% 0.012 128.6)",
+          "oklch(72% 0.012 128.6)",
+          "oklch(84% 0.012 128.6)",
+          "oklch(95% 0.012 128.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Só o h1 da primeira dobra: uma frase por bloco sem quebra, caixa alta. 3,25rem; 5rem a partir de 640 px; 4,5rem a partir de 1024 px; 5,25rem a partir de 1280 px."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Títulos de seção, caixa alta, text-balance. 2,5rem; 3,5rem a partir de 640 px; 4,25rem a partir de 1024 px. Entrelinha 0,98 (--display-leading)."
+      },
+      "headline-fechamento": {
+        "displayName": "Headline de fechamento",
+        "purpose": "Só o título centrado do campo vermelho. 2,25rem; 4rem a partir de 640 px; 5rem a partir de 1024 px."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "A carga na leitura da barra (4rem a partir de 640 px); preços a 3,25rem. Unidade kg em caixa baixa a 1,6rem."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Termos da lista do campo amarelo, letra do treino; 2 a 2,25rem em nome de plano e de sistema."
+      },
+      "molde": {
+        "displayName": "Molde",
+        "purpose": "Número moldado ao fundo do campo, decorativo e aria-hidden. 12rem; 20rem a partir de 640 px; 26rem a partir de 1024 px."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "A palavra SHAPE·REAL, com o ponto em Vermelho 25."
+      },
+      "body-lead": {
+        "displayName": "Body lead",
+        "purpose": "Parágrafo sob cada título, até 42rem (34rem na primeira dobra)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Listas, termos e respostas; até 65 caracteres por linha. Entrelinha 1,375 em listas."
+      },
+      "button": {
+        "displayName": "Botão",
+        "purpose": "Ações cheias e de contorno."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Rótulos de dado sobre a borracha, em giz a 75%."
+      },
+      "label-coluna": {
+        "displayName": "Rótulo de coluna",
+        "purpose": "Cabeçalhos do mock do painel e selo beta; caixa alta. Classe incumbente .col-head."
+      }
+    },
+    "shadows": [
+      {
+        "name": "folha-sobre-campo",
+        "value": "0 18px 40px -24px rgb(0 0 0 / 0.55)",
+        "purpose": "A folha branca do seletor de sistema sobre o campo verde."
+      },
+      {
+        "name": "objeto-erguido",
+        "value": "0 1px 0 rgb(18 21 26 / 0.04), 0 8px 24px -12px rgb(18 21 26 / 0.18)",
+        "purpose": "O celular desenhado sobre o campo amarelo. Token incumbente --shadow-lift."
+      },
+      {
+        "name": "trilho",
+        "value": "inset 0 1px 0 #6b7179",
+        "purpose": "Fio de Sombra do Cromo sob a borda de 4 px em Cromo (border-top) entre seções claras vizinhas. Costura, não elevação."
+      }
+    ],
+    "motion": [
+      {
+        "name": "anilha-entra",
+        "value": "520ms cubic-bezier(0.16, 1, 0.3, 1) both; translateX(var(--de) * 44px) e opacidade 0 → posição e opacidade 1",
+        "purpose": "A anilha nova desliza para a manga vinda de fora (--de: -1 à esquerda, 1 à direita) e assenta. Na primeira pintura, só CSS."
+      },
+      {
+        "name": "anilha-intervalo",
+        "value": "90ms",
+        "purpose": "Atraso entre anilhas que entram juntas."
+      },
+      {
+        "name": "anilha-gatilho-1-25",
+        "value": "IntersectionObserver threshold 0.6 + 700ms; sem observer, 1200ms",
+        "purpose": "A anilha de 1,25 entra uma vez, quando a barra aparece; nunca por relógio fixo abaixo da dobra."
+      },
+      {
+        "name": "troca-de-cor",
+        "value": "150ms",
+        "purpose": "Hover de ações e controles: só cor de fundo."
+      },
+      {
+        "name": "ativo",
+        "value": "translateY(1px)",
+        "purpose": "Ação e controle pressionados descem 1 px."
+      },
+      {
+        "name": "faq-mais",
+        "value": "rotate(45deg), transição de transform",
+        "purpose": "O + vermelho da pergunta vira × ao abrir."
+      },
+      {
+        "name": "movimento-reduzido",
+        "value": "animation-duration 1ms, 1 iteração; transition-duration 1ms; scroll-behavior auto",
+        "purpose": "prefers-reduced-motion: tudo assentado; a barra já aparece carregada com a 1,25."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "container",
+        "value": "72rem"
+      }
+    ],
+    "assets": [
+      {
+        "path": "src/app/opengraph-image.png",
+        "size": "1200x630",
+        "source": ".impeccable/assets/opengraph-image.html",
+        "renderedWith": "Chromium do Playwright, localmente, com as fontes de public/fonts",
+        "alt": "src/app/opengraph-image.alt.txt",
+        "note": "Edite o HTML e renderize de novo; não edite o PNG à mão. O fundo atual é Iron (#12151a), não Borracha (#161616)."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Ação cheia na borracha",
+      "kind": "button",
+      "refersTo": "button-hero",
+      "description": "A única ação cheia da primeira dobra: Amarelo 15 com texto iron sobre o piso de borracha, 56 px, seta à direita.",
+      "html": "<div class=\"ds-piso\"><a class=\"ds-btn-amarelo\" href=\"#\">Ver o painel com alunos de exemplo<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a></div>",
+      "css": ".ds-piso{background:var(--color-borracha, #161616);padding:24px;}.ds-btn-amarelo{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:6px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-size:1.0625rem;font-weight:700;line-height:1.375;text-align:center;text-decoration:none;transition:background-color 150ms;padding:12px 28px;background:var(--color-plate-yellow, #f3b905);color:var(--color-iron, #12151a);}.ds-btn-amarelo svg{width:20px;height:20px;flex-shrink:0;}.ds-btn-amarelo:hover{background:#ffc81a;}.ds-btn-amarelo:active{transform:translateY(1px);}.ds-btn-amarelo:focus-visible{outline:2px solid var(--color-chalk, #f1f2ee);outline-offset:2px;}"
+    },
+    {
+      "name": "Ação branca no campo",
+      "kind": "button",
+      "refersTo": "button-campo",
+      "description": "Ação cheia dentro dos campos verde, azul e vermelho: branco com texto iron, hover em giz.",
+      "html": "<div class=\"ds-campo-vermelho\"><a class=\"ds-btn-branco\" href=\"#\">Criar meu painel grátis<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/></svg></a></div>",
+      "css": ".ds-campo-vermelho{background:var(--color-plate-red, #d3241c);padding:24px;}.ds-btn-branco{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:6px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-size:1.0625rem;font-weight:700;line-height:1.375;text-align:center;text-decoration:none;transition:background-color 150ms;padding:12px 24px;background:#ffffff;color:var(--color-iron, #12151a);}.ds-btn-branco svg{width:20px;height:20px;flex-shrink:0;}.ds-btn-branco:hover{background:var(--color-chalk, #f1f2ee);}.ds-btn-branco:active{transform:translateY(1px);}.ds-btn-branco:focus-visible{outline:2px solid var(--color-chalk, #f1f2ee);outline-offset:2px;}"
+    },
+    {
+      "name": "Ação de contorno",
+      "kind": "button",
+      "refersTo": "button-contorno",
+      "description": "A alternativa ao lado da ação cheia, na borracha e nos campos: texto branco, anel interno de 2 px em branco a 70%.",
+      "html": "<div class=\"ds-campo-azul\"><a class=\"ds-btn-contorno\" href=\"#\">Ver o painel de exemplo</a></div>",
+      "css": ".ds-campo-azul{background:var(--color-plate-blue, #1e4fd0);padding:24px;}.ds-btn-contorno{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:6px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-size:1.0625rem;font-weight:700;line-height:1.375;text-align:center;text-decoration:none;transition:background-color 150ms;padding:12px 24px;background:transparent;color:#ffffff;box-shadow:inset 0 0 0 2px rgb(255 255 255 / 0.7);}.ds-btn-contorno:hover{background:rgb(255 255 255 / 0.1);}.ds-btn-contorno:active{transform:translateY(1px);}.ds-btn-contorno:focus-visible{outline:2px solid var(--color-chalk, #f1f2ee);outline-offset:2px;}"
+    },
+    {
+      "name": "Cabeçalho do site",
+      "kind": "nav",
+      "refersTo": "cabecalho",
+      "description": "Borracha sólida, 64 px, marca à esquerda, links de seção a partir de 768 px e Começar grátis com anel de 1 px.",
+      "html": "<header class=\"ds-cabecalho\"><a class=\"ds-marca\" href=\"#\" aria-label=\"Shape Real — início\"><svg class=\"ds-platemark\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\"0\" y=\"14.25\" width=\"31\" height=\"3.5\" rx=\"1\" style=\"fill:var(--plate-chrome, #a9afb6)\"/><rect x=\"4\" y=\"11\" width=\"2.5\" height=\"10\" rx=\"0.8\" style=\"fill:#6b7179\"/><rect x=\"7.5\" y=\"2\" width=\"5.5\" height=\"28\" rx=\"1.4\" style=\"fill:var(--color-brand, #d3241c)\"/><rect x=\"14\" y=\"2\" width=\"5.5\" height=\"28\" rx=\"1.4\" style=\"fill:var(--plate-blue, #1e4fd0)\"/><rect x=\"20.5\" y=\"3.5\" width=\"5\" height=\"25\" rx=\"1.4\" style=\"fill:var(--plate-yellow, #f3b905)\"/><rect x=\"26.5\" y=\"11.5\" width=\"2.5\" height=\"9\" rx=\"0.8\" style=\"fill:#6b7179\"/></svg><span class=\"ds-wordmark\">SHAPE<span class=\"ds-ponto\">·</span>REAL</span><span class=\"ds-beta\">beta</span></a><nav class=\"ds-nav\" aria-label=\"Principal\"><a href=\"#\">Como funciona</a><a href=\"#\">Para personais</a><a href=\"#\">Planos</a></nav><a class=\"ds-comecar\" href=\"#\">Começar grátis</a></header>",
+      "css": ".ds-cabecalho{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px;padding:0 16px;background:var(--color-borracha, #161616);color:#ffffff;border-bottom:1px solid rgb(255 255 255 / 0.1);font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);}.ds-marca{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:inherit;text-decoration:none;}.ds-platemark{width:28px;height:28px;flex-shrink:0;}.ds-wordmark{font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:1.45rem;line-height:1;letter-spacing:0.01em;text-transform:uppercase;}.ds-ponto{color:var(--color-brand, #d3241c);}.ds-beta{background:var(--color-warn-fill, #f3b905);color:var(--color-iron, #12151a);border-radius:4px;padding:3px 6px;line-height:1;font-size:0.6875rem;font-weight:700;font-stretch:112%;letter-spacing:0.06em;text-transform:uppercase;}.ds-nav{display:flex;gap:24px;font-size:0.9375rem;font-weight:500;}.ds-nav a{color:rgb(241 242 238 / 0.85);text-decoration:none;}.ds-nav a:hover{text-decoration:underline;text-underline-offset:3px;}.ds-comecar{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:6px;color:#ffffff;font-size:0.9375rem;font-weight:600;text-decoration:none;white-space:nowrap;box-shadow:0 0 0 1px rgb(255 255 255 / 0.35);transition:background-color 150ms;}.ds-comecar:hover{background:rgb(255 255 255 / 0.1);}.ds-cabecalho a:focus-visible{outline:2px solid var(--color-chalk, #f1f2ee);outline-offset:2px;border-radius:4px;}@media (max-width: 767px){.ds-nav{display:none;}}"
+    },
+    {
+      "name": "Abas do seletor de sistema",
+      "kind": "chip",
+      "refersTo": "aba-sistema",
+      "description": "Abas em Big Shoulders sobre o campo verde; a ativa é papel e encosta na folha branca com sombra de folha sobre campo.",
+      "html": "<div class=\"ds-campo-verde\"><div class=\"ds-abas\" role=\"tablist\" aria-label=\"Sistemas de treino\"><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-aba\">AB</button><button type=\"button\" role=\"tab\" aria-selected=\"true\" class=\"ds-aba ds-aba-ativa\">ABC</button><button type=\"button\" role=\"tab\" aria-selected=\"false\" class=\"ds-aba\">ABCD</button></div><div class=\"ds-folha\"><h3 class=\"ds-folha-titulo\">ABC</h3><ul class=\"ds-folha-lista\"><li><span class=\"ds-letra\">A</span><span>Peito, ombros e tríceps</span></li><li><span class=\"ds-letra\">B</span><span>Costas, bíceps e abdômen</span></li><li><span class=\"ds-letra\">C</span><span>Pernas e glúteos</span></li></ul></div></div>",
+      "css": ".ds-campo-verde{background:var(--color-plate-green, #12843f);padding:24px;color:#ffffff;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);}.ds-abas{display:flex;overflow-x:auto;}.ds-aba{font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;text-transform:uppercase;line-height:0.9;font-size:1.3rem;min-height:44px;padding:10px 16px;border:0;border-radius:8px 8px 0 0;background:transparent;color:#ffffff;cursor:pointer;transition:background-color 150ms;}.ds-aba:hover{background:rgb(255 255 255 / 0.1);}.ds-aba-ativa,.ds-aba-ativa:hover{background:var(--color-paper, #ffffff);color:var(--color-iron, #12151a);}.ds-aba:focus-visible{outline:2px solid var(--color-chalk, #f1f2ee);outline-offset:2px;}.ds-folha{background:var(--color-paper, #ffffff);color:var(--color-iron, #12151a);border-radius:0 10px 10px 10px;padding:20px;box-shadow:0 18px 40px -24px rgb(0 0 0 / 0.55);}.ds-folha-titulo{margin:0;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;text-transform:uppercase;line-height:0.9;font-size:2.25rem;}.ds-folha-lista{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--color-iron, #12151a);font-weight:600;}.ds-folha-lista li{display:flex;align-items:baseline;gap:12px;padding:12px 0;}.ds-folha-lista li+li{border-top:1px solid var(--color-rule, #d9dcd5);}.ds-letra{width:28px;flex-shrink:0;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;line-height:0.9;font-size:1.75rem;color:var(--color-plate-green, #12843f);}"
+    },
+    {
+      "name": "Cartão de plano em destaque",
+      "kind": "card",
+      "refersTo": "cartao-plano-destaque",
+      "description": "O plano do personal: borracha com texto branco, selo amarelo, preço em Numeral e ✓ amarelos. O botão é o LinkButton inverse incumbente.",
+      "html": "<div class=\"ds-cartao-destaque\"><div class=\"ds-cartao-topo\"><h3 class=\"ds-cartao-nome\">Personal</h3><span class=\"ds-selo\">Para personais</span></div><p class=\"ds-cartao-sub\">Para personais que acompanham alunos.</p><p class=\"ds-preco\"><span class=\"ds-preco-valor\">R$ 59,90</span><span class=\"ds-preco-unid\"> /mês</span></p><ul class=\"ds-cartao-lista\"><li><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Ficha e dieta chegam ao aluno por link no WhatsApp</li><li><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg>Painel com os treinos devolvidos</li></ul><a class=\"ds-btn-inverse\" href=\"#\">Criar meu painel de personal</a></div>",
+      "css": ".ds-cartao-destaque{max-width:320px;background:var(--color-borracha, #161616);color:#ffffff;border:1px solid var(--color-borracha, #161616);border-radius:10px;padding:24px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);}.ds-cartao-topo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}.ds-cartao-nome{margin:0;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;text-transform:uppercase;line-height:0.9;font-size:2rem;}.ds-selo{background:var(--color-plate-yellow, #f3b905);color:var(--color-iron, #12151a);border-radius:4px;padding:2px 6px;font-size:0.75rem;font-weight:700;}.ds-cartao-sub{margin:4px 0 0;font-size:0.875rem;color:rgb(241 242 238 / 0.75);}.ds-preco{margin:20px 0 0;}.ds-preco-valor{font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;line-height:1;font-size:3.25rem;font-variant-numeric:tabular-nums lining-nums;}.ds-preco-unid{font-size:0.875rem;color:rgb(241 242 238 / 0.75);}.ds-cartao-lista{list-style:none;padding:0;margin:20px 0 0;font-size:0.9375rem;}.ds-cartao-lista li{display:flex;gap:8px;margin-top:10px;}.ds-cartao-lista svg{width:16px;height:16px;margin-top:2px;flex-shrink:0;color:var(--color-plate-yellow, #f3b905);}.ds-btn-inverse{display:flex;align-items:center;justify-content:center;height:44px;margin-top:24px;border-radius:6px;background:var(--color-chalk, #f1f2ee);color:var(--color-iron, #12151a);font-size:0.9375rem;font-weight:600;text-decoration:none;transition:background-color 150ms;}.ds-btn-inverse:hover{background:#ffffff;}.ds-btn-inverse:focus-visible{outline:2px solid var(--color-chalk, #f1f2ee);outline-offset:2px;}"
+    },
+    {
+      "name": "Campo de anilha",
+      "kind": "custom",
+      "refersTo": "campo-20",
+      "description": "Seção inteira na cor de uma anilha (aqui a de 20, azul), com o número moldado ao fundo no tom Molde e lista com marcador quadrado de anilha.",
+      "html": "<section class=\"ds-campo ds-campo-20\"><span class=\"ds-molde\" aria-hidden=\"true\">20</span><h2 class=\"ds-campo-titulo\">Personal: todos os alunos num painel só.</h2><p class=\"ds-campo-texto\">Envie ficha e dieta pelo app. Depois do treino, o aluno devolve o resultado pelo WhatsApp.</p><ul class=\"ds-campo-lista\"><li><span class=\"ds-marcador\" aria-hidden=\"true\"></span>Ficha e dieta chegam ao aluno por link no WhatsApp</li><li><span class=\"ds-marcador\" aria-hidden=\"true\"></span>Painel com os treinos devolvidos e alerta de quem está sem notícias</li></ul></section>",
+      "css": ".ds-campo{position:relative;isolation:isolate;overflow:hidden;padding:64px 16px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);}.ds-campo-20{background:var(--color-plate-blue, #1e4fd0);color:#ffffff;}.ds-molde{position:absolute;right:-12px;top:-24px;z-index:-1;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:12rem;line-height:1;color:#1a45b8;pointer-events:none;user-select:none;}.ds-campo-titulo{margin:0;max-width:48rem;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;text-transform:uppercase;font-size:2.5rem;line-height:0.98;text-wrap:balance;}.ds-campo-texto{margin:16px 0 0;max-width:42rem;font-size:1.0625rem;line-height:1.625;}.ds-campo-lista{list-style:none;padding:0;margin:28px 0 0;font-size:0.9375rem;line-height:1.375;}.ds-campo-lista li{display:flex;gap:12px;}.ds-campo-lista li+li{margin-top:12px;}.ds-marcador{width:10px;height:10px;margin-top:0.4em;flex-shrink:0;border-radius:2px;background:var(--color-plate-yellow, #f3b905);}"
+    },
+    {
+      "name": "Barra carregada",
+      "kind": "custom",
+      "refersTo": "leitura-carga",
+      "description": "A assinatura da primeira dobra: barra de lado com 25 + 15 + 1,25 por lado (a calculadora do app), anilhas deslizando para a manga, leitura com lascas de cor e controles −/+ de 44 px. No site, a de 1,25 entra quando a barra fica 60% à vista; aqui, com atraso fixo.",
+      "html": "<div class=\"ds-piso-barra\"><figure class=\"ds-barra\"><svg viewBox=\"0 0 400 140\" role=\"img\" aria-label=\"Barra com 102,5 kg: por lado 25 + 15 + 1,25\"><defs><linearGradient id=\"ds-cromo\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#d9dde1\"/><stop offset=\"0.5\" stop-color=\"#a9afb6\"/><stop offset=\"1\" stop-color=\"#6b7179\"/></linearGradient></defs><rect x=\"108\" y=\"66\" width=\"184\" height=\"8\" rx=\"2\" fill=\"url(#ds-cromo)\"/><rect x=\"8\" y=\"63\" width=\"100\" height=\"14\" rx=\"4\" fill=\"url(#ds-cromo)\"/><rect x=\"4\" y=\"61\" width=\"7\" height=\"18\" rx=\"2.5\" fill=\"#5b6169\"/><rect x=\"292\" y=\"63\" width=\"128\" height=\"14\" rx=\"3\" fill=\"url(#ds-cromo)\"/><rect x=\"104\" y=\"51\" width=\"8\" height=\"38\" rx=\"2\" fill=\"#5b6169\"/><rect x=\"288\" y=\"51\" width=\"8\" height=\"38\" rx=\"2\" fill=\"#5b6169\"/><g class=\"ds-anilha\" style=\"--de:-1;animation-delay:0ms\"><rect class=\"ds-p25\" x=\"87\" y=\"8\" width=\"17\" height=\"124\" rx=\"3.5\"/><rect class=\"ds-brilho\" x=\"88.5\" y=\"10\" width=\"14\" height=\"3\" rx=\"1.5\"/></g><g class=\"ds-anilha\" style=\"--de:-1;animation-delay:90ms\"><rect class=\"ds-p15\" x=\"68\" y=\"12.96\" width=\"17\" height=\"114.08\" rx=\"3.5\"/><rect class=\"ds-brilho\" x=\"69.5\" y=\"14.96\" width=\"14\" height=\"3\" rx=\"1.5\"/></g><g class=\"ds-anilha\" style=\"--de:-1;animation-delay:900ms\"><rect class=\"ds-p125\" x=\"56\" y=\"42.72\" width=\"10\" height=\"54.56\" rx=\"3.5\"/><rect class=\"ds-brilho\" x=\"57.5\" y=\"44.72\" width=\"7\" height=\"3\" rx=\"1.5\"/></g><rect x=\"48\" y=\"58\" width=\"6\" height=\"24\" rx=\"1.5\" fill=\"#6b7179\"/><g class=\"ds-anilha\" style=\"--de:1;animation-delay:0ms\"><rect class=\"ds-p25\" x=\"296\" y=\"8\" width=\"17\" height=\"124\" rx=\"3.5\"/><rect class=\"ds-brilho\" x=\"297.5\" y=\"10\" width=\"14\" height=\"3\" rx=\"1.5\"/></g><g class=\"ds-anilha\" style=\"--de:1;animation-delay:90ms\"><rect class=\"ds-p15\" x=\"315\" y=\"12.96\" width=\"17\" height=\"114.08\" rx=\"3.5\"/><rect class=\"ds-brilho\" x=\"316.5\" y=\"14.96\" width=\"14\" height=\"3\" rx=\"1.5\"/></g><g class=\"ds-anilha\" style=\"--de:1;animation-delay:900ms\"><rect class=\"ds-p125\" x=\"334\" y=\"42.72\" width=\"10\" height=\"54.56\" rx=\"3.5\"/><rect class=\"ds-brilho\" x=\"335.5\" y=\"44.72\" width=\"7\" height=\"3\" rx=\"1.5\"/></g><rect x=\"346\" y=\"58\" width=\"6\" height=\"24\" rx=\"1.5\" fill=\"#6b7179\"/></svg></figure><div class=\"ds-leitura\"><div><p class=\"ds-rotulo\">Exemplo · Rafael · Supino reto com barra</p><p class=\"ds-carga\"><s>100</s><span>102,5</span><span class=\"ds-kg\">kg</span></p></div><div><p class=\"ds-rotulo\">por lado</p><p class=\"ds-por-lado\"><span class=\"ds-lasca ds-lasca-25\" aria-hidden=\"true\"></span>25<span class=\"ds-mais\">+</span><span class=\"ds-lasca ds-lasca-15\" aria-hidden=\"true\"></span>15<span class=\"ds-mais\">+</span><span class=\"ds-lasca ds-lasca-125\" aria-hidden=\"true\"></span>1,25</p></div></div><div class=\"ds-controles\"><button type=\"button\" class=\"ds-controle\" aria-label=\"Tirar 2,5 kg da barra\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button type=\"button\" class=\"ds-controle\" aria-label=\"Pôr 2,5 kg na barra\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/><path d=\"M12 5v14\"/></svg></button><span>Carregue a barra: a conta de anilhas é a do app.</span></div></div>",
+      "css": ".ds-piso-barra{background:var(--color-borracha, #161616);color:#ffffff;padding:24px 16px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);}.ds-barra{margin:0;}.ds-barra svg{display:block;width:100%;height:auto;}.ds-p25{fill:var(--plate-red, #d3241c);stroke:rgb(0 0 0 / 0.35);stroke-width:1;}.ds-p15{fill:var(--plate-yellow, #f3b905);stroke:rgb(0 0 0 / 0.35);stroke-width:1;}.ds-p125{fill:var(--plate-chrome, #a9afb6);stroke:rgb(0 0 0 / 0.55);stroke-width:1.5;}.ds-brilho{fill:rgb(255 255 255 / 0.22);}.ds-anilha{animation:ds-anilha-entra 520ms cubic-bezier(0.16, 1, 0.3, 1) both;transform-box:fill-box;}@keyframes ds-anilha-entra{from{transform:translateX(calc(var(--de, 1) * 44px));opacity:0;}to{transform:none;opacity:1;}}@media (prefers-reduced-motion: reduce){.ds-anilha{animation:none;}}.ds-leitura{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px;margin-top:12px;}.ds-leitura p{margin:0;}.ds-rotulo{font-size:0.8125rem;font-weight:600;color:rgb(241 242 238 / 0.75);}.ds-carga,.ds-por-lado{font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;text-transform:uppercase;line-height:0.9;font-variant-numeric:tabular-nums lining-nums;}.ds-leitura .ds-carga{display:flex;align-items:baseline;gap:8px;margin-top:4px;font-size:3.4rem;}.ds-carga s{font-size:1.6rem;color:rgb(241 242 238 / 0.55);text-decoration-thickness:2px;}.ds-kg{font-size:1.6rem;text-transform:none;}.ds-leitura .ds-por-lado{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:1.6rem;}.ds-lasca{display:inline-block;width:6px;height:20px;border-radius:1px;box-shadow:0 0 0 1px rgb(0 0 0 / 0.4);}.ds-lasca-25{background:var(--plate-red, #d3241c);}.ds-lasca-15{background:var(--plate-yellow, #f3b905);}.ds-lasca-125{background:var(--plate-chrome, #a9afb6);}.ds-mais{color:rgb(241 242 238 / 0.6);}.ds-controles{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:0.875rem;color:rgb(241 242 238 / 0.75);}.ds-controle{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:0;border-radius:6px;background:transparent;color:#ffffff;box-shadow:0 0 0 1px rgb(255 255 255 / 0.35);cursor:pointer;transition:background-color 150ms;}.ds-controle svg{width:20px;height:20px;}.ds-controle:hover{background:rgb(255 255 255 / 0.1);}.ds-controle:active{transform:translateY(1px);}.ds-controle:disabled{opacity:0.35;cursor:default;}.ds-controle:focus-visible{outline:2px solid var(--color-chalk, #f1f2ee);outline-offset:2px;}"
+    },
+    {
+      "name": "Trilho entre seções claras",
+      "kind": "custom",
+      "refersTo": "piso",
+      "description": "A costura cromada entre duas seções claras vizinhas (papel e giz): 4 px de Cromo sobre um fio de 1 px de Sombra do Cromo.",
+      "html": "<div><section class=\"ds-secao-papel\"><h2 class=\"ds-titulo-claro\">Evolução que dá para ver</h2></section><section class=\"ds-secao-giz ds-trilho\"><h2 class=\"ds-titulo-claro\">Perguntas frequentes</h2><p class=\"ds-texto-aco\">Medidas, fotos e dieta ficam guardadas no seu próprio celular.</p></section></div>",
+      "css": ".ds-secao-papel{background:var(--color-paper, #ffffff);padding:40px 16px;}.ds-secao-giz{background:var(--color-chalk, #f1f2ee);padding:40px 16px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);}.ds-trilho{border-top:4px solid var(--color-plate-chrome, #a9afb6);box-shadow:inset 0 1px 0 #6b7179;}.ds-titulo-claro{margin:0;color:var(--color-iron, #12151a);font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;text-transform:uppercase;font-size:2.5rem;line-height:0.98;}.ds-texto-aco{margin:12px 0 0;color:var(--color-steel, #535b67);font-size:1.0625rem;line-height:1.625;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Código das Anilhas",
+    "overview": "A página é uma barra carregada. O código de cores das anilhas de competição (25 vermelho, 20 azul, 15 amarelo, 10 verde, 5 branco, 1,25 cromado) é o sistema inteiro: cada carga veste a cor da sua anilha, e a cor ocupa seções de ponta a ponta, não detalhes. O piso é borracha preta de academia; as seções de leitura são giz e papel; o cromo da barra vira trilho entre seções claras. A voz dos títulos e dos números é a das letras moldadas na borracha: Big Shoulders Display 900, condensada, em caixa alta. Todo o resto fala em Archivo.\n\nA densidade é baixa e os elementos são grandes, porque a tela é o celular na mão entre uma série e outra: ações de 56 px, controles de 44 px, números enormes. A prova é o app funcionando, não promessa: a barra da primeira dobra se carrega com a mesma calculadora de anilhas do app (`src/lib/domain/plates.ts`), e todo dado de exemplo leva o rótulo \"Exemplo\" ou \"Dados ilustrativos\". Recusas confirmadas na direção: a página creme anterior, com detalhes vermelhos miúdos e mocks de planilha; e o herói de academia escuro, com neon e foto de atleta.\n\nEscopo. Este mundo cobre a página inicial pública (`src/app/(site)/page.tsx` e `src/components/landing/*`), o cabeçalho e o rodapé do site (que também envolvem as páginas legais), a marca (PlateMark e a palavra SHAPE·REAL, em `src/components/brand.tsx`, já usada em todo o app) e a imagem de prévia de link. As telas do app continuam no sistema incumbente até a fase 2, que ainda não foi construída: a BarbellView de `brand.tsx`, o `--color-iron` como escuro do app e a voz `.plate-type` (Archivo larga, 118%) ficaram sem mudança de propósito e não fazem parte deste mundo. Onde a página inicial reaproveita peças do app (Button e LinkButton, Segmented, Textarea, a BarbellView dentro do celular desenhado, `.plate-type` nos números da demonstração de dieta), elas aparecem aqui marcadas como incumbentes.",
+    "keyCharacteristics": [
+      "Cor de anilha em campo inteiro, na ordem da carga: 10 verde, 15 amarelo, 20 azul, 25 vermelho.",
+      "Piso de borracha na primeira dobra, no cabeçalho e no rodapé; giz e papel nas seções de leitura.",
+      "Big Shoulders Display 900 em caixa alta para títulos, números e marca; Archivo para parágrafo, rótulo e botão.",
+      "Uma barra de verdade, desenhada de lado, que se carrega sozinha e responde ao −/+ com a calculadora do app.",
+      "O número da anilha moldado ao fundo de cada campo, um tom mais escuro que o campo.",
+      "Cromo na barra, nas travas e no trilho entre seções claras.",
+      "Plano: sem vidro, quase sem sombra; a profundidade vem das camadas de cor."
+    ],
+    "rules": [
+      {
+        "name": "A Regra do Campo Inteiro",
+        "body": "Cor de anilha numa superfície ocupa a seção de ponta a ponta. Fora dos campos, ela só aparece como peça de anilha: a anilha desenhada, a lasca ao lado do número, o marcador quadrado, o selo e, sobre a borracha, o amarelo da ação e da última linha do título.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Carga Crescente",
+        "body": "Os campos descem na ordem 10 verde, 15 amarelo, 20 azul, 25 vermelho: cada etapa pesa mais, até o fechamento vermelho. As seções de leitura (papel e giz) entram entre o 20 e o 25.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Tinta por Campo",
+        "body": "Branco no verde, no azul e no vermelho; iron no amarelo. O anel de foco acompanha: azul no claro, giz no escuro e nos campos verde, azul e vermelho, iron no amarelo.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Placa",
+        "body": "Big Shoulders só em títulos, números de destaque, abas de sistema e marca, sempre em 900 e em caixa alta; a unidade \"kg\" fica em caixa baixa. Parágrafo, rótulo e botão são Archivo.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra da Frase por Linha",
+        "body": "No h1, quem quebra a linha é o texto: cada frase num bloco sem quebra, para que a troca da fonte reserva pela de placa não mude a altura. Antes de mudar um tamanho de título, meça a frase mais longa a 360 px.",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Ç",
+        "body": "Título de várias linhas usa entrelinha 0,98 (`--display-leading`), não 0,9: a 0,9 o Ç de uma linha encostava no acento da linha de baixo (medido).",
+        "section": "typography"
+      },
+      {
+        "name": "A Regra do Celular Primeiro",
+        "body": "A ordem do DOM é a do celular. O desktop reorganiza com áreas de grade, nunca com outra ordem no HTML.",
+        "section": "layout"
+      },
+      {
+        "name": "A Regra do Piso Plano",
+        "body": "Seção não tem sombra nem degradê. Só a folha e o objeto que pousam num campo ganham sombra; entre duas seções claras vai o trilho.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Faça de cada seção de destaque um campo inteiro de anilha, na ordem 10, 15, 20, 25, com o número moldado no tom Molde.",
+      "Use branco no verde (4,77:1), no azul (6,8:1) e no vermelho (5,2:1) e iron no amarelo (10,2:1), todos medidos; o anel de foco segue a superfície.",
+      "Desenhe toda barra com a calculadora real (`platesFor`) e rotule todo dado de exemplo (\"Exemplo\", \"Dados ilustrativos\").",
+      "Mantenha uma ação cheia por região: amarela sobre a borracha, branca nos campos; a alternativa é o contorno.",
+      "Meça a frase mais longa a 360 px antes de mudar um tamanho de título; use 0,98 de entrelinha em título de várias linhas.",
+      "Dê pelo menos 44 px a todo alvo de toque e 56 px às ações cheias.",
+      "Respeite o movimento reduzido: tudo assentado, nada desliza.",
+      "Separe seções claras vizinhas com o trilho cromado."
+    ],
+    "donts": [
+      "Não use cor de anilha como filete decorativo, degradê ou palavra destacada no meio de uma frase; a cor é campo ou peça de anilha.",
+      "Não pinte número de azul, verde ou vermelho sobre a borracha; a cor vai na lasca ao lado do número.",
+      "Não faça botão vermelho: vermelho é anilha, marca e fechamento.",
+      "Não monte grade de cartões com ícone; lista leva o marcador quadrado de anilha.",
+      "Não use a Big Shoulders em parágrafo, rótulo ou botão, nem em peso abaixo de 900.",
+      "Não ponha vidro, desfoque ou sombra em seção; o cabeçalho é sólido.",
+      "Não volte à página creme com detalhes vermelhos miúdos e mocks de planilha, nem ao herói escuro com neon e foto de atleta.",
+      "Não leve este mundo para as telas do app (BarbellView, `--color-iron`, `.plate-type`) antes da fase 2."
+    ]
+  }
+}
