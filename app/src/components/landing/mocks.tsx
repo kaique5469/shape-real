@@ -40,7 +40,7 @@ export function SessionPhone() {
             <span className="flex items-center gap-1.5 text-xs text-chalk/70">
               <Timer className="size-4" aria-hidden /> Descanso
             </span>
-            <span className="num plate-type text-2xl">1:24</span>
+            <span className="num display-type text-[1.75rem]">1:24</span>
           </div>
           <BarbellView totalKg={52.5} />
         </div>
@@ -62,8 +62,8 @@ export function EvolutionMock() {
           <p className="font-bold">Supino reto com barra</p>
           <p className="text-sm text-steel">1RM estimado por treino</p>
         </div>
-        <p className="num plate-type text-2xl">
-          +11,4<span className="text-base"> kg</span>
+        <p className="num display-type text-[2rem]">
+          +11,4<span className="text-base normal-case"> kg</span>
         </p>
       </div>
       <div className="mt-3">
@@ -131,6 +131,7 @@ export function CoachMock() {
           </li>
         ))}
       </ul>
+      <p className="border-t border-white/10 px-4 py-2.5 text-xs text-chalk/70">Dados ilustrativos</p>
     </div>
   );
 }

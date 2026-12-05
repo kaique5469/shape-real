@@ -65,8 +65,8 @@ describe("R4-14 (a): títulos honestos na página inicial", () => {
     for (const f of arquivos(join(SRC, "app/(site)"))) expect(readFileSync(f, "utf8"), f).not.toMatch(/viva|seguros?|carga certa/);
   });
 
-  it("o título final cabe em 3 linhas a 360 px: 1,75rem no celular, 3rem do sm para cima", () => {
-    expect(landing).toContain('<h2 className="plate-type mx-auto max-w-3xl text-[1.75rem] leading-tight text-balance sm:text-[3rem]">O próximo treino já começa com a carga da última vez.</h2>');
+  it("o título final cabe em 3 linhas a 360 px: fonte de placa a 2,25rem no celular (redesenho de 05/12; MEDIDO: a linha mais longa tem 302 px dos 328)", () => {
+    expect(landing).toContain('<h2 className="display-type mx-auto max-w-4xl text-[2.25rem] text-balance [--display-leading:0.98] sm:text-[4rem] lg:text-[5rem]">O próximo treino já começa com a carga da última vez.</h2>');
   });
 
   it("a nota do RM-17 (resumo do FAQ com 44 px) continua", () => {

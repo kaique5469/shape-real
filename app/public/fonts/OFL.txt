@@ -100,3 +100,8 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+big-shoulders-ptbr-v1.woff2: Big Shoulders Display (eixo wght 700-900, só os caracteres latinos usados em pt-BR),
+instanciada e recortada a partir de big-shoulders-display-latin-wght-normal.woff2 do
+@fontsource-variable/big-shoulders-display 5.3.0. Copyright 2019 The Big Shoulders Project Authors
+(https://github.com/xotypeco/big_shoulders). Licenciada sob a SIL Open Font License, Version 1.1 (texto acima).

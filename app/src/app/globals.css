@@ -31,6 +31,21 @@
 }
 
 /*
+ * Big Shoulders Display (redesenho de 05/12, "código das anilhas"): a voz dos números moldados nas anilhas, condensada e
+ * pesada. Só títulos, números de destaque e a marca (.display-type). Recorte com o peso 700–900 e os mesmos caracteres
+ * da latin da Archivo (20,5 KB, @fontsource-variable/big-shoulders-display 5.3.0); o que ficar fora cai na Archivo.
+ * Sem preload. Arquivo com versão no nome (-v1): ao trocar a fonte, troque o nome (o service worker guarda pelo CSS).
+ */
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700 900;
+  src: url("/fonts/big-shoulders-ptbr-v1.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+/*
  * Shape Real — sistema visual
  * Mundo: a ficha de treino de papel das academias brasileiras (grade, colunas
  * séries × reps × carga, carga antiga riscada a lápis) + o código de cores das
@@ -44,6 +59,7 @@
 
 @theme {
   --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Big Shoulders Display", "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-chalk: #f1f2ee;
   --color-chalk-2: #e7e9e3;
@@ -222,6 +238,33 @@ a {
   font-stretch: 118%;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+/*
+ * Voz das anilhas (redesenho de 05/12): os números e letras moldados na borracha. Condensada, pesada e em caixa alta;
+ * quem quebra as linhas é o texto (cada frase em seu bloco), então a troca da fonte reserva não muda a altura.
+ */
+.display-type {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: normal;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  /* Títulos de várias linhas sobem para 0,98 (--display-leading): a 0,9 o Ç de uma linha encosta no acento da de baixo. */
+  line-height: var(--display-leading, 0.9);
+  font-variant-numeric: lining-nums;
+}
+/* Campo amarelo (anilha de 15): o anel de foco azul vira iron (o azul sobre o amarelo fica abaixo de 3:1 em telas ruins). */
+[data-surface="amarelo"] :focus-visible {
+  outline-color: var(--color-iron);
+}
+/* A anilha nova desliza para a manga vinda de fora (--de: -1 à esquerda, 1 à direita) e assenta. */
+@keyframes anilha-entra {
+  from { transform: translateX(calc(var(--de, 1) * 44px)); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.anilha-nova {
+  animation: anilha-entra 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-box: fill-box;
 }
 /* Cabeçalho de coluna da ficha. */
 .col-head {

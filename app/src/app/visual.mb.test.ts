@@ -19,11 +19,14 @@ const css = cssBruto.replace(/\/\*[\s\S]*?\*\//g, "");
 const PUBLIC = (nome: string) => fileURLToPath(new URL(`../../public/fonts/${nome}`, import.meta.url));
 
 /** Blocos @font-face na ordem do arquivo, com os descritores. */
-const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
+const todasAsFaces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map((m) => {
   const d: Record<string, string> = {};
   for (const [, k, v] of m[1]!.matchAll(/([\w-]+)\s*:\s*([^;]+);/g)) d[k!] = v!.trim();
   return d;
 });
+/** As faces do texto (--font-sans). A de títulos (Big Shoulders, redesenho de 05/12) tem o próprio bloco de testes. */
+const faces = todasAsFaces.filter((f) => f["font-family"] === '"Archivo Variable"');
+const facesTitulo = todasAsFaces.filter((f) => f["font-family"] === '"Big Shoulders Display"');
 
 /** Faixas "U+XXXX" e "U+XXXX-YYYY" de um unicode-range. */
 function pontos(range: string): Set<number> {
@@ -173,6 +176,31 @@ describe("RM-24 · fonte instanciada", () => {
     const daExt = /archivo-latin-ext-wdth-normal[\s\S]*?unicode-range:\s*([^;]+);/.exec(fontsource)![1]!;
     expect(pontos(faces[0]!["unicode-range"]!)).toEqual(pontos(daExt));
     expect(ext.pontos.has("Ł".codePointAt(0)!)).toBe(true);
+  });
+});
+
+describe("Redesenho de 05/12 · fonte de títulos (Big Shoulders Display)", () => {
+  const titulo = woff2(PUBLIC("big-shoulders-ptbr-v1.woff2"));
+
+  it("uma face só, swap, peso 700–900, e no --font-display (nunca no --font-sans)", () => {
+    expect(facesTitulo).toHaveLength(1);
+    expect(facesTitulo[0]!.src).toBe('url("/fonts/big-shoulders-ptbr-v1.woff2") format("woff2")');
+    expect(facesTitulo[0]!["font-display"]).toBe("swap");
+    expect(facesTitulo[0]!["font-weight"]).toBe("700 900");
+    expect(css).toContain('--font-display: "Big Shoulders Display"');
+    expect(css).not.toMatch(/--font-sans:[^;]*Big Shoulders/);
+  });
+
+  it("arquivo com no máximo 24 KB, eixo de peso 700–900 e a licença OFL anotada", () => {
+    expect(statSync(PUBLIC("big-shoulders-ptbr-v1.woff2")).size).toBeLessThanOrEqual(24 * 1024);
+    expect(titulo.eixos).toEqual({ wght: [700, 900] });
+    expect(readFileSync(PUBLIC("OFL.txt"), "utf8")).toContain("The Big Shoulders Project Authors");
+  });
+
+  it("nenhum caractere prometido no unicode-range sem desenho; Ã, Ç, É, Ó e o · do logotipo estão lá", () => {
+    const declarado = pontos(facesTitulo[0]!["unicode-range"]!);
+    expect([...declarado].filter((c) => !titulo.pontos.has(c))).toEqual([]);
+    for (const ch of ["Ã", "Ç", "É", "Ó", "Á", "Ú", "·", "×", "−"]) expect(titulo.pontos.has(ch.codePointAt(0)!), ch).toBe(true);
   });
 });
 

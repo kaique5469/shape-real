@@ -21,18 +21,18 @@ export function SystemPicker() {
             aria-selected={x.id === id}
             onClick={() => setId(x.id)}
             className={cx(
-              "plate-type -mb-px shrink-0 rounded-t-[8px] border px-4 py-2.5 text-[0.95rem] transition-colors",
-              x.id === id ? "border-rule-strong border-b-paper bg-paper text-iron" : "border-transparent text-steel hover:text-iron",
+              "display-type -mb-px min-h-11 shrink-0 rounded-t-[8px] px-4 py-2.5 text-[1.3rem] transition-colors",
+              x.id === id ? "bg-paper text-iron" : "text-white hover:bg-white/10",
             )}
           >
             {x.short}
           </button>
         ))}
       </div>
-      <div className="rounded-b-[10px] rounded-tr-[10px] border border-rule-strong bg-paper p-5 sm:p-7">
+      <div className="rounded-b-[10px] rounded-tr-[10px] bg-paper p-5 text-iron shadow-[0_18px_40px_-24px_rgb(0_0_0/0.55)] sm:p-7">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_1.2fr]">
           <div>
-            <h3 className="plate-type text-2xl">{s.name}</h3>
+            <h3 className="display-type text-[2.25rem]">{s.name}</h3>
             <p className="mt-2 text-[0.9375rem] text-steel">{s.description}</p>
             <p className="mt-3 text-[0.9375rem]">
               <span className="font-semibold">Para quem:</span> {s.bestFor}
@@ -46,7 +46,7 @@ export function SystemPicker() {
                     <span className="block text-[0.6875rem] font-semibold uppercase text-steel">{w}</span>
                     <span
                       className={cx(
-                        "plate-type mt-1 grid h-11 place-items-center rounded text-[0.8rem] leading-none",
+                        "display-type mt-1 grid h-11 place-items-center rounded text-[1rem] leading-none",
                         rest ? "border border-dashed border-rule-strong text-pencil" : "bg-iron text-chalk",
                       )}
                     >
@@ -56,14 +56,14 @@ export function SystemPicker() {
                 );
               })}
             </ol>
-            <LinkButton href="/entrar?modo=criar" className="mt-6" onClick={() => track("landing_cta_clicked", { where: "systems", porta: "solo", system: s.id })}>
-              Montar minha ficha {s.short}
+            <LinkButton href="/entrar?modo=criar" variant="secondary" className="mt-6" onClick={() => track("landing_cta_clicked", { where: "systems", porta: "solo", system: s.id })}>
+              Montar uma ficha {s.short}
             </LinkButton>
           </div>
           <ul className="ruled self-start rounded-[8px] border border-rule">
             {s.templates.map((t) => (
               <li key={t.key} className="flex items-baseline gap-4 px-4 py-3">
-                <span className="plate-type w-14 shrink-0 text-lg text-plate-red">{t.key}</span>
+                <span className="display-type w-14 shrink-0 text-[1.75rem] text-plate-green">{t.key}</span>
                 <span className="min-w-0">
                   <span className="block font-semibold">{t.title}</span>
                   <span className="block text-sm text-steel">{t.focus.map((g) => GROUP_LABEL[g]).join(" · ")}</span>

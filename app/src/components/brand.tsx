@@ -1,14 +1,19 @@
 import { PLATES, platesFor, type Plate } from "@/lib/domain/plates";
 import { cx } from "@/lib/cx";
 
-/** Marca: anilha de 25 kg vista de frente + logotipo largo. */
+/**
+ * Marca (redesenho de 05/12): a ponta de uma barra carregada, vista de lado — anilhas de 25, 20 e 15 kg na manga, no
+ * código de cores de competição, e a presilha. Funciona sobre o claro e sobre o escuro (a manga é cromada).
+ */
 export function PlateMark({ className, color = "var(--color-brand)" }: { className?: string; color?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <circle cx="16" cy="16" r="15" fill={color} />
-      <circle cx="16" cy="16" r="10.5" fill="none" stroke="rgb(0 0 0 / .18)" strokeWidth="1.2" />
-      <circle cx="16" cy="16" r="4.2" fill="var(--color-chalk)" />
-      <circle cx="16" cy="16" r="4.2" fill="none" stroke="rgb(0 0 0 / .25)" strokeWidth="1" />
+      <rect x="0" y="14.25" width="31" height="3.5" rx="1" fill="var(--plate-chrome)" />
+      <rect x="4" y="11" width="2.5" height="10" rx="0.8" fill="#6b7179" />
+      <rect x="7.5" y="2" width="5.5" height="28" rx="1.4" fill={color} />
+      <rect x="14" y="2" width="5.5" height="28" rx="1.4" fill="var(--plate-blue)" />
+      <rect x="20.5" y="3.5" width="5" height="25" rx="1.4" fill="var(--plate-yellow)" />
+      <rect x="26.5" y="11.5" width="2.5" height="9" rx="0.8" fill="#6b7179" />
     </svg>
   );
 }
@@ -22,7 +27,7 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
     <span data-brand className={cx("inline-flex items-center gap-2", className)}>
       <PlateMark className="size-7 shrink-0" />
       {!compact && (
-        <span className="plate-type text-[1.05rem] leading-none tracking-[-0.01em]">
+        <span className="display-type text-[1.45rem] leading-none tracking-[0.01em]">
           SHAPE<span className="text-brand">·</span>REAL
         </span>
       )}

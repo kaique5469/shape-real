@@ -12,3 +12,7 @@ playwright-report/
 
 # arquivos temporários de auditoria/revisão
 src/lib/domain/zz-*.test.ts
+
+# impeccable: capturas da revisão de acabamento (evidência local, refeita a cada rodada)
+/.impeccable/review/
+/.impeccable/config.local.json
