@@ -2664,3 +2664,27 @@ livres permitidas (não usadas: a barra desenhada fez o papel); marca = só o no
   acesso da Vercel (a produção não); as duas causas não foram separadas.
 - Rollback: promover de volta o deployment da 233719a (dpl_9xUxUveeN5opxG1U4P3zjTnrHvuY). Nenhum dado, link ou
   armazenamento mudou.
+
+Publicação e conferência do release ac07b38 (06/12, MEDIDO no endereço público; medição de uso respondida ou abortada
+na máquina, nada chegou ao PostHog: zero eventos no dia, conferido no próprio PostHog):
+- Antes de publicar, a produção estava fora do ar: o endereço público respondia 402 "DEPLOYMENT_DISABLED" (saldo em
+  atraso na conta da Vercel), e a criação de deployment também era recusada. Visto às 14:05 UTC de 06/12; às ~21:30 UTC
+  de 05/12 ainda respondia 200. Voltou depois que o dono quitou a fatura; publicado às 16:39 UTC
+  (dpl_98naPLZrC4kLMAdyZ4Lx9e8SAcPr). Custo fixo visto na cobrança: Pro (US$ 20/mês) + um assento extra de equipe
+  (US$ 20/mês); uso ~US$ 0,25/dia. Lição: cartão válido na Vercel é dependência de produção; sem ele, o app inteiro cai.
+- `/api/versao` = `{"sha":"ac07b38",…}`, `cache-control: no-store`. `sw.js` com o mesmo sha256 do commit (cd315535…),
+  `VERSION = "v5"`. Rodapé da Conta: "Versão ac07b38 · 06/12 · links v1".
+- Página inicial (landing-live.js, 16/16): h1, barra com 102,5 kg (25 + 15 + 1,25) e 105 kg no "+"; sem rolagem lateral
+  a 360; ação principal a 613 px e "Treino sozinho" a 729 px (primeira tela de 740); og:image 200, image/png, 23 KB;
+  os três botões do topo mandam `landing_cta_clicked` com where "hero" e a porta certa (personal, criar_painel, solo);
+  nenhum endereço nos eventos com busca fora de utm_* nem "#"; 0 erros de página.
+- Roteiros das rodadas anteriores: tester3 7/7, questionario 27/27, beta-kit 9/9, beta 9/9, tester 10/10, tester2 7/7,
+  pwa 4/4, leitor-de-tela 18/18, restaurar-dois-contextos 15/15, leitor nas telas novas 34/34, CORE 18/18 no cache do
+  SW, caronas 9/9 (35 /ingest lidos aqui, nenhum termo proibido). PostHog inicia ~3,1 s depois do load.
+- `r4.js` ao vivo: 15 cenários, 244/244 (o mesmo total da conferência da R4). Na primeira passada, 5 falhas do roteiro,
+  não do app: o sha esperado não foi passado (APP_BUILD; todo evento chegou com ac07b38) e três títulos lidos com
+  innerText, que devolve a caixa alta do CSS novo. Com APP_BUILD=ac07b38 e os títulos lidos do texto do HTML
+  (textContent, o que leitor de tela e busca leem), 244/244.
+- Achado para a fase 2: a barra do app (BarbellView, brand.tsx) anuncia o total com ponto para o leitor de tela
+  ("52.5 kg: barra de 20 kg e por lado 15 + 1,25"); deve ser "52,5 kg", como no resto.
+- Rollback: promover o dpl_9xUxUveeN5opxG1U4P3zjTnrHvuY (233719a).
