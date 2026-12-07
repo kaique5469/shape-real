@@ -1,5 +1,15 @@
 [
   {
+    "titulo": "Guia Completo de Déficit Calórico para Emagrecer",
+    "slug": "guia-deficit-calorico-para-emagrecer",
+    "url": "posts/2026-12-07-guia-deficit-calorico-para-emagrecer.html",
+    "categoria": "guia",
+    "emoji": "🔥",
+    "resumo": "Aprenda como calcular e aplicar o déficit calórico do jeito certo para perder gordura sem perder músculo. Guia prático e direto ao ponto.",
+    "tempo_leitura": 10,
+    "data": "2026-12-07"
+  },
+  {
     "titulo": "Creatina: Review Honesto Para Quem Quer Resultado",
     "slug": "review-creatina-vale-a-pena",
     "url": "posts/2026-12-02-review-creatina-vale-a-pena.html",
@@ -588,15 +598,5 @@
     "resumo": "Aprenda a calcular seu déficit calórico, montar treino de definição e aplicar estratégias de cutting sem perder massa muscular.",
     "tempo_leitura": 10,
     "data": "2026-07-20"
-  },
-  {
-    "titulo": "Creatina: Review Honesto Para Quem Quer Resultado",
-    "slug": "review-creatina-honesto-funciona-vale-a-pena",
-    "url": "posts/2026-07-15-review-creatina-honesto-funciona-vale-a-pena.html",
-    "categoria": "review",
-    "emoji": "💪",
-    "resumo": "Review completo e sem enrolação sobre creatina monohidratada: o que funciona, o que é mito, dose certa e para quem realmente vale comprar.",
-    "tempo_leitura": 7,
-    "data": "2026-07-15"
   }
 ]
