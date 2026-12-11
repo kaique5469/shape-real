@@ -96,7 +96,8 @@ export function PlacarDaDieta({ targets, sourceLine }: { targets: MacroTargets; 
       data-surface="dark"
       className="-mx-4 bg-borracha px-4 pb-5 pt-4 text-white sm:mx-0 sm:rounded-[10px] sm:px-6 sm:pt-5"
     >
-      <h2 id={id} className="col-head text-chalk/70">
+      {/* Título de verdade na voz da placa, não rótulo pequeno espaçado em cima do número (revisão final de 11/12). */}
+      <h2 id={id} className="plate-type text-[1.375rem] leading-none text-white">
         Metas do dia
       </h2>
       <dl>
@@ -257,7 +258,7 @@ function MealRead({ meal }: { meal: Meal }) {
   const id = useId();
   const t = sumItems(meal.items);
   return (
-    <section aria-labelledby={id} className="overflow-hidden rounded-[10px] border border-rule bg-paper">
+    <section aria-labelledby={id} className="overflow-hidden rounded-[10px] folha">
       {/* O horário é uma plaquinha de borracha à esquerda (como o número do exercício na sessão); sem horário, só o nome. */}
       <div className="flex items-center gap-3 border-b border-rule px-4 py-2.5">
         {meal.time ? (

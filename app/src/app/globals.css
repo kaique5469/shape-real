@@ -89,8 +89,8 @@
    * Igualdades com os primitivos e contrastes garantidos por src/lib/ui/tokens.test.ts.
    */
   --color-brand: #d3241c;          /* identidade: logo, letra do treino. Nunca indica estado nem ação. */
-  --color-record: #d3241c;         /* conquista: selo/faixa de recorde, SEMPRE com troféu + palavra. Hoje = brand, por decisão. */
-  --color-on-record: #ffffff;      /* 5,20:1 sobre record */
+  --color-record: #161616;         /* conquista: selo/faixa de recorde, SEMPRE com troféu + palavra. Borracha (11/12): o vermelho é o treino A. */
+  --color-on-record: #ffffff;      /* 18,1:1 sobre record */
   --color-danger: #a8160f;         /* destrutivo, erro e bloqueio de segurança: texto, ícone, borda. Nunca fundo sólido. 7,54:1 papel; 6,70:1 chalk */
   --color-danger-surface: #fcf2f1; /* danger sobre ela: 6,86:1 */
   --color-danger-line: #cb736f;    /* 3,38:1 papel; 3,07:1 sobre danger-surface */
@@ -98,9 +98,9 @@
   --color-warn-surface: #fdf5dc;   /* iron sobre ela: 16,79:1 */
   --color-warn-line: #f7ce50;      /* decorativa: o estado está no texto e no ícone */
   --color-warn-fill: #f3b905;      /* faixa sólida (BETA, fim do descanso, "Alterações não salvas"); texto e ícone iron: 10,24:1 */
-  --color-done: #12843f;           /* concluído: ✓ branco 4,77:1; ícone no papel 4,77:1 */
-  --color-done-ink: #0d6b32;       /* texto de confirmação: 6,63:1 */
-  --color-done-surface: #e3f0e8;   /* done-ink sobre ela: 5,65:1 */
+  --color-done: #12151a;           /* concluído = iron (11/12): o verde é o treino D. ✓ branco e ícone no papel bem acima de 4,5:1 */
+  --color-done-ink: #12151a;       /* texto de confirmação: iron */
+  --color-done-surface: #e7e9e3;   /* giz 2; done-ink sobre ela bem acima de 4,5:1 */
   --color-info-ink: #173ea6;       /* 9,23:1 papel; 8,54:1 sobre info-surface */
   --color-info-surface: #f4f6fd;
   --color-field: #858c96;          /* = pencil. Borda de Input/Select/Textarea/Stepper: 3,39:1 papel; 3,02:1 chalk */
@@ -254,6 +254,22 @@ a {
   .plate-type.num,
   .plate-type .num {
     text-transform: none;
+  }
+  /*
+   * Folha (fase 2, revisão final de 11/12): papel erguido sobre o giz, a "Folha sobre campo" do mundo, no lugar do cartão
+   * branco de borda cinza. A borda fica transparente para o hover/aberto (border-iron) continuar funcionando sem pular.
+   * Na impressão, sem sombra e com a borda de sempre.
+   */
+  .folha {
+    background-color: var(--color-paper);
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-lift);
+  }
+  @media print {
+    .folha {
+      box-shadow: none;
+      border-color: var(--color-rule);
+    }
   }
 }
 /*

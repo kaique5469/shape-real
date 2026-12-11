@@ -368,7 +368,7 @@ function ReceberRespostas({ raw, viaPaste, iosBrowser }: { raw: unknown; viaPast
   const pontos = etapa.t === "ja_registrado" || etapa.t === "apagadas" ? null : RECEBER_TEXTO.pontos(pontosParaVer(an, alvo?.liberacoes ?? [], hoje));
   const titulo = "plate-type text-[1.35rem] leading-tight break-words outline-none";
   const vaiPara = alvo ? (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-ficha)] border border-rule bg-paper py-1 pr-1 pl-4">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-[var(--radius-ficha)] folha py-1 pr-1 pl-4">
       <p className="min-w-0 break-words">
         {RECEBER_TEXTO.vaiPara} <strong>{alvo.name}</strong>
       </p>
@@ -767,7 +767,7 @@ function ReceberTreinos({
     </Beco>
   ) : done && result ? (
     <div className="space-y-5">
-      <div className="grid size-12 place-items-center rounded-full bg-plate-green text-white">
+      <div className="grid size-12 place-items-center rounded-full bg-done text-white">
         <Check className="size-6" aria-hidden />
       </div>
       <h1 className="plate-type text-[2rem] leading-[1.05]">{result.title}</h1>
@@ -792,7 +792,7 @@ function ReceberTreinos({
         <h1 className="plate-type mt-1 text-[2rem] leading-[1.05]">{preview.title}</h1>
         {preview.line ? <p className="mt-1.5 text-steel">{preview.line}</p> : null}
       </div>
-      <ul className="ruled rounded-[var(--radius-ficha)] border border-rule bg-paper text-[0.9375rem]">
+      <ul className="ruled rounded-[var(--radius-ficha)] folha text-[0.9375rem]">
         {mostrados.map((s, i) => (
           <li key={s.id} ref={novos > 0 && i === 0 ? primeiroNovo : undefined} tabIndex={novos > 0 && i === 0 ? -1 : undefined} className="flex items-center gap-3 px-4 py-2.5">
             <LetraDoTreino cor={corDaSessao(s, null)} letra={s.dayKey ?? "L"} tamanho="sm" className="h-9 min-w-8 text-[1.25rem]" />

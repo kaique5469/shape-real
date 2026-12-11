@@ -132,18 +132,20 @@ export function HistoryView({
               const state = delivery?.stateOf(s.id) ?? null;
               const text = state && delivery ? sessionDeliveryText(state, delivery.coachFirst) : null;
               return (
-                <li key={s.id} className="overflow-hidden rounded-[10px] border border-rule bg-paper">
+                <li key={s.id} className="overflow-hidden rounded-[10px] folha">
                   {/* R4-17: a linha toda fora da captura automática, com ou sem dor. Dentro do botão, a linha "Dor marcada…"
                       muda a forma do que é tocado (um toque nela ou no ícone dela só existe quando houve dor). */}
                   <button onClick={() => setOpen(isOpen ? null : s.id)} aria-expanded={isOpen} className="ph-no-capture flex w-full items-center gap-3 px-4 py-3 text-left">
                     <LetraDoTreino cor={corDaSessao(s, null)} letra={s.dayKey ?? "L"} tamanho="sm" className="h-10 min-w-9 text-[1.375rem]" />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-bold">{s.dayTitle?.trim() || (s.dayKey ? `Treino ${s.dayKey}` : "Treino livre")}</span>
+                      <span className="block font-bold leading-snug text-pretty">{s.dayTitle?.trim() || (s.dayKey ? `Treino ${s.dayKey}` : "Treino livre")}</span>
                       <span className="num block text-xs text-steel">
                         {new Date(s.startedAt).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" })}
                         {minutes ? ` · ${minutes}` : ""}
                         {series ? ` · ${series}` : ""} · {fmtNum(volumeDaSessao(s), 0)} kg
                         {s.feeling ? ` · ${FEELING[s.feeling]}` : ""}
+                        {/* Recorde na linha de baixo (revisão final de 11/12): o título fica com a largura toda e quebra em vez de cortar. */}
+                        {s.prs.length ? <RecordMark count={s.prs.length} compact className="ml-1.5 align-[-0.2em]" /> : null}
                       </span>
                       {/* Dor marcada (R3-7): texto com ícone, dentro do botão (entra no nome acessível da linha). */}
                       {pains ? (
@@ -161,8 +163,7 @@ export function HistoryView({
                         </DeliveryLine>
                       ) : null}
                     </span>
-                    {s.prs.length ? <RecordMark count={s.prs.length} compact className="shrink-0" /> : null}
-                    <ChevronDown className={cx("size-5 text-steel transition-transform", isOpen && "rotate-180")} aria-hidden />
+                    <ChevronDown className={cx("size-5 shrink-0 text-steel transition-transform", isOpen && "rotate-180")} aria-hidden />
                   </button>
                   {isOpen ? (
                     <div className="border-t border-rule">

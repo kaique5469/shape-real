@@ -211,7 +211,7 @@ export function ProgramList({ ownerId, hrefFicha, newHref, canExport, student }:
           const VIcon = vIcon ? VALIDITY_ICON[vIcon] : null;
           const count = p.days.reduce((n, d) => n + d.exercises.length, 0);
           return (
-            <li key={p.id} className="rounded-[10px] border border-rule bg-paper">
+            <li key={p.id} className="rounded-[10px] folha">
               <Link href={hrefFicha(p.id)} className="block px-4 pb-2 pt-3.5">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="plate-type min-w-0 break-words text-[1.6rem] leading-[0.98]">{p.name}</span>

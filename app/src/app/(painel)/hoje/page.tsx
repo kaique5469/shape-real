@@ -217,15 +217,16 @@ function Hoje() {
 
   return (
     <div className="space-y-6">
+      {/* Sem sobretítulo: o título primeiro, a data embaixo (revisão final de 11/12). */}
       <header>
-        <p className="text-sm font-semibold text-steel first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="plate-type mt-1 text-[2.5rem] leading-[0.98] text-balance sm:text-[3.25rem]">
+        <h1 className="plate-type text-[2.5rem] leading-[0.98] text-balance sm:text-[3.25rem]">
           {hello}, {first}.
         </h1>
+        <p className="mt-1.5 text-sm font-semibold text-steel first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
       </header>
 
-      {/* Computador (fase 2, 11/12): duas colunas, o treino à esquerda e a semana à direita. A ordem do HTML é a do
-          celular: a coluna da direita começa na semana, que no celular já vem depois de tudo o que fica à esquerda. */}
+      {/* Computador (fase 2, 11/12): duas colunas. À esquerda, o treino e logo embaixo a semana (a barra que recebe a anilha
+          do treino de hoje); à direita, recordes, dieta e o último treino. A ordem do HTML é a do celular. */}
       <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
       <div className="min-w-0 space-y-6">
 
@@ -263,7 +264,7 @@ function Hoje() {
       {/* R3-8: treino já registrado hoje. O dia está fechado: o próximo aparece só como secundário (recolhido), sem
           empurrar outro treino e sem "Continuar" (a sessão já está salva; abrir /sessao de novo criaria outra). */}
       {hojeReg ? (
-        <section aria-labelledby="treino-hoje" data-hoje="registrado" className="space-y-3 rounded-[8px] border border-rule bg-paper p-4">
+        <section aria-labelledby="treino-hoje" data-hoje="registrado" className="space-y-3 rounded-[8px] folha p-4">
           <div>
             {/* "Treino B registrado hoje · 1 de 24 séries" (a completude só com plannedSets, R3-4). */}
             <h2 id="treino-hoje" className="flex items-start gap-2 text-[1.0625rem] font-bold leading-snug">
@@ -450,7 +451,7 @@ function Hoje() {
         // Sem pendentes (logo depois do envio), a faixa some mas o mesmo nó continua montado ("contents", sem caixa
         // nem nome de região), para o diálogo do envio não fechar sozinho.
         // R3-3: banner forte só para "para enviar" (nenhum toque). Copiado ou envio iniciado não entra aqui.
-        <section aria-label={pending.length ? "Treinos para enviar" : undefined} className={pending.length ? "flex flex-col gap-3 rounded-[8px] border border-rule bg-paper p-4 sm:flex-row sm:items-center sm:justify-between" : "contents"}>
+        <section aria-label={pending.length ? "Treinos para enviar" : undefined} className={pending.length ? "flex flex-col gap-3 rounded-[8px] folha p-4 sm:flex-row sm:items-center sm:justify-between" : "contents"}>
           {pending.length ? (
             <div className="min-w-0">
               <h2 className="text-[0.9375rem] font-bold">{pending.length === 1 ? "1 treino ainda não enviado" : `${pending.length} treinos ainda não enviados`}</h2>
@@ -472,7 +473,7 @@ function Hoje() {
 
       {/* R3-3: copiados sem "Já enviei". Linha discreta, nunca cobrança: a pessoa declara, copia de novo ou dispensa. */}
       {lembrete ? (
-        <section aria-label="Treinos copiados" className="space-y-2 rounded-[8px] border border-rule bg-paper px-4 py-3">
+        <section aria-label="Treinos copiados" className="space-y-2 rounded-[8px] folha px-4 py-3">
           <DeliveryLine icon="copia" className="text-[0.9375rem]">
             {lembrete.texto}
           </DeliveryLine>
@@ -515,7 +516,7 @@ function Hoje() {
 
       {/* Quem acompanha: nome, CREF e o WhatsApp do personal. Fica abaixo do próximo treino, que segue sem rolar. */}
       {contact ? (
-        <section aria-label="Seu personal" className={cx("flex flex-col gap-3 rounded-[8px] border border-rule bg-paper p-4 sm:flex-row sm:items-center sm:justify-between", recado && "sm:flex-wrap")}>
+        <section aria-label="Seu personal" className={cx("flex flex-col gap-3 rounded-[8px] folha p-4 sm:flex-row sm:items-center sm:justify-between", recado && "sm:flex-wrap")}>
           <p className={cx("min-w-0 text-[0.9375rem] leading-snug", recado && "sm:flex-1")}>
             {contact.name ? (
               <>
@@ -564,15 +565,13 @@ function Hoje() {
           cola aqui (com ficha ainda não recebida, o "Colar aqui" já está no estado vazio, lá em cima). */}
       {program && user!.remoteCoach && !returnTo ? <ColarLink className="-mt-3" /> : null}
 
-      </div>
-      <div className="min-w-0 space-y-6">
       {/* Semana: com meta, "N de M" no lugar do volume; sem meta, o card de sempre. Nunca vermelho, nunca cobrança. */}
       <section
         ref={backInCard ? undefined : proximoRef}
         tabIndex={backInCard ? undefined : -1}
         aria-label={week.goal ? undefined : "Sua semana"}
         aria-labelledby={week.goal ? "sua-semana" : undefined}
-        className="rounded-[10px] border border-rule bg-paper p-4"
+        className="rounded-[10px] folha p-4"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
           {week.goal ? (
@@ -608,7 +607,7 @@ function Hoje() {
                 {feito ? (
                   <LetraDoTreino cor={feito.cor} letra={feito.letra} tamanho="sm" className="mt-1.5 h-10 w-full text-[1.375rem]" />
                 ) : (
-                  <span className={cx("mt-1.5 grid h-10 place-items-center rounded-[4px]", i === today ? "border-2 border-iron" : "border border-dashed border-rule-strong")} />
+                  <span className={cx("mt-1.5 grid h-10 place-items-center rounded-[4px] bg-chalk", i === today && "ring-2 ring-inset ring-iron")} />
                 )}
                 {/* R3-20 (correção da revisão): o estado em texto para o leitor de tela (aria-label num <span> sem papel
                     não é lido de forma confiável); o dia já está escrito logo acima. */}
@@ -653,6 +652,8 @@ function Hoje() {
         </dl>
       </section>
 
+      </div>
+      <div className="min-w-0 space-y-6">
       <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-1">
         <Panel
           title="Recordes recentes"
@@ -704,7 +705,7 @@ function Hoje() {
       </div>
 
       {data.sessions.length ? (
-        <Link href="/historico" className="flex items-center gap-3 rounded-[10px] border border-rule bg-paper px-4 py-3 text-[0.9375rem] font-semibold transition-colors duration-150 hover:border-iron">
+        <Link href="/historico" className="flex items-center gap-3 rounded-[10px] folha px-4 py-3 text-[0.9375rem] font-semibold transition-colors duration-150 hover:border-iron">
           <LetraDoTreino cor={corDaSessao(data.sessions[0]!, program)} letra={data.sessions[0]!.dayKey ?? "L"} tamanho="sm" />
           <span className="min-w-0 flex-1">
             Último treino: {data.sessions[0]!.dayKey ? `Treino ${data.sessions[0]!.dayKey}` : "treino livre"} · {relativeDay(data.sessions[0]!.startedAt)}

@@ -1,5 +1,6 @@
 import type { Food } from "@/lib/domain/foods";
 import { dorRecente, sessionsThisWeek, weeklyGoal } from "@/lib/domain/attention-base";
+import { weekStart } from "@/lib/domain/ids";
 import { completude, parciaisNaSemana } from "@/lib/domain/completude";
 import type {
   BodyMetric,
@@ -130,6 +131,18 @@ export function summarizeStudent(
     weightDelta28d: latest && older?.weightKg && older !== withWeight[0] ? Math.round((latest - older.weightKg) * 10) / 10 : null,
     // Calculados aqui, com os dados já carregados: /alunos não busca treinos e ficha de cada aluno de novo.
     sessionsWeek: sessionsThisWeek(sessions.map((s) => s.startedAt), now),
+    // Fase 2 do redesenho (11/12): as letras da semana, na ordem em que foram feitas, para /alunos mostrar as mesmas
+    // plaquinhas que o aluno vê no Hoje. Posição na ficha ativa quando o treino é dela; senão, null (a tela usa a letra).
+    treinosSemana: (() => {
+      const semana = weekStart(now.toISOString());
+      return [...sessions]
+        .filter((s) => weekStart(s.startedAt) === semana)
+        .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+        .map((s) => {
+          const i = active && s.programId === active.id && s.dayKey ? active.days.findIndex((d) => d.key === s.dayKey) : -1;
+          return { dayKey: s.dayKey ?? null, posicao: i >= 0 ? i : null };
+        });
+    })(),
     weeklyGoal: weeklyGoal(active?.daysPerWeek, profile.daysPerWeek),
     partialWeek: parciaisNaSemana(sessions, now),
     // Rodada 4 (R4-12): o último treino recebido foi parcial (desempate na lista, nunca motivo de "Chamar") e a dor

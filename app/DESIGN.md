@@ -341,15 +341,15 @@ Saturação total do código de competição sobre borracha preta e giz: cada co
 - **Molde 10, 15, 20 e 25** (#0e7136, #e2ab00, #1a45b8, #bd1f18): o número moldado ao fundo de cada campo, um tom abaixo da cor do campo. Com texto branco, onde o número passa por baixo o contraste só sobe; no amarelo, iron sobre o Molde 15 ainda dá 8,8:1 (calculado).
 
 ### Neutral
-- **Borracha** (#161616): o piso preto neutro, sem o azul do iron. Na página inicial: primeira dobra, cabeçalho, rodapé e o cartão do plano em destaque. No app: a moldura (menu lateral, cabeçalho e menu de baixo do celular), o cabeçalho da Sessão, o placar da Dieta, o trilho das abas de seção e as plaquinhas (inicial do aluno, horário da refeição, número do exercício).
-- **Iron** (#12151a): a tinta. Texto sobre giz, papel, branco e amarelo; casas dos dias de treino na folha do seletor. É o token incumbente do app, com o valor de sempre.
+- **Borracha** (#161616): o piso preto neutro, sem o azul do iron. Na página inicial: primeira dobra, cabeçalho, rodapé e o cartão do plano em destaque. No app: a moldura (menu lateral, cabeçalho e menu de baixo do celular), o cabeçalho da Sessão, o placar da Dieta, o trilho das abas de seção, as plaquinhas (horário da refeição, número do exercício na Sessão), o círculo da inicial do aluno e, desde a revisão final de 11/12, o selo de recorde (sempre com troféu + palavra; o vermelho é o treino A).
+- **Iron** (#12151a): a tinta. Texto sobre giz, papel, branco e amarelo; casas dos dias de treino na folha do seletor. É o token incumbente do app, com o valor de sempre. Desde 11/12 é também a cor de "feito" (`done`): série marcada, exercício concluído, aviso de confirmação, ✓ do relatório. O verde é o treino D.
 - **Iron 2** (#232830): o painel escuro do mock do personal, sobre o campo azul.
 - **Giz** (#f1f2ee): fundo das seções Dieta e Perguntas frequentes. Sobre a borracha, é o texto secundário em opacidades fixas: 85% no parágrafo, 75% em rótulos de dado, 70% em letra miúda, 60% em separadores.
-- **Papel** (#ffffff): seções Evolução e Planos, a folha do seletor, os cartões claros.
+- **Papel** (#ffffff): seções Evolução e Planos, a folha do seletor e, no app, as folhas (`.folha`: papel erguido sobre o giz com a sombra Objeto erguido, sem borda cinza).
 - **Branco** (#ffffff): texto e ação cheia sobre verde, azul e vermelho, e os anéis translúcidos sobre escuro e campos (70% no contorno da ação alternativa, 35% no controle quieto, 10% no hover e nas divisórias).
 - **Aço** (#535b67): texto secundário no claro (6,1:1 sobre giz, calculado).
 - **Lápis** (#858c96): "Dados ilustrativos" no claro; folga na semana de exemplo.
-- **Pauta** (#d9dcd5) e **Pauta Forte** (#b8bcb4): linhas das listas pautadas (FAQ, folha do seletor) e borda dos cartões claros.
+- **Pauta** (#d9dcd5) e **Pauta Forte** (#b8bcb4): linhas das listas pautadas (FAQ, folha do seletor, linhas dentro das folhas do app), contorno das anilhas claras e das casas vazias. Não é borda de cartão no app.
 
 ### Named Rules
 **A Regra do Campo Inteiro.** Cor de anilha numa superfície ocupa a seção de ponta a ponta. Fora dos campos, ela só aparece como peça de anilha: a anilha desenhada, a lasca ao lado do número, o marcador quadrado, o selo e, sobre a borracha, o amarelo da ação e da última linha do título.
@@ -360,7 +360,7 @@ Saturação total do código de competição sobre borracha preta e giz: cada co
 
 **A Regra do Código dos Treinos.** No app, a letra do treino é a anilha da sua posição na ficha, em ordem de carga: A 25 vermelho, B 20 azul, C 15 amarelo, D 10 verde, E 5 branco, F 1,25 cromado, e recomeça no G. A mesma letra tem a mesma cor em toda tela (Hoje, Sessão, Fichas, Histórico, link do aluno) e no campo inteiro do próximo treino. Treino livre e treino sem ficha ficam cromados. A fonte é `src/lib/ui/cor-do-treino.ts`; a cor entra pelo estilo `var(--plate-*)`, nunca por classe `bg-plate-red` (a regra (a) de `color-usage.test.ts` continua valendo fora da anilha). Tinta: branco no vermelho, azul e verde; iron no amarelo, no branco e no cromado; o teste `cor-do-treino.test.ts` mede 4,5:1 ou mais em todas.
 
-**A Regra da Cor que Não Julga.** Cor de anilha diz qual treino, nunca se está bom ou ruim. Acima ou abaixo da meta, atrasado ou em dia: sinal, palavra e ícone, em iron e aço.
+**A Regra da Cor que Não Julga.** Cor de anilha diz qual treino, nunca se está bom ou ruim. Acima ou abaixo da meta, atrasado ou em dia, feito ou recorde: sinal, palavra e ícone, em iron, borracha e aço. Por isso "feito" é iron e o recorde é borracha com troféu (revisão final de 11/12). Ficam de fora, por serem outra coisa: o botão do WhatsApp (verde da marca dele), o vinho de erro e o azul dos links. O azul do link e o azul do treino B ainda dividem matiz: dívida anotada.
 
 ## Typography
 
@@ -490,7 +490,7 @@ A assinatura da primeira dobra: uma barra olímpica de lado que se carrega até 
 ### Moldura do app
 - Menu lateral (a partir de 1024 px, 15rem), cabeçalho e menu de baixo do celular em borracha sólida com `data-surface="dark"`; divisórias em branco a 10%.
 - Item ativo: pílula de Amarelo 15 com texto iron, 44 px de altura; os outros em giz a 80% (70% no menu de baixo), hover com fundo branco a 10%.
-- O conteúdo fica em giz; papel só nas folhas e cartões.
+- O conteúdo fica em giz; papel só nas folhas. Folha = papel com a sombra Objeto erguido (`--shadow-lift`), sem borda e sem filete cinza embaixo do título; as linhas pautadas ficam só entre as linhas de uma lista. Aberta ou em foco (exercício da Sessão), ganha borda iron.
 
 ### Campo do treino (Hoje)
 - O próximo treino é um campo inteiro na cor da anilha do dia, de ponta a ponta no celular e com cantos de 10 px a partir de 640 px, com a letra moldada atrás (no tom Molde, 12rem e 15rem a partir de 640 px, escondida do leitor de tela).
@@ -498,8 +498,11 @@ A assinatura da primeira dobra: uma barra olímpica de lado que se carrega até 
 - Avisos e a lista de exercícios vão em folhas de papel sobre o campo, com cantos de 6 px.
 
 ### Letra do treino e barra da semana
-- **Letra:** plaquinha na cor do treino com a letra em Big Shoulders, filete de brilho de 2 px no topo e um tom mais escuro de 2 px na base, por dentro; anel interno de 1 px em Pauta Forte nas claras (branco e cromado). Tamanhos de 32, 44 e 64 px de altura. Aparece em Fichas, Histórico, Sessão, link do aluno e na semana do Hoje.
-- **Barra da semana:** uma barra cromada de lado recebe uma anilha por treino feito, na cor do treino e com a altura da carga dela; as que faltam para a meta são casas tracejadas. A anilha de hoje desliza ao entrar (respeita o movimento reduzido). É desenho (`role="img"` com o texto da semana); os dias têm texto para o leitor de tela.
+- **Letra:** plaquinha chapada na cor do treino com a letra em Big Shoulders, sem brilho nem chanfro (o filete de brilho é do desenho da anilha, não da plaquinha); anel interno de 1 px em Pauta Forte nas claras (branco e cromado). Tamanhos de 28, 32, 44 e 64 px de altura. Aparece em Fichas, Histórico, Sessão, link do aluno, na semana do Hoje, no último treino do aluno e na lista de alunos do personal.
+- **Barra da semana:** uma barra cromada de lado recebe uma anilha por treino feito, na cor do treino e com a altura da carga dela; as que faltam para a meta são anilhas vazias (fundo giz e contorno cheio em Pauta Forte, nunca tracejado). A anilha de hoje desliza ao entrar (respeita o movimento reduzido). É desenho (`role="img"` com o texto da semana); os dias têm texto para o leitor de tela.
+- **Dias da semana (Hoje):** sete colunas com a sigla do dia; dia treinado mostra a plaquinha do treino feito, dia sem treino é uma casa de giz sem borda, e hoje ganha anel interno de 2 px em iron. A barra diz quantos; os dias dizem quando. Embaixo, os números da semana ("Treinos na semana 2 de 3 · 1 parcial", que a barra não mostra).
+- **Semana na lista do personal:** as mesmas plaquinhas, de 28 px, dos treinos recebidos na semana (na ordem em que foram feitos) e casas de giz para os que faltam até a meta: o personal vê as mesmas letras e cores que o aluno. A inicial do aluno fica num círculo de borracha, nunca numa plaquinha quadrada.
+- **Hoje no computador:** à esquerda, o campo do treino e logo embaixo a semana; à direita, recordes, dieta e o último treino.
 
 ### Placar
 - **Dieta:** borracha, de ponta a ponta no celular. Calorias em Numeral; uma barra de 10 px divide as calorias das metas entre proteína (Amarelo 15), carboidrato (Branco 5) e gordura (Cromo), na proporção de 4, 4 e 9 kcal por grama; embaixo, as três metas em gramas lado a lado, cada uma com o marcador quadrado da sua cor. A barra é desenho; os números ficam num `dl`.
@@ -508,7 +511,7 @@ A assinatura da primeira dobra: uma barra olímpica de lado que se carrega até 
 
 ### Abas de seção
 - Trilho de borracha com 4 px de respiro e cantos de 10 px; abas de 44 px em Big Shoulders a 1,125rem; a ativa é Amarelo 15 com texto iron (a mesma linguagem do menu), as outras em giz a 80% com hover branco a 10%.
-- Na página do aluno (personal), grade de 3 colunas no celular para as seis abas caberem sem arrastar; na Evolução, linha que rola para o lado. Escolhas de formulário (sexo, pose, frequência) continuam no Segmented incumbente.
+- No celular, grade: 3 colunas na página do aluno (personal), para as seis abas; 2 colunas na Evolução. Nada rola para o lado nem corta rótulo. A partir de 640 px, uma linha. Escolhas de formulário (sexo, pose, frequência) continuam no Segmented incumbente.
 
 ### Marca
 - PlateMark de 28 px e a palavra SHAPE·REAL em Wordmark, com o ponto em Vermelho 25 e o selo "beta" enquanto o app estiver em beta. A marca já é a mesma no app inteiro.

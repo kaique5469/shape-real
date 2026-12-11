@@ -231,7 +231,7 @@ export default function AbrirPage() {
               <Skeleton className="mt-1 h-8 w-11/12" />
               <Skeleton className="mt-1.5 h-8 w-2/3" />
             </div>
-            <div className="rounded-[var(--radius-ficha)] border border-rule bg-paper">
+            <div className="rounded-[var(--radius-ficha)] folha">
               {[0, 1, 2].map((i) => (
                 <div key={i} className={cx("flex items-start gap-3 px-4 py-3", i > 0 && "border-t border-rule")}>
                   <Skeleton className="mt-0.5 size-5 shrink-0" />
@@ -268,7 +268,7 @@ export default function AbrirPage() {
                 {studentFirst}, {packet.program ? "sua ficha chegou." : "sua dieta chegou."}
               </h1>
             </div>
-            <ul className="ruled rounded-[var(--radius-ficha)] border border-rule bg-paper">
+            <ul className="ruled rounded-[var(--radius-ficha)] folha">
               {packet.program ? (
                 <li className="flex items-start gap-3 px-4 py-3">
                   <ClipboardList className="mt-0.5 size-5 shrink-0" aria-hidden />
@@ -417,7 +417,7 @@ export default function AbrirPage() {
                 tirava "Salvar no meu celular" da primeira tela a 360×667 (e o Hoje mostra o recado de novo). Texto
                 digitado: `ph-no-capture`, nunca na medição. */}
             {packet.recado ? (
-              <p data-recado className="ph-no-capture rounded-[var(--radius-ficha)] border border-rule bg-paper px-4 py-3 text-[0.9375rem] leading-snug text-pretty text-iron [overflow-wrap:anywhere]">
+              <p data-recado className="ph-no-capture rounded-[var(--radius-ficha)] folha px-4 py-3 text-[0.9375rem] leading-snug text-pretty text-iron [overflow-wrap:anywhere]">
                 {textoDoRecado(packet.recado, packet.coach.name !== "Personal" ? packet.coach.name : null)}
               </p>
             ) : null}

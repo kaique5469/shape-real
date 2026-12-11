@@ -225,8 +225,8 @@ export function HBars({ rows, max, target }: { rows: { label: string; value: num
           <li key={r.label} className="grid grid-cols-[6.5rem_1fr_2.5rem] items-center gap-3 text-sm">
             <span className="truncate">{r.label}</span>
             <span className="relative h-2.5 rounded-full bg-chalk-2">
-              {target ? <span className="absolute inset-y-0 rounded-full bg-plate-green/15" style={{ left: `${(target[0] / m) * 100}%`, width: `${((target[1] - target[0]) / m) * 100}%` }} /> : null}
-              <span className={`absolute inset-y-0 left-0 rounded-full ${inRange ? "bg-plate-green" : "bg-iron"}`} style={{ width: `${Math.min(100, (r.value / m) * 100)}%` }} />
+              {target ? <span className="absolute inset-y-0 rounded-full bg-iron/10" style={{ left: `${(target[0] / m) * 100}%`, width: `${((target[1] - target[0]) / m) * 100}%` }} /> : null}
+              <span className={`absolute inset-y-0 left-0 rounded-full ${inRange ? "bg-iron" : "bg-steel"}`} style={{ width: `${Math.min(100, (r.value / m) * 100)}%` }} />
             </span>
             <span className="num text-right font-semibold">{fmtNum(r.value, 1)}</span>
           </li>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-11T12:00:00Z",
+  "generatedAt": "2026-12-11",
   "title": "Design System: Shape Real",
   "extensions": {
     "colorMeta": {
@@ -603,9 +603,9 @@
       "name": "Letra do treino",
       "kind": "chip",
       "refersTo": "letra-do-treino",
-      "description": "Plaquinha na cor da anilha da posição do treino (A 25 vermelho, B 20 azul, C 15 amarelo, D 10 verde, E 5 branco, F 1,25 cromado), com a letra em Big Shoulders.",
+      "description": "Plaquinha chapada (sem brilho nem chanfro) na cor da anilha da posição do treino (A 25 vermelho, B 20 azul, C 15 amarelo, D 10 verde, E 5 branco, F 1,25 cromado), com a letra em Big Shoulders. A mesma no Hoje, Sessão, Histórico, link do aluno e na lista de alunos do personal.",
       "html": "<div class=\"ds-letras\"><span class=\"ds-letra-t\" style=\"background:#d3241c;color:#fff\">A</span><span class=\"ds-letra-t\" style=\"background:#1e4fd0;color:#fff\">B</span><span class=\"ds-letra-t\" style=\"background:#f3b905;color:#12151a\">C</span><span class=\"ds-letra-t\" style=\"background:#12843f;color:#fff\">D</span><span class=\"ds-letra-t ds-clara\" style=\"background:#fbfbf9;color:#12151a\">E</span><span class=\"ds-letra-t ds-clara\" style=\"background:#a9afb6;color:#12151a\">F</span></div>",
-      "css": ".ds-letras{display:flex;gap:8px;padding:16px;background:#f1f2ee}.ds-letra-t{display:inline-grid;place-items:center;height:44px;min-width:36px;padding:0 6px;border-radius:5px;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:1.5rem;line-height:1;text-transform:uppercase;box-shadow:inset 0 2px 0 rgb(255 255 255/.22),inset 0 -2px 0 rgb(0 0 0/.12)}.ds-clara{box-shadow:inset 0 0 0 1px #b8bcb4,inset 0 2px 0 rgb(255 255 255/.22)}"
+      "css": ".ds-letras{display:flex;gap:8px;padding:16px;background:#f1f2ee}.ds-letra-t{display:inline-grid;place-items:center;height:44px;min-width:36px;padding:0 6px;border-radius:5px;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:1.5rem;line-height:1;text-transform:uppercase}.ds-clara{box-shadow:inset 0 0 0 1px #b8bcb4}"
     },
     {
       "name": "Abas de seção",
@@ -630,6 +630,14 @@
       "description": "O próximo treino no Hoje: campo inteiro na cor da anilha do dia, letra moldada atrás, título \"Treino B — …\" e a ação branca de 56 px.",
       "html": "<section class=\"ds-campo-t\" aria-labelledby=\"ds-pt\"><span class=\"ds-campo-t-molde\" aria-hidden=\"true\">B</span><h2 id=\"ds-pt\" class=\"ds-campo-t-h\"><span class=\"ds-sr\">Próximo treino: </span>Treino B — Costas, bíceps e abdômen</h2><p class=\"ds-campo-t-linha\">ABC · Hipertrofia · 7 exercícios · cerca de 60 min</p><a class=\"ds-campo-t-acao\" href=\"#\">Começar treino B</a></section>",
       "css": ".ds-campo-t{position:relative;isolation:isolate;overflow:hidden;background:#1e4fd0;color:#fff;padding:16px 16px 20px;border-radius:10px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif)}.ds-campo-t-molde{position:absolute;right:-12px;top:48px;z-index:-1;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:12rem;line-height:1;color:#1a45b8}.ds-campo-t-h{margin:0;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:2.25rem;line-height:.98;text-transform:uppercase}.ds-campo-t-linha{margin:8px 0 16px;font-size:.9375rem;font-weight:500;opacity:.9}.ds-campo-t-acao{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:6px;background:#f1f2ee;color:#12151a;font-weight:700;font-size:1.0625rem;text-decoration:none}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
+    },
+    {
+      "name": "Folha",
+      "kind": "surface",
+      "refersTo": ".folha (globals.css), Panel (ui.tsx)",
+      "description": "Papel erguido sobre o giz com a sombra Objeto erguido, sem borda cinza e sem filete embaixo do título; linhas pautadas só entre as linhas de uma lista. Aberta (exercício da Sessão), borda iron.",
+      "html": "<div class=\"ds-giz\"><section class=\"ds-folha\"><h2 class=\"ds-folha-t\">Recordes recentes</h2><p class=\"ds-folha-l\">Supino reto com barra <b>55 kg × 6</b></p><p class=\"ds-folha-l\">Voador (peck deck) <b>40 kg × 10</b></p></section></div>",
+      "css": ".ds-giz{background:#f1f2ee;padding:20px}.ds-folha{background:#fff;border-radius:10px;box-shadow:0 1px 0 rgb(18 21 26/.04),0 8px 24px -12px rgb(18 21 26/.18);overflow:hidden}.ds-folha-t{margin:0;padding:14px 16px 6px;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", sans-serif);font-weight:900;font-size:1.375rem;line-height:1;text-transform:uppercase;color:#12151a}.ds-folha-l{margin:0;padding:10px 16px;display:flex;justify-content:space-between;font:600 .9375rem/1.3 \"Archivo Variable\",sans-serif;color:#12151a}.ds-folha-l+.ds-folha-l{border-top:1px solid #d9dcd5}"
     }
   ],
   "narrative": {

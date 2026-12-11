@@ -19,7 +19,7 @@ export function ConferirDiferencas(props: { diferencas: Diferenca[]; limitacoes?
   if (!diferencas.length && !linhaLim) return null;
   return (
     <div className="ph-no-capture">
-      <ul className="ruled rounded-[var(--radius-ficha)] border border-rule bg-paper">
+      <ul className="ruled rounded-[var(--radius-ficha)] folha">
         {diferencas.map((d) => (
           <LinhaCampo key={d.campo} d={d} aluno={aluno} valor={value[d.campo] ?? d.padrao} onEscolha={(v) => onChange({ ...value, [d.campo]: v })} />
         ))}

@@ -232,7 +232,7 @@ function Sheet({
   const goalNote = reportGoalNote(r);
 
   return (
-    <article className="overflow-hidden rounded-[var(--radius-ficha)] border border-rule bg-paper print:rounded-none print:border-0" aria-label="Relatório de evolução">
+    <article className="overflow-hidden rounded-[var(--radius-ficha)] folha print:rounded-none print:border-0" aria-label="Relatório de evolução">
       <header className="border-b-2 border-iron px-4 pb-4 pt-5 sm:px-6">
         <h2 className="plate-type text-[1.65rem] leading-none sm:text-[2rem]">{byCoach ? "Relatório de evolução" : "Resumo de treino"}</h2>
         <dl className="mt-3 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1 text-[0.9375rem]">
@@ -270,7 +270,7 @@ function Sheet({
                       key={d.date}
                       className={cx(
                         "size-7 rounded-[4px] p-0 text-center align-middle [print-color-adjust:exact]",
-                        d.state === "treinou" ? "bg-plate-green text-white" : d.state === "livre" ? "border border-rule-strong" : "",
+                        d.state === "treinou" ? "bg-done text-white" : d.state === "livre" ? "border border-rule-strong" : "",
                       )}
                       aria-label={d.state === "fora" ? undefined : `${short(d.date)}: ${d.state === "treinou" ? cal.comTreino : cal.semTreino}`}
                     >

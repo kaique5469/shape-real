@@ -66,8 +66,10 @@ describe("tokens semânticos", () => {
   it("igualdades com os primitivos (record fica de fora: pode mudar sozinho)", () => {
     expect(tokens.brand).toBe(tokens["plate-red"]);
     expect(tokens.danger).toBe(tokens["plate-red-ink"]);
-    expect(tokens.done).toBe(tokens["plate-green"]);
-    expect(tokens["done-ink"]).toBe(tokens["plate-green-ink"]);
+    // Fase 2 do redesenho (11/12): "feito" saiu do verde da anilha de 10 (o treino D) e virou iron; cor de anilha diz
+    // qual treino, nunca se algo está bom ou ruim (A Regra da Cor que Não Julga, DESIGN.md).
+    expect(tokens.done).toBe(tokens.iron);
+    expect(tokens["done-ink"]).toBe(tokens.iron);
     expect(tokens["info-ink"]).toBe(tokens["plate-blue-ink"]);
     expect(tokens["warn-fill"]).toBe(tokens["plate-yellow"]);
     expect(tokens.field).toBe(tokens.pencil);
@@ -97,7 +99,6 @@ describe("tokens semânticos", () => {
   const NON_TEXT: [string, string][] = [
     ["record", "paper"],
     ["record", "chalk"],
-    ["record", "iron"],
     ["danger-line", "paper"],
     ["done", "paper"],
     ["field", "paper"],
@@ -110,7 +111,8 @@ describe("tokens semânticos", () => {
   });
 
   it("valores medidos na U7 (conferência da função de contraste)", () => {
-    expect(contrast("on-record", "record")).toBeCloseTo(5.2, 1);
+    // Recorde em borracha desde 11/12 (o vermelho é o treino A): branco sobre borracha. Nunca fica sobre o escuro.
+    expect(contrast("on-record", "record")).toBeCloseTo(18.1, 1);
     expect(contrast("danger", "paper")).toBeCloseTo(7.54, 1);
     expect(contrast("field", "chalk")).toBeCloseTo(3.02, 1);
     expect(contrast("plate-blue", "iron")).toBeLessThan(3); // por isso o foco no escuro é chalk

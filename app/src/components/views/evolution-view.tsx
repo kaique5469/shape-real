@@ -55,7 +55,7 @@ export function EvolutionView({
 
   return (
     <div className="space-y-5">
-      <div className="no-print -mx-4 overflow-x-auto px-4">
+      <div className="no-print">
       <Segmented
         label="Seção"
         value={tab}
@@ -64,7 +64,8 @@ export function EvolutionView({
           track("section_viewed", { area: "evolucao", tab: t, by_coach: byCoach });
         }}
         size="sm"
-        className="w-max"
+        columns={2}
+        className="sm:w-max"
         abas
         options={[
           { value: "cargas", label: "Cargas" },
@@ -196,7 +197,7 @@ function CompareCard({ progress, byCoach, who }: { progress: ExerciseProgress; b
   );
 
   return (
-    <section aria-labelledby={hid} className="overflow-hidden rounded-[var(--radius-ficha)] border border-rule bg-paper">
+    <section aria-labelledby={hid} className="overflow-hidden rounded-[var(--radius-ficha)] folha">
       <div className="border-b border-rule px-4 py-3">
         <h2 id={hid} className="plate-type text-[1.375rem] leading-none">
           {labels.title}

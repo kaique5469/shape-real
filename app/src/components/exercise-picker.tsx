@@ -191,7 +191,7 @@ export function ExercisePicker({ open, onClose, onPick, title = "Adicionar exerc
                       </span>
                     </span>
                     {count ? (
-                      <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-plate-green-ink">
+                      <span className="flex shrink-0 items-center gap-1 text-sm font-bold text-done-ink">
                         <Check className="size-4" aria-hidden /> {count > 1 ? `${count}×` : "adicionado"}
                       </span>
                     ) : null}

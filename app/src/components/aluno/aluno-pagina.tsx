@@ -10,6 +10,8 @@ import { ProximosPassos } from "@/components/anamnese/proximos-passos";
 import { ResumoAluno } from "@/components/anamnese/resumo-aluno";
 import { ProgramList } from "@/components/program/program-list";
 import { RecordMark } from "@/components/record-mark";
+import { LetraDoTreino } from "@/components/treino-visual";
+import { corDaSessao } from "@/lib/ui/cor-do-treino";
 import { StudentForm, useQuestionarioLigado } from "@/components/student-form";
 import { DietView } from "@/components/views/diet-view";
 import { EvolutionView } from "@/components/views/evolution-view";
@@ -238,7 +240,7 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
           </p>
         ) : null}
         {student.coachNotes ? (
-          <details className="group mt-2 rounded-[6px] border border-rule bg-paper px-3 py-2 text-sm">
+          <details className="group mt-2 rounded-[6px] folha px-3 py-2 text-sm">
             <summary className="cursor-pointer font-semibold marker:text-steel">Suas anotações</summary>
             <p className="mt-1.5 whitespace-pre-wrap text-steel">{student.coachNotes}</p>
           </details>
@@ -575,7 +577,7 @@ function SummaryPanels({ student, data, onTab, onEdit }: { student: Profile; dat
                   <span className="num w-24 shrink-0 text-steel">{current ? "Esta semana" : fmtDate(w.start, { day: "2-digit", month: "2-digit" })}</span>
                   <span className="flex flex-1 flex-wrap gap-1" aria-hidden>
                     {Array.from({ length: slots }, (_, k) => (
-                      <span key={k} className={cx("h-3.5 w-5 rounded-[3px] border", k < w.count ? "border-plate-green bg-plate-green" : "border-rule-strong bg-transparent")} />
+                      <span key={k} className={cx("h-3.5 w-5 rounded-[3px] border", k < w.count ? "border-done bg-done" : "border-rule-strong bg-transparent")} />
                     ))}
                   </span>
                   {/* Indicador sem cor de estado (U7 R6): os quadradinhos já mostram a proporção. */}
@@ -601,9 +603,15 @@ function SummaryPanels({ student, data, onTab, onEdit }: { student: Profile; dat
         <Panel title="Último treino">
           {last ? (
             <div>
-              <p className="font-bold">
-                {last.dayKey ? `${last.dayKey} — ` : ""}
-                {last.dayTitle ?? "Treino livre"}
+              {/* A mesma plaquinha que o aluno vê no Hoje e no Histórico (a letra escrita vem logo depois, no título). */}
+              <p className="flex items-center gap-2.5 font-bold">
+                <span aria-hidden className="contents">
+                  <LetraDoTreino cor={corDaSessao(last, active)} letra={last.dayKey ?? "L"} tamanho="sm" />
+                </span>
+                <span className="min-w-0">
+                  {last.dayKey ? `${last.dayKey} — ` : ""}
+                  {last.dayTitle ?? "Treino livre"}
+                </span>
               </p>
               <p className="num mt-0.5 text-sm text-steel">
                 {relativeDay(last.startedAt)}
@@ -704,7 +712,7 @@ function SummaryPanels({ student, data, onTab, onEdit }: { student: Profile; dat
       </div>
 
       {data.sessions.length || sortedMetrics.length ? (
-        <div className="flex flex-col gap-3 rounded-[var(--radius-ficha)] border border-rule bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[var(--radius-ficha)] folha p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2 className="plate-type text-[1.375rem] leading-none">Relatório de evolução</h2>
             <p className="mt-0.5 text-sm text-steel">Presença, exercícios que melhoraram e medidas do período, prontos para enviar a {first} pelo WhatsApp ou em PDF.</p>

@@ -479,7 +479,7 @@ export function InstallCard({ variant, where }: { variant: "banner" | "panel"; w
           <span className="sr-only">1.</span>
           <span className="min-w-0 flex-1 font-semibold">Faça uma cópia</span>
           {copy === "done" ? (
-            <span role="status" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-plate-green-ink">
+            <span role="status" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-done-ink">
               <CircleCheck className="size-4" aria-hidden /> Cópia feita
             </span>
           ) : user && !returnTo ? (

@@ -12,8 +12,9 @@ import { corPorPosicao, type CorDoTreino } from "@/lib/ui/cor-do-treino";
 const TINTA = { white: "text-white", iron: "text-iron" } as const;
 
 /**
- * A letra do treino moldada numa anilha vista de lado: laje alta de cantos suaves na cor do dia. A letra vai sempre
- * escrita, então a cor nunca é a única informação. Anilha clara (5 e 1,25) ganha contorno para não sumir no papel.
+ * A letra do treino numa plaquinha chapada na cor do dia (sem brilho nem chanfro de mentira: a anilha desenhada mora na
+ * barra; aqui é a cor e a letra). A letra vai sempre escrita, então a cor nunca é a única informação. Anilha clara (5 e
+ * 1,25) ganha contorno para não sumir no papel.
  */
 export function LetraDoTreino({
   cor,
@@ -35,7 +36,7 @@ export function LetraDoTreino({
     <span
       data-plate
       className={cx(
-        "display-type inline-grid shrink-0 place-items-center leading-none shadow-[inset_0_2px_0_rgb(255_255_255/0.22),inset_0_-2px_0_rgb(0_0_0/0.12)]",
+        "display-type inline-grid shrink-0 place-items-center leading-none",
         TINTA[cor.tinta],
         cor.clara && "ring-1 ring-inset ring-rule-strong",
         t,
@@ -100,7 +101,7 @@ function alturaRelativa(kg: number): number {
 
 /**
  * A semana como uma barra: cada treino da semana entra na manga como uma anilha na cor do dia treinado; com meta, as
- * vagas que faltam aparecem tracejadas. A última anilha desliza para a manga quando é de hoje (o treino acabou de
+ * vagas que faltam aparecem como anilha vazia (contorno cheio e fundo giz, nunca tracejado). A última anilha desliza para a manga quando é de hoje (o treino acabou de
  * entrar); com movimento reduzido, tudo já aparece assentado (regra global de globals.css).
  */
 export function BarraDaSemana({
@@ -146,7 +147,7 @@ export function BarraDaSemana({
         const x = x0 + i * passo;
         if (!cor) {
           const h = H - 8;
-          return <rect key={i} x={x + 0.75} y={(H - h) / 2 + 0.75} width={larg - 1.5} height={h - 1.5} rx="3" fill="none" stroke="#b8bcb4" strokeWidth="1.5" strokeDasharray="4 3" />;
+          return <rect key={i} x={x + 0.75} y={(H - h) / 2 + 0.75} width={larg - 1.5} height={h - 1.5} rx="3" fill="#f1f2ee" stroke="#c4c8c0" strokeWidth="1.5" />;
         }
         const h = (H - 8) * alturaRelativa(cor.kg);
         const nova = novaHoje && i === feitos.length - 1;
@@ -205,18 +206,20 @@ export function SeletorDeDia({
 }
 
 /**
- * A semana de um aluno em miniatura, para a lista do personal: anilhas pretas (as de borracha) para os treinos feitos e
- * vagas cinza para os que faltam até a meta. Decorativa: o texto ao lado diz "2 de 3 na semana".
+ * A semana de um aluno na lista do personal, nas MESMAS letras e cores que o aluno vê no Hoje: uma plaquinha por treino
+ * recebido (na ordem em que foram feitos) e células de giz para os que faltam até a meta. Decorativa: o texto ao lado
+ * diz "2 de 3 na semana".
  */
-export function MiniSemana({ feitos, meta, className }: { feitos: number; meta: number; className?: string }) {
-  const total = Math.min(Math.max(meta, feitos), 7);
+export function SemanaEmLetras({ treinos, meta, className }: { treinos: { cor: CorDoTreino; letra: string }[]; meta: number | null; className?: string }) {
+  const vagas = Math.max(0, Math.min((meta ?? 0) - treinos.length, 7 - Math.min(treinos.length, 7)));
   return (
-    <span aria-hidden className={cx("inline-flex items-center gap-[2px]", className)}>
-      <span className="h-[3px] w-1.5 rounded-l-sm bg-plate-chrome" />
-      {Array.from({ length: total }, (_, i) => (
-        <span key={i} className={cx("h-3.5 w-[5px] rounded-[1.5px]", i < feitos ? "bg-borracha" : "bg-rule")} />
+    <span aria-hidden className={cx("flex flex-wrap items-center gap-1", className)}>
+      {treinos.slice(0, 7).map((t, i) => (
+        <LetraDoTreino key={i} cor={t.cor} letra={t.letra} tamanho="sm" className="h-7 min-w-6 rounded-[4px] text-[1rem]" />
       ))}
-      <span className="h-[3px] w-1.5 rounded-r-sm bg-plate-chrome" />
+      {Array.from({ length: vagas }, (_, i) => (
+        <span key={`v${i}`} className="h-7 w-6 rounded-[4px] bg-chalk ring-1 ring-inset ring-rule" />
+      ))}
     </span>
   );
 }

@@ -383,7 +383,7 @@ function PerfisNesteAparelho({ perfis }: { perfis: PerfilDeEntrada[] }) {
       <h2 id={tituloId} className="text-sm font-semibold text-iron">
         Perfis neste aparelho
       </h2>
-      <ul className="ruled mt-2 rounded-[var(--radius-ficha)] border border-rule bg-paper">
+      <ul className="ruled mt-2 rounded-[var(--radius-ficha)] folha">
         {perfis.map(({ profile, ultimoUso }) => {
           const metaId = `${tituloId}-${profile.id}`;
           const uso = ultimoUso ? textoUltimoUso(ultimoUso) : "";

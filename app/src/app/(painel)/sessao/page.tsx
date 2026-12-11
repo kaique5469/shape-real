@@ -1407,9 +1407,9 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
   }, [open]);
 
   return (
-    <section data-uid={log.uid} className={cx("overflow-hidden rounded-[10px] border bg-paper transition-colors", open ? "border-iron" : complete ? "border-done/40" : "border-rule")}>
+    <section data-uid={log.uid} className={cx("overflow-hidden rounded-[10px] folha transition-colors", open ? "border-iron" : complete && "border-rule-strong")}>
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-3 py-3 text-left sm:px-4">
-        <span className={cx("num plate-type grid h-9 w-8 shrink-0 place-items-center rounded-[4px] text-[1.375rem] leading-none", complete ? "bg-done text-white" : "bg-chalk-2")}>
+        <span className={cx("num plate-type grid h-9 w-8 shrink-0 place-items-center rounded-[4px] text-[1.375rem] leading-none", "bg-borracha text-white")}>
           {complete ? <Check className="size-4" /> : index + 1}
         </span>
         <span className="min-w-0 flex-1">

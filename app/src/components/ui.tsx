@@ -252,7 +252,7 @@ export function Badge({ tone = "neutral", children, className }: { tone?: "neutr
     neutral: "bg-chalk-2 text-iron",
     record: "bg-record text-on-record",
     info: "bg-plate-blue/10 text-plate-blue-ink",
-    done: "bg-plate-green/12 text-plate-green-ink",
+    done: "bg-done-surface text-done-ink",
     warn: "bg-plate-yellow/25 text-iron",
   }[tone];
   return <span className={cx("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs font-bold", t, className)}>{children}</span>;
@@ -280,9 +280,9 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: React
  */
 export function Panel({ title, action, children, className, pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={cx("overflow-hidden rounded-[10px] border border-rule bg-paper", className)}>
+    <section className={cx("overflow-hidden rounded-[10px] folha", className)}>
       {title ? (
-        <div className="flex min-h-12 items-center justify-between gap-3 border-b border-rule px-4 py-2.5">
+        <div className="flex min-h-12 items-center justify-between gap-3 px-4 pb-1.5 pt-3">
           <h2 className="plate-type text-[1.375rem] leading-none">{title}</h2>
           {action}
         </div>
@@ -308,7 +308,7 @@ const ALERT: Record<AlertTone, { box: string; icon: string; Icon: typeof Info }>
   info: { box: "border-plate-blue/30 bg-info-surface", icon: "text-info-ink", Icon: Info },
   warn: { box: "border-warn-line bg-warn-surface", icon: "text-warn-ink", Icon: TriangleAlert },
   error: { box: "border-danger-line bg-danger-surface", icon: "text-danger", Icon: CircleAlert },
-  done: { box: "border-plate-green/30 bg-done-surface", icon: "text-done", Icon: CircleCheck },
+  done: { box: "border-rule-strong bg-done-surface", icon: "text-done", Icon: CircleCheck },
 };
 
 /**

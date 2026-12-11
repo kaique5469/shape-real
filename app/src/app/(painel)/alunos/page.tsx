@@ -1,6 +1,7 @@
 "use client";
 
-import { MiniSemana } from "@/components/treino-visual";
+import { SemanaEmLetras } from "@/components/treino-visual";
+import { corDaSessao, corPorPosicao } from "@/lib/ui/cor-do-treino";
 import Link from "next/link";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -649,10 +650,15 @@ function StudentRow({ row, mode }: { row: Row; mode: "local" | "supabase" }) {
   const ficha = programLine({ programName: s.activeProgram?.name ?? null, goalLabel: s.profile.goal ? GOAL_LABEL[s.profile.goal] : null, validity, top });
   const Icon = top ? REASON_ICON[top] : null;
   const selo = row.selo ? { ...row.selo, ...SELO_ICON[row.selo.selo] } : null;
+  const letras = (s.treinosSemana ?? []).map((t) => ({
+    cor: t.posicao !== null ? corPorPosicao(t.posicao) : corDaSessao({ dayKey: t.dayKey }, null),
+    letra: t.dayKey ?? "L",
+  }));
   return (
     <li>
-      <Link href={hrefAluno(s.profile.id)} className="flex items-center gap-3 rounded-[10px] border border-rule bg-paper px-3 py-3 transition-colors duration-150 hover:border-iron sm:px-4">
-        <span className="plate-type grid h-12 w-10 shrink-0 place-items-center rounded-[6px] bg-borracha text-[1.6rem] leading-none text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.14)]">{s.profile.name.slice(0, 1).toUpperCase()}</span>
+      <Link href={hrefAluno(s.profile.id)} className="flex items-center gap-3 rounded-[10px] folha px-3 py-3 transition-colors duration-150 hover:border-iron sm:px-4">
+        {/* Inicial do aluno num círculo de borracha: redondo para não competir com a plaquinha quadrada da letra do treino. */}
+        <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-borracha text-[1.125rem] font-bold leading-none text-white">{s.profile.name.slice(0, 1).toUpperCase()}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
             <span className="truncate font-bold">{s.profile.name}</span>
@@ -674,13 +680,9 @@ function StudentRow({ row, mode }: { row: Row; mode: "local" | "supabase" }) {
               {pendingText(top, { lastSessionAt: s.lastSessionAt, daysWithoutNews: row.newsDays, validity, dor: row.dor }, mode)}
             </span>
           ) : null}
-          {summary ? (
-            <span className="num block text-sm text-steel">
-              {/* A semana como anilhas pretas na manga: feitas cheias, as que faltam em cinza (o texto ao lado diz o mesmo). */}
-              {week !== null && goal ? <MiniSemana feitos={week} meta={goal} className="mr-2 align-[-2px]" /> : null}
-              {summary}
-            </span>
-          ) : null}
+          {/* A semana nas mesmas letras e cores que o aluno vê no Hoje; as vagas até a meta em giz (o texto embaixo diz o mesmo). */}
+          {week !== null && (letras.length || goal) ? <SemanaEmLetras treinos={letras} meta={goal} className="my-1" /> : null}
+          {summary ? <span className="num block text-sm text-steel">{summary}</span> : null}
           {/* R4-12 a: o último treino recebido foi parcial ("Último treino parcial (1 de 24)"); só informa, não chama. */}
           {row.ultimoParcial ? (
             <span data-ultimo-parcial className="num block text-sm text-steel">

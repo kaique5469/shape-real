@@ -953,7 +953,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
           {QTEXTO.juntoTitulo(nomeAluno)}
         </h1>
         <p>{QTEXTO.juntoTexto(nomeAluno, minutos)}</p>
-        <div className="rounded-[var(--radius-ficha)] border border-rule bg-paper px-4 py-3">
+        <div className="rounded-[var(--radius-ficha)] folha px-4 py-3">
           {caixa(
             autorizado,
             (v) => {
@@ -1078,7 +1078,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
     ) : null;
 
     const listaRespostas = (
-      <div className="rounded-[var(--radius-ficha)] border border-rule bg-paper">
+      <div className="rounded-[var(--radius-ficha)] folha">
         <button
           type="button"
           aria-expanded={verRespostas}
@@ -1360,7 +1360,7 @@ export function QuestionarioForm(props: QuestionarioFormProps) {
       {faixaMenor}
       {cabecalhoParte}
       {ehParq ? (
-        <div className="mb-6 space-y-2 rounded-[var(--radius-ficha)] border border-rule bg-paper px-4 py-3 text-[0.9375rem]">
+        <div className="mb-6 space-y-2 rounded-[var(--radius-ficha)] folha px-4 py-3 text-[0.9375rem]">
           {PARQ_INTRO.map((t) => (
             <p key={t}>{t}</p>
           ))}

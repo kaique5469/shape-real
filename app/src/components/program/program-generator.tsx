@@ -337,7 +337,7 @@ export function ProgramGenerator({
           </Button>
         </div>
         {levou.length ? (
-          <details className="ph-no-capture rounded-[var(--radius-ficha)] border border-rule bg-paper" open>
+          <details className="ph-no-capture rounded-[var(--radius-ficha)] folha" open>
             <summary className="flex min-h-11 cursor-pointer items-center gap-2 px-4 py-2.5 text-[0.9375rem] font-bold">
               <ListChecks className="size-4 shrink-0" aria-hidden /> O que a ficha levou em conta
             </summary>
@@ -349,7 +349,7 @@ export function ProgramGenerator({
         ) : null}
         {ficha?.naoAdaptado.length ? <NaoAdaptado itens={ficha.naoAdaptado} /> : null}
         <p className="text-sm text-steel">Esta é uma base. Depois de salvar você troca exercícios, ajusta séries, cargas e observações no editor.</p>
-        {preview.notes ? <p className="max-w-[70ch] whitespace-pre-wrap rounded-[8px] border border-rule bg-paper px-4 py-3 text-[0.9375rem]">{preview.notes}</p> : null}
+        {preview.notes ? <p className="max-w-[70ch] whitespace-pre-wrap rounded-[8px] folha px-4 py-3 text-[0.9375rem]">{preview.notes}</p> : null}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           {preview.days.map((d) => (
             <FichaDay key={d.key} day={d} />

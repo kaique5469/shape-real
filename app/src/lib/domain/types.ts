@@ -425,6 +425,11 @@ export interface StudentSummary {
   weightDelta28d: number | null;
   /** Treinos na semana corrente (segunda a domingo): o "N de M na semana" de /alunos, igual ao Hoje do aluno. */
   sessionsWeek: number;
+  /**
+   * Fase 2 do redesenho: os treinos da semana corrente, do mais antigo ao mais novo, com a letra e a posição do dia na
+   * ficha ativa (null quando o treino não é dela). Opcional: quem monta o resumo sem o campo não mostra as letras.
+   */
+  treinosSemana?: { dayKey: string | null; posicao: number | null }[];
   /** Meta de treinos por semana (dias da ficha ativa, senão os do cadastro); null sem meta. */
   weeklyGoal: number | null;
   /** Treinos parciais da semana corrente (R3-4: abaixo de metade das séries planejadas, só com `plannedSets`). */

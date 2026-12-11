@@ -443,7 +443,7 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
   // automático não filtra alimento nenhum; a linha pede para revisar cada item.
   const restricoes = coach ? restricoesParaDieta(owner) : null;
   const linhaRestricoes = restricoes ? (
-    <p data-area="restricoes" className="no-print ph-no-capture rounded-[var(--radius-ficha)] border border-rule bg-paper px-3 py-2 text-sm text-iron">
+    <p data-area="restricoes" className="no-print ph-no-capture rounded-[var(--radius-ficha)] folha px-3 py-2 text-sm text-iron">
       {restricoes}
     </p>
   ) : null;
@@ -591,7 +591,7 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
             {diet.meals.map((meal) => {
               const t = sumItems(meal.items);
               return (
-                <div key={meal.uid} className="overflow-hidden rounded-[8px] border border-rule bg-paper">
+                <div key={meal.uid} className="overflow-hidden rounded-[8px] folha">
                   <div className="flex items-center gap-2 border-b border-rule bg-chalk py-1.5 pl-4 pr-1">
                     <input
                       aria-label="Nome da refeição"

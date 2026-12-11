@@ -458,7 +458,7 @@ export default function ContaPage() {
                     <ul className="mt-3 space-y-1.5 text-sm">
                       {p.features.slice(0, 4).map((f) => (
                         <li key={f} className="flex gap-2">
-                          <Check className="mt-0.5 size-3.5 shrink-0 text-plate-green" aria-hidden />
+                          <Check className="mt-0.5 size-3.5 shrink-0 text-done" aria-hidden />
                           {f}
                         </li>
                       ))}

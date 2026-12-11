@@ -289,7 +289,7 @@ export function RecadoDoEnvio({ student, recado: doLink, first, onSalvo }: { stu
             </div>
           </div>
         ) : recado ? (
-          <div className="space-y-2 rounded-[var(--radius-ficha)] border border-rule bg-paper px-3 py-2">
+          <div className="space-y-2 rounded-[var(--radius-ficha)] folha px-3 py-2">
             <p className="text-sm">
               <span className="font-semibold">Seu recado de {fmtDayMonth(recado.at)} vai junto no link:</span> <span className="break-words">{recado.texto}</span>
             </p>

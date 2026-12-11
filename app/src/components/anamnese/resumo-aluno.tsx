@@ -313,7 +313,7 @@ export function ResumoAluno(props: {
         {partes.length ? (
           <div className="space-y-2">
             {mostradas.map((pt, i) => (
-              <details key={pt.secao} open={imprimindo || undefined} className="group rounded-[var(--radius-ficha)] border border-rule bg-paper">
+              <details key={pt.secao} open={imprimindo || undefined} className="group rounded-[var(--radius-ficha)] folha">
                 <summary
                   ref={i === PARTES_VISIVEIS && todasPartes ? primeiraNova : undefined}
                   className="flex min-h-11 cursor-pointer items-center px-3 py-2 font-semibold marker:text-steel"
