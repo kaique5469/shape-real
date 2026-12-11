@@ -65,6 +65,43 @@ typography:
     fontWeight: 900
     lineHeight: 1
     letterSpacing: "0"
+  numeral-app:
+    fontFamily: "Big Shoulders Display, Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: "0"
+    fontFeature: '"tnum" 1, "lnum" 1'
+  title-secao:
+    fontFamily: "Big Shoulders Display, Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.6rem"
+    fontWeight: 900
+    lineHeight: 0.98
+    letterSpacing: "0.005em"
+  title-sm:
+    fontFamily: "Big Shoulders Display, Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: "0.005em"
+  title-painel:
+    fontFamily: "Big Shoulders Display, Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.375rem"
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: "0.005em"
+  aba:
+    fontFamily: "Big Shoulders Display, Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: "0.005em"
+  molde-app:
+    fontFamily: "Big Shoulders Display, Archivo Variable, ui-sans-serif, system-ui, sans-serif"
+    fontSize: "15rem"
+    fontWeight: 900
+    lineHeight: 1
+    letterSpacing: "0"
   wordmark:
     fontFamily: "Big Shoulders Display, Archivo Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.45rem"
@@ -214,6 +251,52 @@ components:
   marcador:
     rounded: "{rounded.marca}"
     size: "10px"
+  moldura-app:
+    backgroundColor: "{colors.borracha}"
+    textColor: "{colors.white}"
+    height: "64px"
+  menu-item-ativo:
+    backgroundColor: "{colors.plate-yellow}"
+    textColor: "{colors.iron}"
+    rounded: "{rounded.ficha}"
+    height: "44px"
+  campo-do-treino:
+    textColor: "{colors.white}"
+    padding: "16px 16px 20px"
+  campo-do-treino-molde:
+    typography: "{typography.molde-app}"
+  letra-do-treino:
+    textColor: "{colors.white}"
+    typography: "{typography.title-sm}"
+    rounded: "{rounded.selo}"
+    height: "44px"
+  placar:
+    backgroundColor: "{colors.borracha}"
+    textColor: "{colors.white}"
+    typography: "{typography.numeral}"
+    padding: "16px 16px 20px"
+  placar-azul:
+    backgroundColor: "{colors.plate-blue}"
+    textColor: "{colors.white}"
+    typography: "{typography.headline}"
+  aba-secao:
+    textColor: "{colors.chalk}"
+    typography: "{typography.aba}"
+    rounded: "{rounded.ficha}"
+    height: "44px"
+  aba-secao-ativa:
+    backgroundColor: "{colors.plate-yellow}"
+    textColor: "{colors.iron}"
+  trilho-abas:
+    backgroundColor: "{colors.borracha}"
+    rounded: "{rounded.cartao}"
+    padding: "4px"
+  horario-refeicao:
+    backgroundColor: "{colors.borracha}"
+    textColor: "{colors.white}"
+    typography: "{typography.aba}"
+    rounded: "{rounded.selo}"
+    height: "32px"
 ---
 
 # Design System: Shape Real
@@ -226,7 +309,7 @@ A página é uma barra carregada. O código de cores das anilhas de competição
 
 A densidade é baixa e os elementos são grandes, porque a tela é o celular na mão entre uma série e outra: ações de 56 px, controles de 44 px, números enormes. A prova é o app funcionando, não promessa: a barra da primeira dobra se carrega com a mesma calculadora de anilhas do app (`src/lib/domain/plates.ts`), e todo dado de exemplo leva o rótulo "Exemplo" ou "Dados ilustrativos". Recusas confirmadas na direção: a página creme anterior, com detalhes vermelhos miúdos e mocks de planilha; e o herói de academia escuro, com neon e foto de atleta.
 
-**Escopo.** Este mundo cobre a página inicial pública (`src/app/(site)/page.tsx` e `src/components/landing/*`), o cabeçalho e o rodapé do site (que também envolvem as páginas legais), a marca (PlateMark e a palavra SHAPE·REAL, em `src/components/brand.tsx`, já usada em todo o app) e a imagem de prévia de link. As telas do app continuam no sistema incumbente até a fase 2, que ainda não foi construída: a BarbellView de `brand.tsx`, o `--color-iron` como escuro do app e a voz `.plate-type` (Archivo larga, 118%) ficaram sem mudança de propósito e não fazem parte deste mundo. Onde a página inicial reaproveita peças do app (Button e LinkButton, Segmented, Textarea, a BarbellView dentro do celular desenhado, `.plate-type` nos números da demonstração de dieta), elas aparecem aqui marcadas como incumbentes.
+**Escopo.** Este mundo cobre o produto inteiro desde a fase 2 (11/12/2026): a página inicial pública (`src/app/(site)/page.tsx` e `src/components/landing/*`), o cabeçalho e o rodapé do site, a marca, a imagem de prévia de link e as telas do app (Hoje, Sessão, Fichas, Histórico, Evolução, Dieta, Conta, o painel do personal e os links do aluno). No app, a cor de anilha deixa de ser só seção e vira o **código dos treinos**: cada letra de treino veste a anilha da sua posição (ver Colors). Continuam incumbentes, de propósito: os campos de formulário (Input, Select, Textarea, Stepper), a BarbellView de `brand.tsx`, os gráficos da Evolução e o rodapé claro da Sessão, com o descanso. Iron continua sendo a tinta e a ação cheia no claro.
 
 **Key Characteristics:**
 - Cor de anilha em campo inteiro, na ordem da carga: 10 verde, 15 amarelo, 20 azul, 25 vermelho.
@@ -258,7 +341,7 @@ Saturação total do código de competição sobre borracha preta e giz: cada co
 - **Molde 10, 15, 20 e 25** (#0e7136, #e2ab00, #1a45b8, #bd1f18): o número moldado ao fundo de cada campo, um tom abaixo da cor do campo. Com texto branco, onde o número passa por baixo o contraste só sobe; no amarelo, iron sobre o Molde 15 ainda dá 8,8:1 (calculado).
 
 ### Neutral
-- **Borracha** (#161616): o piso preto neutro, sem o azul do iron. Primeira dobra, cabeçalho, rodapé e o cartão do plano em destaque. Só a página inicial usa.
+- **Borracha** (#161616): o piso preto neutro, sem o azul do iron. Na página inicial: primeira dobra, cabeçalho, rodapé e o cartão do plano em destaque. No app: a moldura (menu lateral, cabeçalho e menu de baixo do celular), o cabeçalho da Sessão, o placar da Dieta, o trilho das abas de seção e as plaquinhas (inicial do aluno, horário da refeição, número do exercício).
 - **Iron** (#12151a): a tinta. Texto sobre giz, papel, branco e amarelo; casas dos dias de treino na folha do seletor. É o token incumbente do app, com o valor de sempre.
 - **Iron 2** (#232830): o painel escuro do mock do personal, sobre o campo azul.
 - **Giz** (#f1f2ee): fundo das seções Dieta e Perguntas frequentes. Sobre a borracha, é o texto secundário em opacidades fixas: 85% no parágrafo, 75% em rótulos de dado, 70% em letra miúda, 60% em separadores.
@@ -274,6 +357,10 @@ Saturação total do código de competição sobre borracha preta e giz: cada co
 **A Regra da Carga Crescente.** Os campos descem na ordem 10 verde, 15 amarelo, 20 azul, 25 vermelho: cada etapa pesa mais, até o fechamento vermelho. As seções de leitura (papel e giz) entram entre o 20 e o 25.
 
 **A Regra da Tinta por Campo.** Branco no verde, no azul e no vermelho; iron no amarelo. O anel de foco acompanha: azul no claro, giz no escuro e nos campos verde, azul e vermelho, iron no amarelo.
+
+**A Regra do Código dos Treinos.** No app, a letra do treino é a anilha da sua posição na ficha, em ordem de carga: A 25 vermelho, B 20 azul, C 15 amarelo, D 10 verde, E 5 branco, F 1,25 cromado, e recomeça no G. A mesma letra tem a mesma cor em toda tela (Hoje, Sessão, Fichas, Histórico, link do aluno) e no campo inteiro do próximo treino. Treino livre e treino sem ficha ficam cromados. A fonte é `src/lib/ui/cor-do-treino.ts`; a cor entra pelo estilo `var(--plate-*)`, nunca por classe `bg-plate-red` (a regra (a) de `color-usage.test.ts` continua valendo fora da anilha). Tinta: branco no vermelho, azul e verde; iron no amarelo, no branco e no cromado; o teste `cor-do-treino.test.ts` mede 4,5:1 ou mais em todas.
+
+**A Regra da Cor que Não Julga.** Cor de anilha diz qual treino, nunca se está bom ou ruim. Acima ou abaixo da meta, atrasado ou em dia: sinal, palavra e ícone, em iron e aço.
 
 ## Typography
 
@@ -292,6 +379,7 @@ As duas fontes são servidas pelo próprio site, com `font-display: swap`, sem p
 - **Numeral** (900; 3,4rem, 4rem a partir de 640 px; algarismos tabulares e alinhados): a carga na leitura da barra. "kg" em caixa baixa a 1,6rem; a carga anterior riscada a 1,6rem em giz 55%. Os preços usam a mesma voz a 3,25rem.
 - **Title** (900; 1,75rem; 2 a 2,25rem em nome de plano e de sistema): termos da lista do campo amarelo, nome do sistema, nome do plano, letra do treino.
 - **Molde** (900; 12rem, 20rem a partir de 640 px, 26rem a partir de 1024 px; entrelinha 1): o número moldado do campo. Decorativo e escondido do leitor de tela.
+- **Escala do app** (900; caixa alta pela classe `.plate-type`, com +0,005em): título de página a 2,5rem (3,25rem a partir de 640 px); título do próximo treino a 2,25rem (2,5rem a partir de 640 px); números de destaque a 2rem (Numeral app) e 2,5rem no placar do personal; calorias do placar da Dieta a 3,4rem (Numeral); título de seção a 1,6rem; título de diálogo, relógio da sessão e letra média a 1,5rem; título de painel, número do exercício e letra da semana a 1,375rem; abas, horário da refeição e letra pequena a 1,125rem; o molde do campo do treino a 12rem (15rem a partir de 640 px).
 - **Wordmark** (900; 1,45rem; entrelinha 1; +0,01em): SHAPE·REAL, com o ponto em Vermelho 25.
 - **Body lead** (Archivo 400; 1,0625rem; entrelinha 1,625): o parágrafo sob cada título, até 42rem de largura (34rem na primeira dobra).
 - **Body** (Archivo 400; 0,9375rem; 1,625 em texto corrido, 1,375 em listas): listas, termos, respostas das perguntas frequentes (até 65 caracteres por linha).
@@ -300,7 +388,9 @@ As duas fontes são servidas pelo próprio site, com `font-display: swap`, sem p
 - **Rótulo de coluna** (Archivo 700; 0,6875rem; 112% de largura; +0,06em; caixa alta): cabeçalhos do mock do painel e o selo "beta" da marca. É a classe incumbente `.col-head`, reaproveitada.
 
 ### Named Rules
-**A Regra da Placa.** Big Shoulders só em títulos, números de destaque, abas de sistema e marca, sempre em 900 e em caixa alta; a unidade "kg" fica em caixa baixa. Parágrafo, rótulo e botão são Archivo.
+**A Regra da Placa.** Big Shoulders só em títulos, números de destaque, letras de treino, abas e marca, sempre em 900 e em caixa alta. A unidade fica em caixa baixa: número com `.num` dentro de `.plate-type` não sobe a caixa, e a unidade num `<span class="unidade">` também não ("55 kg × 6", "3.020 kcal"). Parágrafo, rótulo e botão são Archivo.
+
+**A Regra do Título sem Sobretítulo.** Nada de rótulo pequeno empilhado sobre um título. Quando a seção precisa de nome para o leitor de tela e o título visível já diz o que é, o nome vai dentro do título, em `sr-only` ("Próximo treino: Treino B — Costas…").
 
 **A Regra da Frase por Linha.** No h1, quem quebra a linha é o texto: cada frase num bloco sem quebra, para que a troca da fonte reserva pela de placa não mude a altura. Antes de mudar um tamanho de título, meça a frase mais longa a 360 px.
 
@@ -397,6 +487,29 @@ A assinatura da primeira dobra: uma barra olímpica de lado que se carrega até 
 - Abas em Big Shoulders a 1,3rem, 44 px de altura, topo com cantos de 8 px, sobre o campo verde. A ativa é papel com texto iron e encosta na folha; as outras têm texto branco e hover com fundo branco a 10%.
 - Na folha, a semana de exemplo são casas de 44 px em iron com a letra do treino em giz; a folga é uma casa com borda tracejada Pauta Forte e "off" em Lápis. As letras dos treinos na lista pautada são Verde 10.
 
+### Moldura do app
+- Menu lateral (a partir de 1024 px, 15rem), cabeçalho e menu de baixo do celular em borracha sólida com `data-surface="dark"`; divisórias em branco a 10%.
+- Item ativo: pílula de Amarelo 15 com texto iron, 44 px de altura; os outros em giz a 80% (70% no menu de baixo), hover com fundo branco a 10%.
+- O conteúdo fica em giz; papel só nas folhas e cartões.
+
+### Campo do treino (Hoje)
+- O próximo treino é um campo inteiro na cor da anilha do dia, de ponta a ponta no celular e com cantos de 10 px a partir de 640 px, com a letra moldada atrás (no tom Molde, 12rem e 15rem a partir de 640 px, escondida do leitor de tela).
+- Ordem: seletor de dia (as letras como plaquinhas; a escolhida com anel de 2,5 px na tinta do campo), título "Treino B — Costas…", a linha da ficha (nome, personal, exercícios, duração, validade) e a ação "Começar treino B" (branca nos campos escuros, iron nos claros, 56 px, largura total).
+- Avisos e a lista de exercícios vão em folhas de papel sobre o campo, com cantos de 6 px.
+
+### Letra do treino e barra da semana
+- **Letra:** plaquinha na cor do treino com a letra em Big Shoulders, filete de brilho de 2 px no topo e um tom mais escuro de 2 px na base, por dentro; anel interno de 1 px em Pauta Forte nas claras (branco e cromado). Tamanhos de 32, 44 e 64 px de altura. Aparece em Fichas, Histórico, Sessão, link do aluno e na semana do Hoje.
+- **Barra da semana:** uma barra cromada de lado recebe uma anilha por treino feito, na cor do treino e com a altura da carga dela; as que faltam para a meta são casas tracejadas. A anilha de hoje desliza ao entrar (respeita o movimento reduzido). É desenho (`role="img"` com o texto da semana); os dias têm texto para o leitor de tela.
+
+### Placar
+- **Dieta:** borracha, de ponta a ponta no celular. Calorias em Numeral; uma barra de 10 px divide as calorias das metas entre proteína (Amarelo 15), carboidrato (Branco 5) e gordura (Cromo), na proporção de 4, 4 e 9 kcal por grama; embaixo, as três metas em gramas lado a lado, cada uma com o marcador quadrado da sua cor. A barra é desenho; os números ficam num `dl`.
+- **Personal:** campo azul (anilha de 20) com três números (alunos, quem mandou treino na semana, sem notícias), divisórias em branco a 20%.
+- **Refeição:** horário numa plaquinha de borracha de 32 px à esquerda do nome; o subtotal fica numa faixa de giz com as calorias em iron.
+
+### Abas de seção
+- Trilho de borracha com 4 px de respiro e cantos de 10 px; abas de 44 px em Big Shoulders a 1,125rem; a ativa é Amarelo 15 com texto iron (a mesma linguagem do menu), as outras em giz a 80% com hover branco a 10%.
+- Na página do aluno (personal), grade de 3 colunas no celular para as seis abas caberem sem arrastar; na Evolução, linha que rola para o lado. Escolhas de formulário (sexo, pose, frequência) continuam no Segmented incumbente.
+
 ### Marca
 - PlateMark de 28 px e a palavra SHAPE·REAL em Wordmark, com o ponto em Vermelho 25 e o selo "beta" enquanto o app estiver em beta. A marca já é a mesma no app inteiro.
 
@@ -424,4 +537,7 @@ A assinatura da primeira dobra: uma barra olímpica de lado que se carrega até 
 - **Não** use a Big Shoulders em parágrafo, rótulo ou botão, nem em peso abaixo de 900.
 - **Não** ponha vidro, desfoque ou sombra em seção; o cabeçalho é sólido.
 - **Não** volte à página creme com detalhes vermelhos miúdos e mocks de planilha, nem ao herói escuro com neon e foto de atleta.
-- **Não** leve este mundo para as telas do app (BarbellView, `--color-iron`, `.plate-type`) antes da fase 2.
+- **Não** use cor de anilha para estado (meta batida, atraso, erro); ela diz qual treino ou qual carga.
+- **Não** pinte a letra do treino por classe nem invente cor fora de `cor-do-treino.ts`; o código é um só no app inteiro.
+- **Não** ponha sobretítulo acima de título, nem rótulo de coluna fazendo papel de título.
+- **Não** troque os campos de formulário, os gráficos ou o rodapé da Sessão "para combinar" sem medir de novo a leitura entre séries; ficaram incumbentes de propósito.

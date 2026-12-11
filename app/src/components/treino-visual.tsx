@@ -27,9 +27,9 @@ export function LetraDoTreino({
   className?: string;
 }) {
   const t = {
-    sm: "h-8 min-w-7 px-1 text-[1.05rem] rounded-[4px]",
+    sm: "h-8 min-w-7 px-1 text-[1.125rem] rounded-[4px]",
     md: "h-11 min-w-9 px-1.5 text-[1.5rem] rounded-[5px]",
-    lg: "h-16 min-w-12 px-2 text-[2.4rem] rounded-[7px]",
+    lg: "h-16 min-w-12 px-2 text-[2.5rem] rounded-[7px]",
   }[tamanho];
   return (
     <span

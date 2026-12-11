@@ -495,20 +495,20 @@ function Alunos() {
           <dl data-plate data-surface="dark" className="relative isolate -mx-4 grid grid-cols-3 divide-x divide-white/20 overflow-hidden bg-plate-blue py-4 text-center text-white sm:mx-0 sm:rounded-[10px]">
             <div className="flex flex-col-reverse px-1">
               <dt className="mt-1 text-xs font-medium text-white/85">Alunos</dt>
-              <dd className="num plate-type text-[2.6rem] leading-none">
+              <dd className="num plate-type text-[2.5rem] leading-none">
                 {quota.count}
-                {quota.max === null ? null : <span className="text-[1.25rem] text-white/75">/{quota.max}</span>}
+                {quota.max === null ? null : <span className="text-[1.375rem] text-white/75">/{quota.max}</span>}
                 {samples.length ? <span className="mt-0.5 block font-sans text-xs font-normal normal-case tracking-normal text-white/85">+{samples.length} de exemplo</span> : null}
               </dd>
             </div>
             <div className="flex flex-col-reverse px-1">
               <dt className="mt-1 text-xs font-medium text-white/85">{textos.semana}</dt>
-              <dd className="num plate-type text-[2.6rem] leading-none">{activeWeek}</dd>
+              <dd className="num plate-type text-[2.5rem] leading-none">{activeWeek}</dd>
             </div>
             <div className="flex flex-col-reverse px-1">
               {/* Modo local: o personal só vê o treino que o aluno mandou. "Sem treinar" só vale na nuvem. */}
               <dt className="mt-1 text-xs font-medium text-white/85">{local ? "Sem notícias" : "Sem treinar"}</dt>
-              <dd className="num plate-type text-[2.6rem] leading-none">{quietCount}</dd>
+              <dd className="num plate-type text-[2.5rem] leading-none">{quietCount}</dd>
             </div>
           </dl>
 

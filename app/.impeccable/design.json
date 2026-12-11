@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-05T21:17:23Z",
+  "generatedAt": "2026-12-11T12:00:00Z",
   "title": "Design System: Shape Real",
   "extensions": {
     "colorMeta": {
@@ -598,11 +598,43 @@
       "description": "A costura cromada entre duas seções claras vizinhas (papel e giz): 4 px de Cromo sobre um fio de 1 px de Sombra do Cromo.",
       "html": "<div><section class=\"ds-secao-papel\"><h2 class=\"ds-titulo-claro\">Evolução que dá para ver</h2></section><section class=\"ds-secao-giz ds-trilho\"><h2 class=\"ds-titulo-claro\">Perguntas frequentes</h2><p class=\"ds-texto-aco\">Medidas, fotos e dieta ficam guardadas no seu próprio celular.</p></section></div>",
       "css": ".ds-secao-papel{background:var(--color-paper, #ffffff);padding:40px 16px;}.ds-secao-giz{background:var(--color-chalk, #f1f2ee);padding:40px 16px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);}.ds-trilho{border-top:4px solid var(--color-plate-chrome, #a9afb6);box-shadow:inset 0 1px 0 #6b7179;}.ds-titulo-claro{margin:0;color:var(--color-iron, #12151a);font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;text-transform:uppercase;font-size:2.5rem;line-height:0.98;}.ds-texto-aco{margin:12px 0 0;color:var(--color-steel, #535b67);font-size:1.0625rem;line-height:1.625;}"
+    },
+    {
+      "name": "Letra do treino",
+      "kind": "chip",
+      "refersTo": "letra-do-treino",
+      "description": "Plaquinha na cor da anilha da posição do treino (A 25 vermelho, B 20 azul, C 15 amarelo, D 10 verde, E 5 branco, F 1,25 cromado), com a letra em Big Shoulders.",
+      "html": "<div class=\"ds-letras\"><span class=\"ds-letra-t\" style=\"background:#d3241c;color:#fff\">A</span><span class=\"ds-letra-t\" style=\"background:#1e4fd0;color:#fff\">B</span><span class=\"ds-letra-t\" style=\"background:#f3b905;color:#12151a\">C</span><span class=\"ds-letra-t\" style=\"background:#12843f;color:#fff\">D</span><span class=\"ds-letra-t ds-clara\" style=\"background:#fbfbf9;color:#12151a\">E</span><span class=\"ds-letra-t ds-clara\" style=\"background:#a9afb6;color:#12151a\">F</span></div>",
+      "css": ".ds-letras{display:flex;gap:8px;padding:16px;background:#f1f2ee}.ds-letra-t{display:inline-grid;place-items:center;height:44px;min-width:36px;padding:0 6px;border-radius:5px;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:1.5rem;line-height:1;text-transform:uppercase;box-shadow:inset 0 2px 0 rgb(255 255 255/.22),inset 0 -2px 0 rgb(0 0 0/.12)}.ds-clara{box-shadow:inset 0 0 0 1px #b8bcb4,inset 0 2px 0 rgb(255 255 255/.22)}"
+    },
+    {
+      "name": "Abas de seção",
+      "kind": "chip",
+      "refersTo": "aba-secao",
+      "description": "Trilho de borracha com a aba ativa em Amarelo 15 e texto iron, a mesma linguagem do menu do app.",
+      "html": "<div class=\"ds-trilho-abas\" role=\"radiogroup\" aria-label=\"Seção\"><button type=\"button\" role=\"radio\" aria-checked=\"true\" class=\"ds-aba-s ds-aba-s-ativa\">Cargas</button><button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"ds-aba-s\">Peso e medidas</button><button type=\"button\" role=\"radio\" aria-checked=\"false\" class=\"ds-aba-s\">Fotos</button></div>",
+      "css": ".ds-trilho-abas{display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:#161616}.ds-aba-s{min-height:44px;padding:8px 12px;border:0;border-radius:6px;background:transparent;color:rgb(241 242 238/.8);font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:1.125rem;line-height:1;text-transform:uppercase;cursor:pointer}.ds-aba-s:hover{background:rgb(255 255 255/.1);color:#fff}.ds-aba-s-ativa,.ds-aba-s-ativa:hover{background:#f3b905;color:#12151a}"
+    },
+    {
+      "name": "Placar da Dieta",
+      "kind": "card",
+      "refersTo": "placar",
+      "description": "Metas do dia em borracha: calorias em Numeral, barra que divide as calorias entre os macros e as três metas em gramas com o marcador quadrado.",
+      "html": "<section class=\"ds-placar\"><h2 class=\"ds-placar-h\">Metas do dia</h2><p class=\"ds-placar-kcal\">3.020<span> kcal</span></p><div class=\"ds-placar-barra\" aria-hidden=\"true\"><i style=\"flex-grow:652;background:#f3b905\"></i><i style=\"flex-grow:1712;background:#fbfbf9\"></i><i style=\"flex-grow:657;background:#a9afb6\"></i></div><dl class=\"ds-placar-macros\"><div><dt><b style=\"background:#f3b905\"></b>Proteína</dt><dd>163<span> g</span></dd></div><div><dt><b style=\"background:#fbfbf9\"></b>Carboidrato</dt><dd>428<span> g</span></dd></div><div><dt><b style=\"background:#a9afb6\"></b>Gordura</dt><dd>73<span> g</span></dd></div></dl></section>",
+      "css": ".ds-placar{background:#161616;color:#fff;padding:16px 16px 20px;border-radius:10px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif)}.ds-placar-h{margin:0;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgb(241 242 238/.7)}.ds-placar-kcal{margin:6px 0 0;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:3.4rem;line-height:.9}.ds-placar-kcal span{font-size:1.5rem;color:rgb(241 242 238/.75)}.ds-placar-barra{display:flex;gap:3px;height:10px;margin-top:16px}.ds-placar-barra i{flex-basis:0;border-radius:2px}.ds-placar-macros{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 0}.ds-placar-macros div+div{border-left:1px solid rgb(255 255 255/.15);padding-left:10px}.ds-placar-macros dt{display:flex;align-items:center;gap:6px;font-size:.8125rem;font-weight:600;color:rgb(241 242 238/.8)}.ds-placar-macros dt b{width:10px;height:10px;border-radius:2px}.ds-placar-macros dd{margin:4px 0 0;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:2rem;line-height:1}.ds-placar-macros dd span{font-size:1rem;color:rgb(241 242 238/.75)}"
+    },
+    {
+      "name": "Campo do treino",
+      "kind": "card",
+      "refersTo": "campo-do-treino",
+      "description": "O próximo treino no Hoje: campo inteiro na cor da anilha do dia, letra moldada atrás, título \"Treino B — …\" e a ação branca de 56 px.",
+      "html": "<section class=\"ds-campo-t\" aria-labelledby=\"ds-pt\"><span class=\"ds-campo-t-molde\" aria-hidden=\"true\">B</span><h2 id=\"ds-pt\" class=\"ds-campo-t-h\"><span class=\"ds-sr\">Próximo treino: </span>Treino B — Costas, bíceps e abdômen</h2><p class=\"ds-campo-t-linha\">ABC · Hipertrofia · 7 exercícios · cerca de 60 min</p><a class=\"ds-campo-t-acao\" href=\"#\">Começar treino B</a></section>",
+      "css": ".ds-campo-t{position:relative;isolation:isolate;overflow:hidden;background:#1e4fd0;color:#fff;padding:16px 16px 20px;border-radius:10px;font-family:var(--font-sans, \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif)}.ds-campo-t-molde{position:absolute;right:-12px;top:48px;z-index:-1;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:12rem;line-height:1;color:#1a45b8}.ds-campo-t-h{margin:0;font-family:var(--font-display, \"Big Shoulders Display\", \"Archivo Variable\", ui-sans-serif, system-ui, sans-serif);font-weight:900;font-size:2.25rem;line-height:.98;text-transform:uppercase}.ds-campo-t-linha{margin:8px 0 16px;font-size:.9375rem;font-weight:500;opacity:.9}.ds-campo-t-acao{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:6px;background:#f1f2ee;color:#12151a;font-weight:700;font-size:1.0625rem;text-decoration:none}.ds-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}"
     }
   ],
   "narrative": {
     "northStar": "O Código das Anilhas",
-    "overview": "A página é uma barra carregada. O código de cores das anilhas de competição (25 vermelho, 20 azul, 15 amarelo, 10 verde, 5 branco, 1,25 cromado) é o sistema inteiro: cada carga veste a cor da sua anilha, e a cor ocupa seções de ponta a ponta, não detalhes. O piso é borracha preta de academia; as seções de leitura são giz e papel; o cromo da barra vira trilho entre seções claras. A voz dos títulos e dos números é a das letras moldadas na borracha: Big Shoulders Display 900, condensada, em caixa alta. Todo o resto fala em Archivo.\n\nA densidade é baixa e os elementos são grandes, porque a tela é o celular na mão entre uma série e outra: ações de 56 px, controles de 44 px, números enormes. A prova é o app funcionando, não promessa: a barra da primeira dobra se carrega com a mesma calculadora de anilhas do app (`src/lib/domain/plates.ts`), e todo dado de exemplo leva o rótulo \"Exemplo\" ou \"Dados ilustrativos\". Recusas confirmadas na direção: a página creme anterior, com detalhes vermelhos miúdos e mocks de planilha; e o herói de academia escuro, com neon e foto de atleta.\n\nEscopo. Este mundo cobre a página inicial pública (`src/app/(site)/page.tsx` e `src/components/landing/*`), o cabeçalho e o rodapé do site (que também envolvem as páginas legais), a marca (PlateMark e a palavra SHAPE·REAL, em `src/components/brand.tsx`, já usada em todo o app) e a imagem de prévia de link. As telas do app continuam no sistema incumbente até a fase 2, que ainda não foi construída: a BarbellView de `brand.tsx`, o `--color-iron` como escuro do app e a voz `.plate-type` (Archivo larga, 118%) ficaram sem mudança de propósito e não fazem parte deste mundo. Onde a página inicial reaproveita peças do app (Button e LinkButton, Segmented, Textarea, a BarbellView dentro do celular desenhado, `.plate-type` nos números da demonstração de dieta), elas aparecem aqui marcadas como incumbentes.",
+    "overview": "A página é uma barra carregada. O código de cores das anilhas de competição (25 vermelho, 20 azul, 15 amarelo, 10 verde, 5 branco, 1,25 cromado) é o sistema inteiro: cada carga veste a cor da sua anilha, e a cor ocupa seções de ponta a ponta, não detalhes. O piso é borracha preta de academia; as seções de leitura são giz e papel; o cromo da barra vira trilho entre seções claras. A voz dos títulos e dos números é a das letras moldadas na borracha: Big Shoulders Display 900, condensada, em caixa alta. Todo o resto fala em Archivo.\n\nA densidade é baixa e os elementos são grandes, porque a tela é o celular na mão entre uma série e outra: ações de 56 px, controles de 44 px, números enormes. A prova é o app funcionando, não promessa: a barra da primeira dobra se carrega com a mesma calculadora de anilhas do app (`src/lib/domain/plates.ts`), e todo dado de exemplo leva o rótulo \"Exemplo\" ou \"Dados ilustrativos\". Recusas confirmadas na direção: a página creme anterior, com detalhes vermelhos miúdos e mocks de planilha; e o herói de academia escuro, com neon e foto de atleta.\n\nEscopo. Este mundo cobre o produto inteiro desde a fase 2 (11/12/2026): a página inicial pública (`src/app/(site)/page.tsx` e `src/components/landing/*`), o cabeçalho e o rodapé do site, a marca, a imagem de prévia de link e as telas do app (Hoje, Sessão, Fichas, Histórico, Evolução, Dieta, Conta, o painel do personal e os links do aluno). No app, a cor de anilha deixa de ser só seção e vira o **código dos treinos**: cada letra de treino veste a anilha da sua posição (ver Colors). Continuam incumbentes, de propósito: os campos de formulário (Input, Select, Textarea, Stepper), a BarbellView de `brand.tsx`, os gráficos da Evolução e o rodapé claro da Sessão, com o descanso. Iron continua sendo a tinta e a ação cheia no claro.",
     "keyCharacteristics": [
       "Cor de anilha em campo inteiro, na ordem da carga: 10 verde, 15 amarelo, 20 azul, 25 vermelho.",
       "Piso de borracha na primeira dobra, no cabeçalho e no rodapé; giz e papel nas seções de leitura.",
@@ -630,7 +662,7 @@
       },
       {
         "name": "A Regra da Placa",
-        "body": "Big Shoulders só em títulos, números de destaque, abas de sistema e marca, sempre em 900 e em caixa alta; a unidade \"kg\" fica em caixa baixa. Parágrafo, rótulo e botão são Archivo.",
+        "body": "Big Shoulders só em títulos, números de destaque, letras de treino, abas e marca, sempre em 900 e em caixa alta. A unidade fica em caixa baixa: número com `.num` dentro de `.plate-type` não sobe a caixa, e a unidade num `<span class=\"unidade\">` também não (\"55 kg × 6\", \"3.020 kcal\"). Parágrafo, rótulo e botão são Archivo.",
         "section": "typography"
       },
       {
@@ -652,6 +684,21 @@
         "name": "A Regra do Piso Plano",
         "body": "Seção não tem sombra nem degradê. Só a folha e o objeto que pousam num campo ganham sombra; entre duas seções claras vai o trilho.",
         "section": "elevation"
+      },
+      {
+        "name": "A Regra do Código dos Treinos",
+        "body": "No app, a letra do treino é a anilha da sua posição na ficha, em ordem de carga: A 25 vermelho, B 20 azul, C 15 amarelo, D 10 verde, E 5 branco, F 1,25 cromado, e recomeça no G. A mesma letra tem a mesma cor em toda tela (Hoje, Sessão, Fichas, Histórico, link do aluno) e no campo inteiro do próximo treino. Treino livre e treino sem ficha ficam cromados. A fonte é `src/lib/ui/cor-do-treino.ts`; a cor entra pelo estilo `var(--plate-*)`, nunca por classe `bg-plate-red` (a regra (a) de `color-usage.test.ts` continua valendo fora da anilha). Tinta: branco no vermelho, azul e verde; iron no amarelo, no branco e no cromado; o teste `cor-do-treino.test.ts` mede 4,5:1 ou mais em todas.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra da Cor que Não Julga",
+        "body": "Cor de anilha diz qual treino, nunca se está bom ou ruim. Acima ou abaixo da meta, atrasado ou em dia: sinal, palavra e ícone, em iron e aço.",
+        "section": "colors"
+      },
+      {
+        "name": "A Regra do Título sem Sobretítulo",
+        "body": "Nada de rótulo pequeno empilhado sobre um título. Quando a seção precisa de nome para o leitor de tela e o título visível já diz o que é, o nome vai dentro do título, em `sr-only` (\"Próximo treino: Treino B — Costas…\").",
+        "section": "typography"
       }
     ],
     "dos": [
@@ -672,7 +719,10 @@
       "Não use a Big Shoulders em parágrafo, rótulo ou botão, nem em peso abaixo de 900.",
       "Não ponha vidro, desfoque ou sombra em seção; o cabeçalho é sólido.",
       "Não volte à página creme com detalhes vermelhos miúdos e mocks de planilha, nem ao herói escuro com neon e foto de atleta.",
-      "Não leve este mundo para as telas do app (BarbellView, `--color-iron`, `.plate-type`) antes da fase 2."
+      "Não use cor de anilha para estado (meta batida, atraso, erro); ela diz qual treino ou qual carga.",
+      "Não pinte a letra do treino por classe nem invente cor fora de `cor-do-treino.ts`; o código é um só no app inteiro.",
+      "Não ponha sobretítulo acima de título, nem rótulo de coluna fazendo papel de título.",
+      "Não troque os campos de formulário, os gráficos ou o rodapé da Sessão \"para combinar\" sem medir de novo a leitura entre séries; ficaram incumbentes de propósito."
     ]
   }
 }

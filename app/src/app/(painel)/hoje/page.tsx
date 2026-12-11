@@ -219,7 +219,7 @@ function Hoje() {
     <div className="space-y-6">
       <header>
         <p className="text-sm font-semibold text-steel first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="plate-type mt-1 text-[2.6rem] leading-[0.98] text-balance sm:text-[3.25rem]">
+        <h1 className="plate-type mt-1 text-[2.5rem] leading-[0.98] text-balance sm:text-[3.25rem]">
           {hello}, {first}.
         </h1>
       </header>
@@ -308,39 +308,38 @@ function Hoje() {
           aria-labelledby="proximo"
           className="-mx-4 space-y-4 px-4 pb-5 pt-4 sm:mx-0 sm:rounded-[10px] sm:px-5"
         >
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
-            <div className="min-w-0">
-              <h2 id="proximo" className="col-head opacity-90">
-                Próximo treino
-              </h2>
-              <p className="mt-1 text-sm font-medium opacity-90">
-                {program.name}
-                {fromCoach ? ` · ${fromCoach}` : ""}
-                {validity && validity.state !== "ok" ? (
-                  <>
-                    {" · "}
-                    {/* Sobre o campo, o ícone vai na tinta do campo (o âmbar some no amarelo e no vermelho). */}
-                    <span className="whitespace-nowrap font-semibold">
-                      {VIcon ? <VIcon className="mr-1 inline-block size-4 align-[-0.1875rem]" aria-hidden /> : null}
-                      {validity.label}
-                    </span>
-                  </>
-                ) : null}
-              </p>
-            </div>
-            {program.days.length > 1 ? (
-              <SeletorDeDia dias={program.days} valor={day.key} onChange={setChosen} tinta={corDia!} />
-            ) : null}
+          {/* Sem sobretítulo: o seletor de dia abre o campo e o título é o próprio treino ("Treino B — Costas…", o mesmo
+              da tela da sessão). "Próximo treino" fica para o leitor de tela, dentro do título. */}
+          {program.days.length > 1 ? <SeletorDeDia dias={program.days} valor={day.key} onChange={setChosen} tinta={corDia!} /> : null}
+          <div className="min-w-0">
+            <h2 id="proximo" className="plate-type text-[2.25rem] leading-[0.98] text-balance break-words sm:text-[2.5rem]">
+              <span className="sr-only">Próximo treino: </span>
+              Treino {day.key}
+              {day.title ? <span className="opacity-90"> — {day.title}</span> : null}
+            </h2>
+            <p className="mt-2 text-[0.9375rem] font-medium opacity-90">
+              {program.name}
+              {fromCoach ? ` · ${fromCoach}` : ""}
+              {day.exercises.length ? (
+                <span className="num">
+                  {" · "}
+                  {day.exercises.length} {day.exercises.length === 1 ? "exercício" : "exercícios"} · cerca de {estimateDayMinutes(day)} min
+                </span>
+              ) : null}
+              {validity && validity.state !== "ok" ? (
+                <>
+                  {" · "}
+                  {/* Sobre o campo, o ícone vai na tinta do campo (o âmbar some no amarelo e no vermelho). */}
+                  <span className="whitespace-nowrap font-semibold">
+                    {VIcon ? <VIcon className="mr-1 inline-block size-4 align-[-0.1875rem]" aria-hidden /> : null}
+                    {validity.label}
+                  </span>
+                </>
+              ) : null}
+            </p>
           </div>
           {day.exercises.length ? (
             <>
-              <div className="min-w-0">
-                <p className="plate-type text-[1.35rem] leading-none opacity-90">Treino {day.key}</p>
-                <p className="plate-type mt-1 text-[2.25rem] leading-[0.98] text-balance break-words sm:text-[2.75rem]">{day.title || `Treino ${day.key}`}</p>
-                <p className="num mt-2 text-[0.9375rem] font-medium opacity-90">
-                  {day.exercises.length} {day.exercises.length === 1 ? "exercício" : "exercícios"} · cerca de {estimateDayMinutes(day)} min
-                </p>
-              </div>
               <LinkButton
                 href={`/sessao?p=${program.id}&d=${encodeURIComponent(day.key)}`}
                 size="lg"
@@ -607,7 +606,7 @@ function Hoje() {
               <li key={w} className="text-center">
                 <span className={cx("block text-[0.6875rem] font-bold uppercase", i === today ? "text-iron" : "text-steel")}>{w}</span>
                 {feito ? (
-                  <LetraDoTreino cor={feito.cor} letra={feito.letra} tamanho="sm" className="mt-1.5 h-10 w-full text-[1.25rem]" />
+                  <LetraDoTreino cor={feito.cor} letra={feito.letra} tamanho="sm" className="mt-1.5 h-10 w-full text-[1.375rem]" />
                 ) : (
                   <span className={cx("mt-1.5 grid h-10 place-items-center rounded-[4px]", i === today ? "border-2 border-iron" : "border border-dashed border-rule-strong")} />
                 )}

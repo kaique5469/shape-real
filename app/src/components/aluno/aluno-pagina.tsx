@@ -221,7 +221,7 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
               pt-BR. Na spec, por injeção: nome de 40 caracteres de 6 linhas e palavras partidas para 3 linhas a 320 px. */}
           <span className="plate-type grid h-12 w-10 shrink-0 place-items-center rounded-[6px] bg-borracha text-[1.6rem] leading-none text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.14)] sm:h-14 sm:w-12 sm:text-[2rem]">{student.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0 flex-1">
-            <h1 className="plate-type break-words text-[clamp(1.25rem,5.2vw+0.2rem,1.6rem)] leading-tight [text-wrap:balance] hyphens-auto sm:text-[1.9rem]">{student.name}</h1>
+            <h1 className="plate-type break-words text-[clamp(1.25rem,5.2vw+0.2rem,1.6rem)] leading-tight [text-wrap:balance] hyphens-auto sm:text-[2rem]">{student.name}</h1>
             <p className="mt-0.5 text-sm text-steel">{facts.join(" · ") || "Perfil ainda incompleto"}</p>
             {student.sample ? <Badge className="mt-1.5">aluno de exemplo</Badge> : null}
           </div>

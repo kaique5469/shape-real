@@ -102,7 +102,7 @@ export function PlacarDaDieta({ targets, sourceLine }: { targets: MacroTargets; 
       <dl>
         <div className="mt-1.5">
           <dt className="sr-only">Calorias</dt>
-          <dd className="num plate-type text-[3.5rem] leading-[0.9] sm:text-[4.25rem]">
+          <dd className="num plate-type text-[3.4rem] leading-[0.9]">
             {fmtInt(targets.kcal)}
             <span className="unidade text-[1.5rem] text-chalk/75"> kcal</span>
           </dd>
@@ -122,7 +122,7 @@ export function PlacarDaDieta({ targets, sourceLine }: { targets: MacroTargets; 
               <span aria-hidden className="size-2.5 shrink-0 rounded-[2px]" style={{ background: COR_MACRO[k] }} />
               <span className="truncate">{MACRO_LABEL[k].long}</span>
             </dt>
-            <dd className="num plate-type mt-1 text-[1.9rem] leading-none sm:text-[2.25rem]">
+            <dd className="num plate-type mt-1 text-[2rem] leading-none sm:text-[2.25rem]">
               {fmtInt(targets[k])}
               <span className="unidade text-[1rem] text-chalk/75"> g</span>
             </dd>

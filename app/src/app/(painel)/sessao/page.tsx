@@ -934,7 +934,7 @@ function Sessao() {
           <button onClick={() => setConfirmExit(true)} className="-ml-2 grid size-11 place-items-center rounded hover:bg-white/10" aria-label="Sair do treino">
             <X className="size-5" />
           </button>
-          <LetraDoTreino cor={corDaSessao(draft.session, program)} letra={draft.session.dayKey ?? "L"} tamanho="sm" className="h-10 min-w-8 text-[1.35rem]" />
+          <LetraDoTreino cor={corDaSessao(draft.session, program)} letra={draft.session.dayKey ?? "L"} tamanho="sm" className="h-10 min-w-8 text-[1.375rem]" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold">{draft.session.dayKey ? `Treino ${draft.session.dayKey}${draft.session.dayTitle ? ` — ${draft.session.dayTitle}` : ""}` : "Treino livre"}</p>
             <p className="num text-xs text-chalk/65">
@@ -1409,7 +1409,7 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
   return (
     <section data-uid={log.uid} className={cx("overflow-hidden rounded-[10px] border bg-paper transition-colors", open ? "border-iron" : complete ? "border-done/40" : "border-rule")}>
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-3 py-3 text-left sm:px-4">
-        <span className={cx("num plate-type grid h-9 w-8 shrink-0 place-items-center rounded-[4px] text-[1.3rem] leading-none", complete ? "bg-done text-white" : "bg-chalk-2")}>
+        <span className={cx("num plate-type grid h-9 w-8 shrink-0 place-items-center rounded-[4px] text-[1.375rem] leading-none", complete ? "bg-done text-white" : "bg-chalk-2")}>
           {complete ? <Check className="size-4" /> : index + 1}
         </span>
         <span className="min-w-0 flex-1">

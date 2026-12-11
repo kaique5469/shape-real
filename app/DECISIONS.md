@@ -2688,3 +2688,44 @@ na máquina, nada chegou ao PostHog: zero eventos no dia, conferido no próprio 
 - Achado para a fase 2: a barra do app (BarbellView, brand.tsx) anuncia o total com ponto para o leitor de tela
   ("52.5 kg: barra de 20 kg e por lado 15 + 1,25"); deve ser "52,5 kg", como no resto.
 - Rollback: promover o dpl_9xUxUveeN5opxG1U4P3zjTnrHvuY (233719a).
+
+## 2026-12-11 · Fase 2 do redesenho: o "Código das anilhas" nas telas do app
+
+**Pedido do dono (11/12):** "visual a gente ainda precisa melhorar, sinto que estamos muito genéricos ainda", com dois
+prints do Hoje e da Dieta no computador (menu branco com pílula preta, cartões brancos de borda cinza, botão preto de
+largura total, casas tracejadas). "Publica tudo" na mesma mensagem.
+
+**Decisão:** levar o mundo da página inicial para o app, com uma regra nova que só faz sentido no app: **o código dos
+treinos**. A letra do treino é a anilha da sua posição na ficha, em ordem de carga (A 25 vermelho, B 20 azul, C 15
+amarelo, D 10 verde, E 5 branco, F 1,25 cromado, recomeça no G); treino livre é cromado. A mesma letra tem a mesma cor
+em Hoje, Sessão, Fichas, Histórico e no link do aluno. Fonte única: `src/lib/ui/cor-do-treino.ts` (com teste de
+contraste da tinta, 4,5:1 ou mais em todas).
+
+O que mudou:
+- **Moldura:** menu lateral, cabeçalho e menu de baixo em borracha; item ativo em pílula Amarelo 15.
+- **Hoje:** o próximo treino é um campo inteiro na cor do dia, com a letra moldada atrás; título "Treino B — Costas…"
+  (sem sobretítulo: "Próximo treino" fica para o leitor de tela, dentro do h2); a semana vira uma barra que recebe uma
+  anilha por treino feito, na cor do treino, com casas tracejadas até a meta. Duas colunas a partir de 1024 px, mesma
+  ordem do DOM.
+- **Painel do personal:** placar azul (anilha de 20) com alunos, quem mandou treino e sem notícias; inicial do aluno em
+  plaquinha de borracha e mini-semana em lascas.
+- **Dieta:** metas num placar de borracha (calorias em número de placa, barra que divide as calorias das metas entre
+  proteína, carboidrato e gordura por 4, 4 e 9 kcal/g, e as três metas em gramas); horário de cada refeição numa
+  plaquinha de borracha.
+- **Abas de seção** (página do aluno no personal e Evolução): trilho de borracha com a ativa em Amarelo 15.
+- **Voz:** `.plate-type` passa de Archivo larga para Big Shoulders 900 em caixa alta; número (`.num`) e unidade
+  (`.unidade`) ficam em caixa baixa ("55 kg × 6", "3.020 kcal"). Escala do app documentada no DESIGN.md.
+- BarbellView agora anuncia "52,5 kg" (vírgula) ao leitor de tela, achado da conferência de 06/12.
+
+**Ficaram incumbentes, de propósito:** campos de formulário, gráficos da Evolução e o rodapé claro da Sessão (descanso,
+avisos, "Finalizar treino"). O rodapé é a parte mais usada entre séries; trocar para escuro exigiria refazer o
+descanso, o aviso de pausa e o de rascunho, e medir de novo a leitura. Fica para quando houver uso real para comparar.
+
+**Por que cor por posição e não por grupo muscular:** a posição é estável e já é o que o aluno chama ("hoje é o B"); o
+grupo muscular muda de ficha para ficha e criaria duas cores para a mesma letra. O custo: em ficha com mais de seis
+treinos a cor repete a partir do G (aceito; fichas de 7 ou mais dias são raras no público do beta).
+
+**Testes:** suíte 176/176 arquivos, 3002/3002. Quatro testes mudaram: três por marcação nova (avatar em plaquinha, texto
+da semana para leitor de tela, letra da ficha como anilha com `var(--plate-red)` e o vermelho ainda proibido fora dela) e
+um por data: o R3-7 de `workout-draft.test.ts` usava um rascunho de 24/11 e, a partir de 09/12, a pausa passava de 14
+dias e virava "retorno" (falha que não tinha a ver com o redesenho); agora roda com o relógio fixo em 27/11.
