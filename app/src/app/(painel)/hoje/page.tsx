@@ -669,7 +669,7 @@ function Hoje() {
               {stats.prs.map((p, i) => (
                 <li key={i} className="flex items-center gap-3 px-4 py-2.5">
                   <RecordMark variant="icon" label={false} />
-                  <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">{p.name}</span>
+                  <span className="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-snug">{p.name}</span>
                   <span className="num shrink-0 text-sm font-bold">{p.mark ?? ""}</span>
                   <span className="w-14 text-right text-xs text-steel">{fmtDate(p.date)}</span>
                 </li>

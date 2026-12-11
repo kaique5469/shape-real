@@ -101,7 +101,8 @@ function alturaRelativa(kg: number): number {
 
 /**
  * A semana como uma barra: cada treino da semana entra na manga como uma anilha na cor do dia treinado; com meta, as
- * vagas que faltam aparecem como anilha vazia (contorno cheio e fundo giz, nunca tracejado). A última anilha desliza para a manga quando é de hoje (o treino acabou de
+ * vagas que faltam aparecem como anilha vazia: só o contorno cheio, com a manga aparecendo por dentro (com fundo,
+ * parecia a anilha branca do treino E; tracejado, nunca). A última anilha desliza para a manga quando é de hoje (o treino acabou de
  * entrar); com movimento reduzido, tudo já aparece assentado (regra global de globals.css).
  */
 export function BarraDaSemana({
@@ -147,7 +148,7 @@ export function BarraDaSemana({
         const x = x0 + i * passo;
         if (!cor) {
           const h = H - 8;
-          return <rect key={i} x={x + 0.75} y={(H - h) / 2 + 0.75} width={larg - 1.5} height={h - 1.5} rx="3" fill="#f1f2ee" stroke="#c4c8c0" strokeWidth="1.5" />;
+          return <rect key={i} x={x + 0.75} y={(H - h) / 2 + 0.75} width={larg - 1.5} height={h - 1.5} rx="3" fill="none" stroke="#b8bcb4" strokeWidth="1.5" />;
         }
         const h = (H - 8) * alturaRelativa(cor.kg);
         const nova = novaHoje && i === feitos.length - 1;
