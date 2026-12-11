@@ -285,7 +285,7 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
 
       {/* Abaixo de sm, grade 3×2: as seis abas inteiras à vista a 320 e 360 px, sem arrastar (U8 3.9). */}
       <div className="no-print mb-5">
-        <Segmented label="Seção do aluno" value={tab} onChange={setTab} size="md" columns={3} options={TABS} />
+        <Segmented label="Seção do aluno" value={tab} onChange={setTab} size="md" columns={3} options={TABS} abas className="sm:w-max" />
       </div>
 
       {tab === "resumo" ? (

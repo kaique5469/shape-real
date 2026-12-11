@@ -184,6 +184,7 @@ export function Segmented<T extends string | number>({
   className,
   size = "md",
   columns,
+  abas = false,
 }: {
   value: T;
   onChange: (v: T) => void;
@@ -193,13 +194,23 @@ export function Segmented<T extends string | number>({
   size?: "sm" | "md";
   /** Abaixo de sm, grade com N colunas; a partir de sm, linha que quebra. */
   columns?: number;
+  /**
+   * Abas de seção (fase 2 do redesenho): trilho de borracha com a ativa em Amarelo 15, a mesma linguagem do menu do
+   * app; rótulos na voz da placa. Para escolha de formulário (sexo, pose, frequência), deixe o padrão.
+   */
+  abas?: boolean;
 }) {
   const grid = Boolean(columns && columns > 0);
   return (
     <div
       role="radiogroup"
       aria-label={label}
-      className={cx(grid ? cx("grid sm:flex sm:flex-wrap sm:gap-1.5", columns! >= 6 ? "gap-0.5" : "gap-1.5") : "flex flex-wrap gap-1.5", className)}
+      data-surface={abas ? "dark" : undefined}
+      className={cx(
+        grid ? cx("grid sm:flex sm:flex-wrap", abas ? "gap-1" : cx("sm:gap-1.5", columns! >= 6 ? "gap-0.5" : "gap-1.5")) : cx("flex flex-wrap", abas ? "gap-1" : "gap-1.5"),
+        abas && "rounded-[10px] bg-borracha p-1",
+        className,
+      )}
       style={grid ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((o) => {
@@ -212,15 +223,22 @@ export function Segmented<T extends string | number>({
             aria-checked={active}
             onClick={() => onChange(o.value)}
             className={cx(
-              "rounded-[var(--radius-ficha)] border font-semibold transition-colors",
-              grid ? "min-w-0 text-center sm:text-left" : "text-left",
-              size === "sm" ? "min-h-10 pointer-coarse:min-h-11 py-1.5 text-sm" : "min-h-11 py-2.5 text-[0.9375rem]",
+              "rounded-[var(--radius-ficha)] transition-colors",
+              abas ? "plate-type min-h-11 py-2 text-[1.125rem] leading-none" : "border font-semibold",
+              grid ? cx("min-w-0 text-center", !abas && "sm:text-left") : abas ? "text-center" : "text-left",
+              !abas && (size === "sm" ? "min-h-10 pointer-coarse:min-h-11 py-1.5 text-sm" : "min-h-11 py-2.5 text-[0.9375rem]"),
               grid ? (size === "sm" ? "px-1 sm:px-3" : "px-1 sm:px-3.5") : size === "sm" ? "px-3" : "px-3.5",
-              active ? "border-iron bg-iron text-chalk" : "border-rule-strong bg-paper text-iron hover:border-iron",
+              abas
+                ? active
+                  ? "bg-plate-yellow text-iron"
+                  : "text-chalk/80 hover:bg-white/10 hover:text-white"
+                : active
+                  ? "border-iron bg-iron text-chalk"
+                  : "border-rule-strong bg-paper text-iron hover:border-iron",
             )}
           >
             <span className="block">{o.label}</span>
-            {o.hint ? <span className={cx("mt-0.5 block text-xs font-normal", active ? "text-chalk/75" : "text-steel")}>{o.hint}</span> : null}
+            {o.hint ? <span className={cx("mt-0.5 block text-xs font-normal", active ? (abas ? "text-iron/75" : "text-chalk/75") : abas ? "text-chalk/65" : "text-steel")}>{o.hint}</span> : null}
           </button>
         );
       })}

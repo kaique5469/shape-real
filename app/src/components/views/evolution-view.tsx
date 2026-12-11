@@ -64,7 +64,8 @@ export function EvolutionView({
           track("section_viewed", { area: "evolucao", tab: t, by_coach: byCoach });
         }}
         size="sm"
-        className="min-w-max"
+        className="w-max"
+        abas
         options={[
           { value: "cargas", label: "Cargas" },
           { value: "corpo", label: "Peso e medidas" },

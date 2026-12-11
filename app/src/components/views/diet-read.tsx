@@ -24,8 +24,9 @@ import { dietTotals, sumItems } from "@/lib/domain/nutrition-base";
 import type { DietPlan, MacroTargets, Meal } from "@/lib/domain/types";
 
 /**
- * Peças de leitura da Dieta (U3). Todo número de dieta fica dentro de `data-area="dieta-numeros"` e só usa
- * iron/steel: acima ou abaixo da meta aparecem pelo sinal e pela palavra, nunca pela cor (U3 R11).
+ * Peças de leitura da Dieta (U3). Todo número de dieta fica dentro de `data-area="dieta-numeros"` e nunca muda de
+ * cor por estado: acima ou abaixo da meta aparecem pelo sinal e pela palavra, nunca pela cor (U3 R11). No claro,
+ * iron/steel; no placar de borracha, branco e giz.
  */
 
 /** Valor da tabela: calorias sem unidade (o cabeçalho diz "kcal"), gramas com " g". */
@@ -69,6 +70,67 @@ export function TargetsList({ targets, sourceLine, compact, className }: { targe
       </dl>
       {sourceLine ? <p className="mt-3 text-sm text-steel">{sourceLine}</p> : null}
     </div>
+  );
+}
+
+/** kcal por grama de cada macro (Atwater), só para dividir a barra do placar. */
+const KCAL_POR_G = { proteinG: 4, carbsG: 4, fatG: 9 } as const;
+type MacroGrama = keyof typeof KCAL_POR_G;
+const MACROS_G: readonly MacroGrama[] = ["proteinG", "carbsG", "fatG"];
+/** Marcador quadrado em cor de anilha (o mesmo das listas da página inicial); o rótulo ao lado diz o que é. */
+const COR_MACRO: Record<MacroGrama, string> = { proteinG: "var(--plate-yellow)", carbsG: "var(--plate-white)", fatG: "var(--plate-chrome)" };
+
+/**
+ * Placar das metas do dia (fase 2 do redesenho): borracha de ponta a ponta no celular, as calorias em número de
+ * placa e as três metas em gramas lado a lado. A barra divide as calorias das metas entre proteína, carboidrato e
+ * gordura (4, 4 e 9 kcal por grama); é desenho (aria-hidden): os números estão no `dl`.
+ */
+export function PlacarDaDieta({ targets, sourceLine }: { targets: MacroTargets; sourceLine?: string | null }) {
+  const id = useId();
+  const partes = MACROS_G.map((k) => ({ k, kcal: Math.max(0, targets[k]) * KCAL_POR_G[k] }));
+  const soma = partes.reduce((a, p) => a + p.kcal, 0);
+  return (
+    <section
+      aria-labelledby={id}
+      data-area="dieta-numeros"
+      data-surface="dark"
+      className="-mx-4 bg-borracha px-4 pb-5 pt-4 text-white sm:mx-0 sm:rounded-[10px] sm:px-6 sm:pt-5"
+    >
+      <h2 id={id} className="col-head text-chalk/70">
+        Metas do dia
+      </h2>
+      <dl>
+        <div className="mt-1.5">
+          <dt className="sr-only">Calorias</dt>
+          <dd className="num plate-type text-[3.5rem] leading-[0.9] sm:text-[4.25rem]">
+            {fmtInt(targets.kcal)}
+            <span className="unidade text-[1.5rem] text-chalk/75"> kcal</span>
+          </dd>
+        </div>
+      </dl>
+      {soma > 0 ? (
+        <div aria-hidden className="mt-4 flex h-2.5 gap-[3px]">
+          {partes.map((p) =>
+            p.kcal > 0 ? <span key={p.k} className="rounded-[2px]" style={{ background: COR_MACRO[p.k], flexGrow: p.kcal, flexBasis: 0 }} /> : null,
+          )}
+        </div>
+      ) : null}
+      <dl className="mt-3.5 grid grid-cols-3 divide-x divide-white/15">
+        {MACROS_G.map((k) => (
+          <div key={k} className="min-w-0 px-2.5 first:pl-0 last:pr-0 sm:px-4">
+            <dt className="flex items-center gap-1.5 text-[0.8125rem] font-semibold text-chalk/80">
+              <span aria-hidden className="size-2.5 shrink-0 rounded-[2px]" style={{ background: COR_MACRO[k] }} />
+              <span className="truncate">{MACRO_LABEL[k].long}</span>
+            </dt>
+            <dd className="num plate-type mt-1 text-[1.9rem] leading-none sm:text-[2.25rem]">
+              {fmtInt(targets[k])}
+              <span className="unidade text-[1rem] text-chalk/75"> g</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {sourceLine ? <p className="mt-4 text-sm text-chalk/75">{sourceLine}</p> : null}
+    </section>
   );
 }
 
@@ -195,16 +257,17 @@ function MealRead({ meal }: { meal: Meal }) {
   const id = useId();
   const t = sumItems(meal.items);
   return (
-    <section aria-labelledby={id} className="overflow-hidden rounded-[8px] border border-rule bg-paper">
-      <div className="flex items-baseline justify-between gap-3 border-b border-rule bg-chalk px-4 py-2.5">
-        <h3 id={id} className="min-w-0 text-base font-bold">
-          {meal.name.trim() || "Refeição"}
-        </h3>
+    <section aria-labelledby={id} className="overflow-hidden rounded-[10px] border border-rule bg-paper">
+      {/* O horário é uma plaquinha de borracha à esquerda (como o número do exercício na sessão); sem horário, só o nome. */}
+      <div className="flex items-center gap-3 border-b border-rule px-4 py-2.5">
         {meal.time ? (
-          <time dateTime={meal.time} className="num shrink-0 text-sm text-steel">
+          <time dateTime={meal.time} className="num plate-type grid h-8 shrink-0 place-items-center rounded-[4px] bg-borracha px-2 text-[1.125rem] leading-none text-white">
             {meal.time}
           </time>
         ) : null}
+        <h3 id={id} className="min-w-0 text-base font-bold">
+          {meal.name.trim() || "Refeição"}
+        </h3>
       </div>
       <ul className="ruled">
         {meal.items.map((i) => (
@@ -213,8 +276,8 @@ function MealRead({ meal }: { meal: Meal }) {
           </li>
         ))}
       </ul>
-      <p className="num border-t border-rule px-4 py-2 text-sm text-steel">
-        {fmtInt(t.kcal)} kcal · {fmtInt(t.proteinG)} g de proteína
+      <p className="num border-t border-rule bg-chalk px-4 py-2 text-sm text-steel">
+        <span className="font-bold text-iron">{fmtInt(t.kcal)} kcal</span> · {fmtInt(t.proteinG)} g de proteína
       </p>
     </section>
   );
@@ -245,9 +308,7 @@ export function DietRead({
   const meals = diet.meals.filter((m) => m.items.length);
   return (
     <>
-      <Panel title="Metas do dia">
-        <TargetsList targets={diet.targets} sourceLine={targetsSourceLine(origin)} />
-      </Panel>
+      <PlacarDaDieta targets={diet.targets} sourceLine={targetsSourceLine(origin)} />
 
       <section id="cardapio" aria-labelledby={headId} className="space-y-3">
         <div>
@@ -264,7 +325,7 @@ export function DietRead({
               {meals.map((m) => (
                 <MealRead key={m.uid} meal={m} />
               ))}
-              <p className="num text-[0.9375rem] text-iron">
+              <p className="num border-t-2 border-iron pt-2.5 text-[0.9375rem] text-iron">
                 <span className="font-bold">Total do cardápio:</span> {macroLine(dietTotals(diet))}
               </p>
             </>
