@@ -11,7 +11,7 @@ import { ResumoAluno } from "@/components/anamnese/resumo-aluno";
 import { ProgramList } from "@/components/program/program-list";
 import { RecordMark } from "@/components/record-mark";
 import { LetraDoTreino } from "@/components/treino-visual";
-import { corDaSessao } from "@/lib/ui/cor-do-treino";
+import { corDaSessao, type CorDoTreino } from "@/lib/ui/cor-do-treino";
 import { StudentForm, useQuestionarioLigado } from "@/components/student-form";
 import { DietView } from "@/components/views/diet-view";
 import { EvolutionView } from "@/components/views/evolution-view";
@@ -219,9 +219,9 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
 
       <header className="no-print mb-5">
         <div className="flex items-start gap-3">
-          {/* E5 (RM-23): avatar de 40 px abaixo de sm e nome com tamanho fluido, linhas equilibradas e hifenização em
+          {/* Inicial num círculo de borracha (revisão final de 11/12: a plaquinha quadrada é a letra do treino). E5 (RM-23): avatar de 44 px abaixo de sm e nome com tamanho fluido, linhas equilibradas e hifenização em
               pt-BR. Na spec, por injeção: nome de 40 caracteres de 6 linhas e palavras partidas para 3 linhas a 320 px. */}
-          <span className="plate-type grid h-12 w-10 shrink-0 place-items-center rounded-[6px] bg-borracha text-[1.6rem] leading-none text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.14)] sm:h-14 sm:w-12 sm:text-[2rem]">{student.name.slice(0, 1).toUpperCase()}</span>
+          <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-full bg-borracha text-[1.25rem] font-bold leading-none text-white sm:size-14 sm:text-[1.5rem]">{student.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0 flex-1">
             <h1 className="plate-type break-words text-[clamp(1.25rem,5.2vw+0.2rem,1.6rem)] leading-tight [text-wrap:balance] hyphens-auto sm:text-[2rem]">{student.name}</h1>
             <p className="mt-0.5 text-sm text-steel">{facts.join(" · ") || "Perfil ainda incompleto"}</p>
@@ -524,12 +524,15 @@ function SummaryPanels({ student, data, onTab, onEdit }: { student: Profile; dat
   const id = student.id;
 
   const weeks = useMemo(() => {
-    const out: { start: string; count: number }[] = [];
+    const out: { start: string; count: number; letras: { cor: CorDoTreino; letra: string }[] }[] = [];
     const now = new Date();
+    const ficha = data.programs.find((p) => p.active) ?? null;
     for (let i = 3; i >= 0; i--) {
       const d = new Date(now.getTime() - i * 7 * 86_400_000);
       const start = weekStart(d.toISOString());
-      out.push({ start, count: data.sessions.filter((s) => weekStart(s.startedAt) === start).length });
+      const daSemana = data.sessions.filter((s) => weekStart(s.startedAt) === start).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
+      // As mesmas plaquinhas que o aluno vê (revisão final de 11/12): letra e cor de cada treino recebido, na ordem.
+      out.push({ start, count: daSemana.length, letras: daSemana.map((s) => ({ cor: corDaSessao(s, ficha), letra: s.dayKey ?? "L" })) });
     }
     return out;
   }, [data]);
@@ -576,9 +579,13 @@ function SummaryPanels({ student, data, onTab, onEdit }: { student: Profile; dat
                 <li key={w.start} className="flex items-center gap-3 text-sm">
                   <span className="num w-24 shrink-0 text-steel">{current ? "Esta semana" : fmtDate(w.start, { day: "2-digit", month: "2-digit" })}</span>
                   <span className="flex flex-1 flex-wrap gap-1" aria-hidden>
-                    {Array.from({ length: slots }, (_, k) => (
-                      <span key={k} className={cx("h-3.5 w-5 rounded-[3px] border", k < w.count ? "border-done bg-done" : "border-rule-strong bg-transparent")} />
-                    ))}
+                    {Array.from({ length: slots }, (_, k) =>
+                      w.letras[k] ? (
+                        <LetraDoTreino key={k} cor={w.letras[k]!.cor} letra={w.letras[k]!.letra} tamanho="sm" className="h-7 min-w-6 rounded-[4px] text-[1rem]" />
+                      ) : (
+                        <span key={k} className="h-7 w-6 rounded-[4px] bg-chalk ring-1 ring-inset ring-rule" />
+                      ),
+                    )}
                   </span>
                   {/* Indicador sem cor de estado (U7 R6): os quadradinhos já mostram a proporção. */}
                   <span className="num shrink-0 font-semibold text-iron">

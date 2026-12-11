@@ -213,8 +213,10 @@ export function Segmented<T extends string | number>({
       )}
       style={grid ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
     >
-      {options.map((o) => {
+      {options.map((o, i) => {
         const active = o.value === value;
+        // Abas em grade (celular): a última, sozinha na linha, ocupa o resto dela em vez de deixar um buraco.
+        const resto = grid && abas && i === options.length - 1 ? columns! - ((options.length - 1) % columns!) : 1;
         return (
           <button
             key={String(o.value)}
@@ -222,6 +224,7 @@ export function Segmented<T extends string | number>({
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
+            style={resto > 1 ? { gridColumn: `span ${resto} / span ${resto}` } : undefined}
             className={cx(
               "rounded-[var(--radius-ficha)] transition-colors",
               abas ? "plate-type min-h-11 py-2 text-[1.125rem] leading-none" : "border font-semibold",

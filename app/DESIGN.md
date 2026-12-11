@@ -501,7 +501,7 @@ A assinatura da primeira dobra: uma barra olímpica de lado que se carrega até 
 - **Letra:** plaquinha chapada na cor do treino com a letra em Big Shoulders, sem brilho nem chanfro (o filete de brilho é do desenho da anilha, não da plaquinha); anel interno de 1 px em Pauta Forte nas claras (branco e cromado). Tamanhos de 28, 32, 44 e 64 px de altura. Aparece em Fichas, Histórico, Sessão, link do aluno, na semana do Hoje, no último treino do aluno e na lista de alunos do personal.
 - **Barra da semana:** uma barra cromada de lado recebe uma anilha por treino feito, na cor do treino e com a altura da carga dela; as que faltam para a meta são anilhas vazias: só o contorno cheio em Pauta Forte, com a manga aparecendo por dentro (nunca tracejado, nunca com fundo, que parecia a anilha branca do treino E). A anilha de hoje desliza ao entrar (respeita o movimento reduzido). É desenho (`role="img"` com o texto da semana); os dias têm texto para o leitor de tela.
 - **Dias da semana (Hoje):** sete colunas com a sigla do dia; dia treinado mostra a plaquinha do treino feito, dia sem treino é uma casa de giz sem borda, e hoje ganha anel interno de 2 px em iron. A barra diz quantos; os dias dizem quando. Embaixo, os números da semana ("Treinos na semana 2 de 3 · 1 parcial", que a barra não mostra).
-- **Semana na lista do personal:** as mesmas plaquinhas, de 28 px, dos treinos recebidos na semana (na ordem em que foram feitos) e casas de giz para os que faltam até a meta: o personal vê as mesmas letras e cores que o aluno. A inicial do aluno fica num círculo de borracha, nunca numa plaquinha quadrada.
+- **Semana na lista do personal:** as mesmas plaquinhas, de 28 px, dos treinos recebidos na semana (na ordem em que foram feitos) e casas de giz para os que faltam até a meta: o personal vê as mesmas letras e cores que o aluno. A inicial do aluno fica num círculo de borracha, nunca numa plaquinha quadrada (na lista e no cabeçalho da página do aluno). Na página do aluno, "Treinos recebidos" usa as mesmas plaquinhas, semana a semana.
 - **Hoje no computador:** à esquerda, o campo do treino e logo embaixo a semana; à direita, recordes, dieta e o último treino.
 
 ### Placar
@@ -511,7 +511,7 @@ A assinatura da primeira dobra: uma barra olímpica de lado que se carrega até 
 
 ### Abas de seção
 - Trilho de borracha com 4 px de respiro e cantos de 10 px; abas de 44 px em Big Shoulders a 1,125rem; a ativa é Amarelo 15 com texto iron (a mesma linguagem do menu), as outras em giz a 80% com hover branco a 10%.
-- No celular, grade: 3 colunas na página do aluno (personal), para as seis abas; 2 colunas na Evolução. Nada rola para o lado nem corta rótulo. A partir de 640 px, uma linha. Escolhas de formulário (sexo, pose, frequência) continuam no Segmented incumbente.
+- No celular, grade: 3 colunas na página do aluno (personal), para as seis abas; 2 colunas na Evolução; a última aba, sozinha na linha, ocupa a linha inteira. Nada rola para o lado nem corta rótulo. A partir de 640 px, uma linha. Escolhas de formulário (sexo, pose, frequência) continuam no Segmented incumbente.
 
 ### Marca
 - PlateMark de 28 px e a palavra SHAPE·REAL em Wordmark, com o ponto em Vermelho 25 e o selo "beta" enquanto o app estiver em beta. A marca já é a mesma no app inteiro.
