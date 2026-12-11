@@ -104,6 +104,21 @@ Anote as frases do jeito que a pessoa disse. Elas viram texto da página inicial
 
 **Planilha simples, uma linha por personal:** canal, versão da mensagem, data do contato, respondeu (s/n), testou (s/n), cadastrou aluno (s/n), mandou ficha (s/n), aluno registrou treino (quantos), conversa do dia 10 (s/n), principal elogio, principal problema, indicou alguém (s/n).
 
-**No PostHog:** o funil acima (visita com `utm_campaign=piloto` → `landing_cta_clicked` → `tester_started` → `student_created` → `ficha_link_sent` → `workout_completed`), quebrado por `utm_source` e `utm_content`. Os eventos já existem no app; falta montar o painel. **Bloqueado agora:** o conector do PostHog precisa ser autorizado de novo nas configurações de conectores do claude.ai. Depois disso, o funil pode ser criado por aqui.
+**No PostHog:** painel [Piloto com personais](https://us.posthog.com/project/757609/dashboard/2491528), fixado no projeto. Contas de teste e o tráfego de verificação (`utm_source=qa-verificacao`) ficam fora de todos os cards. Janela de 14 dias por pessoa.
+
+| Card | O que mostra |
+|---|---|
+| [Do convite ao personal recebendo treinos](https://us.posthog.com/project/757609/insights/PQOOGiKD) | Funil do personal: visita com `utm_campaign=piloto` → `landing_cta_clicked` → `student_created` → `ficha_link_sent` → `treinos_link_received`. As três últimas etapas só contam o uso real (`app_mode` local ou conta), não o painel de exemplo. |
+| [Funil por canal](https://us.posthog.com/project/757609/insights/VOVuqZdo) | O mesmo funil, separado por `utm_source`. O canal é o da visita pelo link. |
+| [Mensagem A x B](https://us.posthog.com/project/757609/insights/EudrZop7) | O mesmo funil, separado por `utm_content`. Com 10 pessoas mostra tendência, não vencedora. |
+| [Alunos que pegaram o hábito](https://us.posthog.com/project/757609/insights/wAQt5Vzg) | Funil do aluno: `ficha_link_opened` → 1º `workout_completed` → 2º `workout_completed`, só aluno acompanhado por personal. |
+| [Treinos de alunos por dia](https://us.posthog.com/project/757609/insights/KyQGzHVN) | Treinos registrados e envios dos treinos de volta ao personal (`treinos_link_sent`), por dia. |
+| Erros por dia | O mesmo card do painel principal, numa seção que começa fechada. |
+
+**Por que dois funis:** personal e aluno são pessoas diferentes, em celulares diferentes, e a medição não liga um ao outro, de propósito (nada de id, nome ou telefone). Por isso a etapa "Pegou" não dá para ver por personal: o funil do personal termina quando ele recebe os treinos do aluno, e o hábito do aluno aparece à parte. Quem é quem fica na planilha.
+
+**O que ainda não foi visto ao vivo:** `treinos_link_received` e a marca `acompanhado` nunca chegaram ao projeto, porque nenhum uso real aconteceu desde a versão que as envia. Os filtros seguem o código e os testes, mas vale abrir o painel no dia 2 do piloto e conferir se a primeira pessoa aparece.
+
+**O funil conta para menos, nunca para mais:** quem abre o link no navegador do Instagram e depois continua no Chrome vira duas pessoas na medição, e o funil perde essa pessoa no meio. Se a planilha mostrar mais ativações que o painel, a diferença provavelmente é essa.
 
 **Cuidado com amostra pequena:** com 10 pessoas, uma ativação a mais ou a menos muda a taxa em 10 pontos. Leia o funil junto com as conversas, nunca sozinho.
