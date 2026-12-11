@@ -2764,3 +2764,12 @@ precisa do servidor antigo e roda só na conferência ao vivo). Sem rolagem late
 **Velocidade (A/B intercalado, build local, celular emulado 4x CPU e 1,6 Mbps, 9 medições por rota, mediana):** abrir
 2260 → 2288 ms (+1,2%), receber 2396 → 2408 (+0,5%), questionário 2332 → 2304 (−1,2%), entrar 2020 → 2020, testar
 3484 → 3484, hoje 1816 → 1812 (−0,2%). Dentro do ruído das rodadas anteriores (±2%). JS até o load +0,2 a +3,1 KB.
+
+**No ar (11/12): 0bb551e, dpl_FwikkXGVXMYzFtV4ZV4ECKdNPfWj.** Conferência ao vivo, com a guarda que aborta o envio ao
+analytics: rodapé com a versão nova e sem rolagem lateral; PostHog só depois do load (~3 s), sem erro; tester3 7/7,
+questionário 27/27, beta-kit 9/9, beta 9/9, tester 10/10, tester2 7/7, pwa 4/4, leitor de tela 18/18, restaurar dois
+contextos 15/15, leitor telas novas 34/34, cobertura offline 18/18 rotas; r4-ds 244/244 (com "compat"). Caronas: s1 e
+s4–s9 passaram; s2 e s3 falharam só porque comparavam o innerText de títulos que agora ficam em caixa alta por CSS
+("PARTE DO TREINO NA CONTA." contra "Parte do treino na conta."). Com a leitura sem a transformação (a mesma correção
+do r4-ds), s2 e s3 passaram ao vivo, 34/34, sem erro de página e sem termo proibido no analytics.
+Volta, se precisar: dpl_98naPLZrC4kLMAdyZ4Lx9e8SAcPr (ac07b38).
