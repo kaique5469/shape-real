@@ -2729,3 +2729,27 @@ treinos a cor repete a partir do G (aceito; fichas de 7 ou mais dias são raras 
 da semana para leitor de tela, letra da ficha como anilha com `var(--plate-red)` e o vermelho ainda proibido fora dela) e
 um por data: o R3-7 de `workout-draft.test.ts` usava um rascunho de 24/11 e, a partir de 09/12, a pausa passava de 14
 dias e virava "retorno" (falha que não tinha a ver com o redesenho); agora roda com o relógio fixo em 27/11.
+
+**Revisão final independente (11/12).** Um revisor separado, sem acesso à conversa do build, leu as 16 capturas (360 e
+1280 px), o brief e o DESIGN.md e devolveu "fix" com 8 correções. Aplicadas:
+- **Cartões:** a folha de papel erguida sobre o giz (`.folha`, sombra Objeto erguido, sem borda cinza nem filete sob o
+  título) no lugar do cartão branco de borda cinza, que era exatamente o padrão que o dono chamou de genérico. 30 lugares
+  mais o `Panel`.
+- **Tracejado:** saiu dos dias do Hoje (casa de giz; hoje com anel iron) e da barra da semana (vaga só em contorno; com
+  fundo giz ela parecia a anilha branca do treino E).
+- **Cor que não julga:** "feito" (`done`) passou do verde da anilha de 10 para iron, e o recorde do vermelho para
+  borracha, sempre com troféu e palavra. Ao lado da plaquinha azul do B, um selo vermelho lia como "treino A". O botão do
+  WhatsApp fica verde (é a marca dele).
+- **Personal vê as mesmas letras:** a lista de alunos mostra os treinos da semana como plaquinhas nas cores do aluno
+  (`treinosSemana` no resumo, calculado com os treinos já carregados, sem consulta nova) e a inicial vira círculo de
+  borracha, para não competir com a letra do treino. O último treino do aluno ganhou a plaquinha.
+- **Plaquinha chapada:** sem o brilho e o chanfro por dentro, que imitavam relevo numa peça que o resto do mundo desenha
+  chapada.
+- **Sem sobretítulo:** a data do Hoje foi para baixo do título; "Metas do dia" no placar da Dieta virou título de verdade.
+- **Computador:** a semana desceu para baixo do campo do treino, na coluna da esquerda (eram ~385 px de giz vazio).
+- **360 px:** abas da Evolução em grade de 2 colunas (o trilho cortava "VOLUM"); título do Histórico quebra em vez de
+  cortar, com o recorde na linha de baixo; nome do recorde no Hoje também quebra.
+
+**Recusado, com motivo:** tirar o "Treinos na semana 2 de 3" (o revisor achou que repete a barra). Ele carrega "· 1
+parcial", que a barra não mostra, e a decisão R3-4 trava esse texto em teste. **Dívida anotada:** o azul dos links
+(`info-ink` = tinta da anilha de 20) ainda divide matiz com o treino B.
