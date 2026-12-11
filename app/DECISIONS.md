@@ -2753,3 +2753,14 @@ dias e virava "retorno" (falha que não tinha a ver com o redesenho); agora roda
 **Recusado, com motivo:** tirar o "Treinos na semana 2 de 3" (o revisor achou que repete a barra). Ele carrega "· 1
 parcial", que a barra não mostra, e a decisão R3-4 trava esse texto em teste. **Dívida anotada:** o azul dos links
 (`info-ink` = tinta da anilha de 20) ainda divide matiz com o treino B.
+
+**Conferência antes de publicar (11/12).** Segunda passada do revisor: 7 das 8 correções resolvidas, 1 parcial (inicial
+do aluno ainda em plaquinha na página do aluno, semanas sem letras) e 1 regressão (aba solitária na Evolução em 360 px).
+As três foram corrigidas e conferidas em captura nova. Suíte 177/177 arquivos, 3004/3004 testes, tsc limpo. Bateria de
+roteiros no build final: tester3 7/7, questionário 27/27, beta-kit 9/9, beta 9/9, tester 10/10, tester2 7/7, pwa 4/4,
+leitor de tela 18/18, restaurar dois contextos 15/15, leitor telas novas 34/34; r4-ds sem falha em 14 blocos ("compat"
+precisa do servidor antigo e roda só na conferência ao vivo). Sem rolagem lateral em nenhuma tela a 360 e 1280 px.
+
+**Velocidade (A/B intercalado, build local, celular emulado 4x CPU e 1,6 Mbps, 9 medições por rota, mediana):** abrir
+2260 → 2288 ms (+1,2%), receber 2396 → 2408 (+0,5%), questionário 2332 → 2304 (−1,2%), entrar 2020 → 2020, testar
+3484 → 3484, hoje 1816 → 1812 (−0,2%). Dentro do ruído das rodadas anteriores (±2%). JS até o load +0,2 a +3,1 KB.
