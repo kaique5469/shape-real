@@ -1,5 +1,6 @@
 "use client";
 
+import { MiniSemana } from "@/components/treino-visual";
 import Link from "next/link";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -389,7 +390,7 @@ function Alunos() {
         <section aria-label="Por onde começar" className="mb-6 rounded-[8px] border border-rule-strong bg-paper">
           <div className="flex items-start justify-between gap-3 border-b border-rule px-4 py-3">
             <div>
-              <h2 className="text-lg font-bold">{isTester ? "Você está no painel do personal" : "Seu painel está pronto"}</h2>
+              <h2 className="plate-type text-[1.6rem] leading-[0.98]">{isTester ? "Você está no painel do personal" : "Seu painel está pronto"}</h2>
               <p className="mt-0.5 text-sm text-steel">
                 {local ? "Sem cadastro: tudo fica salvo neste aparelho." : "Seus alunos e fichas ficam salvos na sua conta."}
                 {samples.length ? (samples.length === 1 ? " O aluno marcado como exemplo abaixo é fictício, para você explorar." : ` Os ${samples.length} alunos marcados como exemplo abaixo são fictícios, para você explorar.`) : ""}
@@ -489,23 +490,25 @@ function Alunos() {
         />
       ) : (
         <div className="space-y-5">
-          <dl className="grid grid-cols-3 divide-x divide-rule rounded-[8px] border border-rule bg-paper py-3 text-center">
-            <div className="px-1">
-              <dt className="text-xs text-steel">Alunos</dt>
-              <dd className="num plate-type text-2xl">
+          {/* Fase 2 do redesenho (11/12): o placar do personal é o campo azul (anilha de 20), como na página inicial. Branco
+              sobre o azul: 6,81:1; rótulos a 85% (5,3:1). */}
+          <dl data-plate data-surface="dark" className="relative isolate -mx-4 grid grid-cols-3 divide-x divide-white/20 overflow-hidden bg-plate-blue py-4 text-center text-white sm:mx-0 sm:rounded-[10px]">
+            <div className="flex flex-col-reverse px-1">
+              <dt className="mt-1 text-xs font-medium text-white/85">Alunos</dt>
+              <dd className="num plate-type text-[2.6rem] leading-none">
                 {quota.count}
-                {quota.max === null ? null : <span className="text-sm text-steel">/{quota.max}</span>}
-                {samples.length ? <span className="block text-xs font-normal tracking-normal text-steel [font-stretch:normal]">+{samples.length} de exemplo</span> : null}
+                {quota.max === null ? null : <span className="text-[1.25rem] text-white/75">/{quota.max}</span>}
+                {samples.length ? <span className="mt-0.5 block font-sans text-xs font-normal normal-case tracking-normal text-white/85">+{samples.length} de exemplo</span> : null}
               </dd>
             </div>
-            <div className="px-1">
-              <dt className="text-xs text-steel">{textos.semana}</dt>
-              <dd className="num plate-type text-2xl">{activeWeek}</dd>
+            <div className="flex flex-col-reverse px-1">
+              <dt className="mt-1 text-xs font-medium text-white/85">{textos.semana}</dt>
+              <dd className="num plate-type text-[2.6rem] leading-none">{activeWeek}</dd>
             </div>
-            <div className="px-1">
+            <div className="flex flex-col-reverse px-1">
               {/* Modo local: o personal só vê o treino que o aluno mandou. "Sem treinar" só vale na nuvem. */}
-              <dt className="text-xs text-steel">{local ? "Sem notícias" : "Sem treinar"}</dt>
-              <dd className="num plate-type text-2xl text-iron">{quietCount}</dd>
+              <dt className="mt-1 text-xs font-medium text-white/85">{local ? "Sem notícias" : "Sem treinar"}</dt>
+              <dd className="num plate-type text-[2.6rem] leading-none">{quietCount}</dd>
             </div>
           </dl>
 
@@ -648,8 +651,8 @@ function StudentRow({ row, mode }: { row: Row; mode: "local" | "supabase" }) {
   const selo = row.selo ? { ...row.selo, ...SELO_ICON[row.selo.selo] } : null;
   return (
     <li>
-      <Link href={hrefAluno(s.profile.id)} className="flex items-center gap-3 rounded-[8px] border border-rule bg-paper px-3 py-3 hover:border-iron sm:px-4">
-        <span className="plate-type grid size-11 shrink-0 place-items-center rounded-full bg-iron text-chalk">{s.profile.name.slice(0, 1).toUpperCase()}</span>
+      <Link href={hrefAluno(s.profile.id)} className="flex items-center gap-3 rounded-[10px] border border-rule bg-paper px-3 py-3 transition-colors duration-150 hover:border-iron sm:px-4">
+        <span className="plate-type grid h-12 w-10 shrink-0 place-items-center rounded-[6px] bg-borracha text-[1.6rem] leading-none text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.14)]">{s.profile.name.slice(0, 1).toUpperCase()}</span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
             <span className="truncate font-bold">{s.profile.name}</span>
@@ -671,7 +674,13 @@ function StudentRow({ row, mode }: { row: Row; mode: "local" | "supabase" }) {
               {pendingText(top, { lastSessionAt: s.lastSessionAt, daysWithoutNews: row.newsDays, validity, dor: row.dor }, mode)}
             </span>
           ) : null}
-          {summary ? <span className="num block text-sm text-steel">{summary}</span> : null}
+          {summary ? (
+            <span className="num block text-sm text-steel">
+              {/* A semana como anilhas pretas na manga: feitas cheias, as que faltam em cinza (o texto ao lado diz o mesmo). */}
+              {week !== null && goal ? <MiniSemana feitos={week} meta={goal} className="mr-2 align-[-2px]" /> : null}
+              {summary}
+            </span>
+          ) : null}
           {/* R4-12 a: o último treino recebido foi parcial ("Último treino parcial (1 de 24)"); só informa, não chama. */}
           {row.ultimoParcial ? (
             <span data-ultimo-parcial className="num block text-sm text-steel">

@@ -1,5 +1,7 @@
 "use client";
 
+import { LetraDoTreino } from "@/components/treino-visual";
+import { corDaSessao } from "@/lib/ui/cor-do-treino";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
@@ -793,7 +795,7 @@ function ReceberTreinos({
       <ul className="ruled rounded-[var(--radius-ficha)] border border-rule bg-paper text-[0.9375rem]">
         {mostrados.map((s, i) => (
           <li key={s.id} ref={novos > 0 && i === 0 ? primeiroNovo : undefined} tabIndex={novos > 0 && i === 0 ? -1 : undefined} className="flex items-center gap-3 px-4 py-2.5">
-            <span className="plate-type grid h-9 min-w-9 place-items-center rounded bg-iron px-1.5 text-chalk">{s.dayKey ?? "L"}</span>
+            <LetraDoTreino cor={corDaSessao(s, null)} letra={s.dayKey ?? "L"} tamanho="sm" className="h-9 min-w-8 text-[1.25rem]" />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-semibold">{s.dayTitle || (s.dayKey ? `Treino ${s.dayKey}` : "Treino livre")}</span>
               <span className="flex flex-wrap items-center gap-x-2 text-sm text-steel">

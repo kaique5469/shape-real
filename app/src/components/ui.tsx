@@ -248,7 +248,7 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: React
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="plate-type text-[1.75rem] leading-[1.05] text-balance sm:text-[2.25rem]">{title}</h1>
+        <h1 className="plate-type text-[2.5rem] leading-[0.98] text-balance sm:text-[3.25rem]">{title}</h1>
         {sub ? <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] text-steel">{sub}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
@@ -256,13 +256,16 @@ export function PageHeader({ title, sub, actions }: { title: string; sub?: React
   );
 }
 
-/** Painel = folha da ficha: papel branco, pauta fina, sem sombra pesada. */
+/**
+ * Painel = folha da ficha: papel branco, pauta fina, sem sombra pesada. Fase 2 do redesenho (11/12): cantos de folha
+ * (10 px) e o título na voz das anilhas (Big Shoulders 900, caixa alta).
+ */
 export function Panel({ title, action, children, className, pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={cx("overflow-hidden rounded-[var(--radius-ficha)] border border-rule bg-paper", className)}>
+    <section className={cx("overflow-hidden rounded-[10px] border border-rule bg-paper", className)}>
       {title ? (
-        <div className="flex items-center justify-between gap-3 border-b border-rule px-4 py-3">
-          <h2 className="text-[0.9375rem] font-bold">{title}</h2>
+        <div className="flex min-h-12 items-center justify-between gap-3 border-b border-rule px-4 py-2.5">
+          <h2 className="plate-type text-[1.375rem] leading-none">{title}</h2>
           {action}
         </div>
       ) : null}
@@ -273,9 +276,9 @@ export function Panel({ title, action, children, className, pad = true }: { titl
 
 export function Empty({ title, body, action, illustration }: { title: string; body: ReactNode; action?: ReactNode; illustration?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-[var(--radius-ficha)] border border-dashed border-rule-strong bg-paper/60 p-6">
+    <div className="flex flex-col items-start gap-3 rounded-[10px] border border-dashed border-rule-strong bg-paper/60 p-6">
       {illustration}
-      <h3 className="text-lg font-bold">{title}</h3>
+      <h3 className="plate-type text-[1.6rem] leading-[0.98]">{title}</h3>
       <div className="max-w-[52ch] text-[0.9375rem] text-steel">{body}</div>
       {action}
     </div>
@@ -404,7 +407,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
     >
       {/* Fechar com 44×44 px que nunca encolhe com título longo; py-3 e -mr-2 mantêm a altura e o alinhamento do cabeçalho. */}
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-rule px-5 py-3">
-        <h2 id={titleId} className="min-w-0 text-lg font-bold">
+        <h2 id={titleId} className="plate-type min-w-0 text-[1.5rem] leading-none">
           {title}
         </h2>
         <button type="button" onClick={onClose} className="-mr-2 grid size-11 shrink-0 place-items-center rounded hover:bg-chalk-2" aria-label="Fechar">

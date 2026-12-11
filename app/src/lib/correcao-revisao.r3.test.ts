@@ -153,7 +153,8 @@ describe("R3-20: foco e marcos para o leitor de tela", () => {
 
   it("'Sua semana' do Hoje: o estado do dia em texto (sr-only), sem aria-label num <span> sem papel", () => {
     const hoje = fonte("app/(painel)/hoje/page.tsx");
-    expect(hoje).toContain('<span className="sr-only">{done ? "treinou" : "sem treino"}</span>');
+    // Fase 2 do redesenho (11/12): o texto diz também qual treino foi ("treinou, treino A").
+    expect(hoje).toContain('<span className="sr-only">{feito ? `treinou${feito.letra !== "L" ? `, treino ${feito.letra}` : ", treino livre"}` : "sem treino"}</span>');
     expect(hoje).not.toMatch(/aria-label=\{done \? `\$\{w\}: treinou`/);
   });
 });

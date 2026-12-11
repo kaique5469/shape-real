@@ -105,7 +105,8 @@ describe("telas movidas: o que mudou de propósito", () => {
 
   it("E5 (RM-23): avatar de 40 px abaixo de sm e o nome fluido, equilibrado e com hifenização", () => {
     const pagina = ler("aluno-pagina.tsx");
-    expect(pagina).toContain('className="plate-type grid size-10 shrink-0 place-items-center rounded-full bg-iron text-lg text-chalk sm:size-14 sm:text-xl"');
+    // Fase 2 do redesenho (11/12): o avatar é uma laje de borracha com a inicial, 40 px de largura abaixo de sm.
+    expect(pagina).toContain('className="plate-type grid h-12 w-10 shrink-0 place-items-center rounded-[6px] bg-borracha text-[1.6rem] leading-none text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.14)] sm:h-14 sm:w-12 sm:text-[2rem]"');
     expect(pagina).toContain('<h1 className="plate-type break-words text-[clamp(1.25rem,5.2vw+0.2rem,1.6rem)] leading-tight [text-wrap:balance] hyphens-auto sm:text-[1.9rem]">{student.name}</h1>');
     expect(pagina).not.toContain("size-14 shrink-0");
   });

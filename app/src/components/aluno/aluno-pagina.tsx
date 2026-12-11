@@ -219,7 +219,7 @@ function Aluno({ id, modo }: { id: string; modo: ModoDasRotas }) {
         <div className="flex items-start gap-3">
           {/* E5 (RM-23): avatar de 40 px abaixo de sm e nome com tamanho fluido, linhas equilibradas e hifenização em
               pt-BR. Na spec, por injeção: nome de 40 caracteres de 6 linhas e palavras partidas para 3 linhas a 320 px. */}
-          <span className="plate-type grid size-10 shrink-0 place-items-center rounded-full bg-iron text-lg text-chalk sm:size-14 sm:text-xl">{student.name.slice(0, 1).toUpperCase()}</span>
+          <span className="plate-type grid h-12 w-10 shrink-0 place-items-center rounded-[6px] bg-borracha text-[1.6rem] leading-none text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.14)] sm:h-14 sm:w-12 sm:text-[2rem]">{student.name.slice(0, 1).toUpperCase()}</span>
           <div className="min-w-0 flex-1">
             <h1 className="plate-type break-words text-[clamp(1.25rem,5.2vw+0.2rem,1.6rem)] leading-tight [text-wrap:balance] hyphens-auto sm:text-[1.9rem]">{student.name}</h1>
             <p className="mt-0.5 text-sm text-steel">{facts.join(" · ") || "Perfil ainda incompleto"}</p>
@@ -706,7 +706,7 @@ function SummaryPanels({ student, data, onTab, onEdit }: { student: Profile; dat
       {data.sessions.length || sortedMetrics.length ? (
         <div className="flex flex-col gap-3 rounded-[var(--radius-ficha)] border border-rule bg-paper p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 className="text-[0.9375rem] font-bold">Relatório de evolução</h2>
+            <h2 className="plate-type text-[1.375rem] leading-none">Relatório de evolução</h2>
             <p className="mt-0.5 text-sm text-steel">Presença, exercícios que melhoraram e medidas do período, prontos para enviar a {first} pelo WhatsApp ou em PDF.</p>
           </div>
           <Button variant="secondary" onClick={() => onTab("relatorio")} icon={<FileText className="size-4" />} className="shrink-0">

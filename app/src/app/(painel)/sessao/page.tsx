@@ -1,5 +1,7 @@
 "use client";
 
+import { LetraDoTreino } from "@/components/treino-visual";
+import { corDaSessao } from "@/lib/ui/cor-do-treino";
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarCheck, Check, ChevronDown, Info, Minus, MoreHorizontal, Play, Plus, Square, Timer, Trash2, TrendingUp, TriangleAlert, Trophy, Volume2, VolumeX, X } from "lucide-react";
@@ -925,11 +927,14 @@ function Sessao() {
   return (
     <div className={cx("min-h-dvh", !footH && "pb-40")} style={footH ? { paddingBottom: footH + 16 } : undefined}>
       {/* Superfície escura: o anel de foco fica chalk (16,27:1), não o azul (2,69:1 sobre iron). */}
-      <header ref={headRef} data-surface="dark" className="sticky top-0 z-20 bg-iron text-chalk">
+      {/* Fase 2 do redesenho (11/12): cabeçalho em borracha, a letra do treino como a anilha do dia e uma faixa de 4 px
+          na cor dela embaixo (o treino B é azul aqui, no Hoje, na semana e no histórico). */}
+      <header ref={headRef} data-surface="dark" className="sticky top-0 z-20 bg-borracha text-chalk">
         <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
           <button onClick={() => setConfirmExit(true)} className="-ml-2 grid size-11 place-items-center rounded hover:bg-white/10" aria-label="Sair do treino">
             <X className="size-5" />
           </button>
+          <LetraDoTreino cor={corDaSessao(draft.session, program)} letra={draft.session.dayKey ?? "L"} tamanho="sm" className="h-10 min-w-8 text-[1.35rem]" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-bold">{draft.session.dayKey ? `Treino ${draft.session.dayKey}${draft.session.dayTitle ? ` — ${draft.session.dayTitle}` : ""}` : "Treino livre"}</p>
             <p className="num text-xs text-chalk/65">
@@ -947,7 +952,7 @@ function Sessao() {
             </p>
           </div>
           {elapsed !== null ? (
-            <span className="num plate-type text-lg" aria-label="Tempo ativo de treino">
+            <span className="num plate-type text-[1.5rem] leading-none" aria-label="Tempo ativo de treino">
               {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
             </span>
           ) : null}
@@ -971,6 +976,7 @@ function Sessao() {
         <div className="h-1 bg-white/10">
           <div className="h-full bg-done transition-[width] duration-300" style={{ width: `${stats.total ? (stats.done / stats.total) * 100 : 0}%` }} />
         </div>
+        <div aria-hidden className="h-1 transition-[background-color] duration-200" style={{ background: corDaSessao(draft.session, program).fundo }} />
       </header>
 
       <main ref={mainRef} className="mx-auto max-w-2xl space-y-3 px-3 py-4 sm:px-4">
@@ -1401,9 +1407,9 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
   }, [open]);
 
   return (
-    <section data-uid={log.uid} className={cx("overflow-hidden rounded-[8px] border bg-paper transition-colors", open ? "border-iron" : complete ? "border-done/40" : "border-rule")}>
+    <section data-uid={log.uid} className={cx("overflow-hidden rounded-[10px] border bg-paper transition-colors", open ? "border-iron" : complete ? "border-done/40" : "border-rule")}>
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-3 py-3 text-left sm:px-4">
-        <span className={cx("num grid size-8 shrink-0 place-items-center rounded text-sm font-bold", complete ? "bg-done text-white" : "bg-chalk-2")}>
+        <span className={cx("num plate-type grid h-9 w-8 shrink-0 place-items-center rounded-[4px] text-[1.3rem] leading-none", complete ? "bg-done text-white" : "bg-chalk-2")}>
           {complete ? <Check className="size-4" /> : index + 1}
         </span>
         <span className="min-w-0 flex-1">

@@ -62,7 +62,7 @@ export function BarbellView({ totalKg, barKg = 20, className }: { totalKg: numbe
   let x = 26;
   return (
     <figure data-plate className={cx("flex items-center gap-3", className)}>
-      <svg viewBox={`0 0 220 ${h}`} className="h-16 w-full min-w-0 max-w-[220px] flex-1" role="img" aria-label={`${totalKg} kg: barra de ${barKg} kg e por lado ${r.perSide.map((p) => p.label).join(" + ") || "nenhuma anilha"}`}>
+      <svg viewBox={`0 0 220 ${h}`} className="h-16 w-full min-w-0 max-w-[220px] flex-1" role="img" aria-label={`${kgTexto(totalKg)} kg: barra de ${kgTexto(barKg)} kg e por lado ${r.perSide.map((p) => p.label).join(" + ") || "nenhuma anilha"}`}>
         <rect x="0" y={h / 2 - 3} width="220" height="6" rx="2" fill="#9aa0a7" />
         <rect x="18" y={h / 2 - 9} width="8" height="18" rx="1.5" fill="#6b7179" />
         {r.perSide.map((p, i) => {
@@ -86,6 +86,11 @@ export function BarbellView({ totalKg, barKg = 20, className }: { totalKg: numbe
       </figcaption>
     </figure>
   );
+}
+
+/** Carga no jeito brasileiro para o leitor de tela: "52,5", nunca "52.5". */
+function kgTexto(kg: number): string {
+  return String(kg).replace(".", ",");
 }
 
 export { PLATES };

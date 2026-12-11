@@ -46,7 +46,7 @@ export function TargetsList({ targets, sourceLine, compact, className }: { targe
               <dt className="text-xs text-steel">{MACRO_LABEL[k].compact}</dt>
               <dd className="num plate-type text-xl text-iron">
                 {fmtInt(targets[k])}
-                {MACRO_LABEL[k].unit === "g" ? <span className="text-xs font-semibold text-steel"> g</span> : null}
+                {MACRO_LABEL[k].unit === "g" ? <span className="unidade text-xs font-semibold text-steel"> g</span> : null}
               </dd>
             </div>
           ))}
@@ -251,7 +251,7 @@ export function DietRead({
 
       <section id="cardapio" aria-labelledby={headId} className="space-y-3">
         <div>
-          <h2 id={headId} className="text-lg font-bold">
+          <h2 id={headId} className="plate-type text-[1.6rem] leading-[0.98]">
             Cardápio do dia
           </h2>
           {/* Só com cardápio: em leitura_metas, "Cardápio de Rafael" contradiria a frase de baixo ("sem cardápio por

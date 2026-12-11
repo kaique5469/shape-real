@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { assignLinks, linkGroups } from "@/lib/domain/session-flow";
 import type { PlannedExercise, Program, Session, Technique } from "@/lib/domain/types";
 import { startRest } from "@/lib/domain/rest";
@@ -491,6 +491,14 @@ const supinoFeito = (pain: boolean, startedAt = "2026-11-24T10:00:00Z"): Session
 const comCarga: Program = { ...program, days: program.days.map((d) => ({ ...d, exercises: d.exercises.map((e) => (e.exerciseId === "supino_reto_barra" ? { ...e, loadKg: 50 } : e)) })) };
 
 describe("R3-7: dor marcada da última vez → carga vazia e nenhuma sugestão de carga", () => {
+  // Relógio fixo 3 dias depois do treino de exemplo (24/11): sem ele, a partir de 08/12 a pausa passava de 14 dias e a
+  // sugestão virava "retorno" (o teste dependia da data em que rodava).
+  beforeEach(() => {
+    vi.useFakeTimers({ now: new Date("2026-11-27T12:00:00Z"), toFake: ["Date"] });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
   it("aceite: buildDraft com dor no supino → séries com loadKg null, mesmo com a carga na ficha (a última feita)", () => {
     const d = buildDraft("u", comCarga, "A", [supinoFeito(true)]);
     const sup = d.session.exercises.find((e) => e.exerciseId === "supino_reto_barra")!;

@@ -104,9 +104,10 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
       {focus ? (
         children
       ) : (
-        <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-          <aside className="no-print sticky top-0 hidden h-dvh flex-col border-r border-rule bg-paper px-3 py-5 lg:flex">
-            <Link href={nav[0]!.href} className="px-2">
+        <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:bg-[linear-gradient(to_right,var(--color-borracha)_15rem,transparent_15rem)]">
+          {/* Moldura em borracha (fase 2 do redesenho, 11/12): o piso preto da academia em volta das folhas de papel. */}
+          <aside data-surface="dark" className="no-print sticky top-0 hidden h-dvh flex-col bg-borracha px-3 py-5 text-white lg:flex">
+            <Link href={nav[0]!.href} className="inline-flex min-h-11 items-center px-2">
               <Logo />
             </Link>
             <nav aria-label="Navegação do app" className="mt-8 flex flex-col gap-0.5">
@@ -116,8 +117,8 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
                   href={n.href}
                   aria-current={active(n.href) ? "page" : undefined}
                   className={cx(
-                    "flex items-center gap-3 rounded-[6px] px-3 py-2.5 text-[0.9375rem] font-semibold transition-colors",
-                    active(n.href) ? "bg-iron text-chalk" : "text-iron hover:bg-chalk-2",
+                    "flex min-h-11 items-center gap-3 rounded-[6px] px-3 py-2.5 text-[0.9375rem] font-semibold transition-colors duration-150",
+                    active(n.href) ? "bg-plate-yellow text-iron" : "text-chalk/80 hover:bg-white/10 hover:text-white",
                   )}
                 >
                   <n.icon className="size-[1.15rem]" aria-hidden />
@@ -125,20 +126,20 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
                 </Link>
               ))}
             </nav>
-            <div className="mt-auto rounded-[6px] border border-rule px-3 py-3">
-              <p className="truncate text-sm font-semibold">{user.name}</p>
-              <p className="text-xs text-steel">{user.role === "coach" ? "Personal" : "Aluno"} · {isTester ? "teste com tudo liberado" : `plano ${plan === "free" ? "Grátis" : plan === "pro" ? "Pro" : "Personal"}`}</p>
+            <div className="mt-auto rounded-[6px] px-3 py-3 ring-1 ring-inset ring-white/15">
+              <p className="truncate text-sm font-semibold text-white">{user.name}</p>
+              <p className="text-xs text-chalk/70">{user.role === "coach" ? "Personal" : "Aluno"} · {isTester ? "teste com tudo liberado" : `plano ${plan === "free" ? "Grátis" : plan === "pro" ? "Pro" : "Personal"}`}</p>
             </div>
           </aside>
 
           <div className="min-w-0">
             {/* px-safe no lugar do px-4 (RM-25): deitado, com o recorte do iPhone, logo e nome saem de baixo dele. */}
-            <header className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-rule bg-chalk/90 px-safe backdrop-blur lg:hidden">
+            <header data-surface="dark" className="no-print sticky top-0 z-20 flex h-14 items-center justify-between border-b border-white/10 bg-borracha px-safe text-white lg:hidden">
               {/* Alvo de 44 px (U8 3.5): o logo é link para o início. */}
               <Link href={nav[0]!.href} className="inline-flex min-h-11 items-center">
                 <Logo />
               </Link>
-              <span className="max-w-[45%] truncate text-sm font-semibold text-steel">{user.name.split(" ")[0]}</span>
+              <span className="max-w-[45%] truncate text-sm font-semibold text-chalk/75">{user.name.split(" ")[0]}</span>
             </header>
             {/* Fim do conteúdo acima da navegação inferior também com a área segura do iPhone (U8 3.3); laterais com o recorte (RM-25). */}
             <main className="mx-auto max-w-5xl px-safe pb-[calc(7rem+env(safe-area-inset-bottom))] pt-6 lg:px-8 lg:pb-12 lg:pt-10">{children}</main>
@@ -148,7 +149,8 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
           <nav
             aria-label="Navegação do app"
             data-bottom-nav
-            className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-rule bg-paper/95 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] backdrop-blur lg:hidden"
+            data-surface="dark"
+            className="no-print fixed inset-x-0 bottom-0 z-30 grid border-t border-white/10 bg-borracha pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] lg:hidden"
             style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}
           >
             {nav.map((n) => (
@@ -156,9 +158,9 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
                 key={n.href}
                 href={n.href}
                 aria-current={active(n.href) ? "page" : undefined}
-                className={cx("flex flex-col items-center gap-0.5 py-2.5 text-[0.6875rem] font-semibold", active(n.href) ? "text-iron" : "text-steel")}
+                className={cx("flex flex-col items-center gap-0.5 py-2.5 text-[0.6875rem] font-semibold", active(n.href) ? "text-white" : "text-chalk/70")}
               >
-                <span className={cx("grid h-7 w-12 place-items-center rounded-full transition-colors", active(n.href) && "bg-iron text-chalk")}>
+                <span className={cx("grid h-7 w-12 place-items-center rounded-full transition-colors duration-150", active(n.href) && "bg-plate-yellow text-iron")}>
                   <n.icon className="size-[1.15rem]" aria-hidden />
                 </span>
                 {n.label}

@@ -1,5 +1,7 @@
 "use client";
 
+import { LetraDoTreino } from "@/components/treino-visual";
+import { corPorPosicao } from "@/lib/ui/cor-do-treino";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -209,10 +211,10 @@ export function ProgramList({ ownerId, hrefFicha, newHref, canExport, student }:
           const VIcon = vIcon ? VALIDITY_ICON[vIcon] : null;
           const count = p.days.reduce((n, d) => n + d.exercises.length, 0);
           return (
-            <li key={p.id} className="rounded-[8px] border border-rule bg-paper">
+            <li key={p.id} className="rounded-[10px] border border-rule bg-paper">
               <Link href={hrefFicha(p.id)} className="block px-4 pb-2 pt-3.5">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="min-w-0 break-words text-lg font-bold leading-snug">{p.name}</span>
+                  <span className="plate-type min-w-0 break-words text-[1.6rem] leading-[0.98]">{p.name}</span>
                   {p.active && !templates ? (
                     <Badge tone="done">
                       <CheckCircle2 className="size-3" /> Ativa
@@ -220,7 +222,15 @@ export function ProgramList({ ownerId, hrefFicha, newHref, canExport, student }:
                   ) : null}
                   {!templates ? <Badge>{SOURCE[p.source]}</Badge> : null}
                 </span>
-                <span className="num mt-1 block text-sm text-steel">
+                {/* Os dias da ficha como as anilhas deles (o texto logo abaixo já diz quantos treinos são). */}
+                {p.days.length ? (
+                  <span aria-hidden className="mt-2.5 flex flex-wrap gap-1">
+                    {p.days.map((d, i) => (
+                      <LetraDoTreino key={d.key + i} cor={corPorPosicao(i)} letra={d.key} tamanho="sm" />
+                    ))}
+                  </span>
+                ) : null}
+                <span className="num mt-2 block text-sm text-steel">
                   {getSystem(p.system).name} · {GOAL_LABEL[p.goal]} · {p.days.length} {p.days.length === 1 ? "treino" : "treinos"} · {count} {count === 1 ? "exercício" : "exercícios"}
                 </span>
                 <span className="num block text-sm text-steel">

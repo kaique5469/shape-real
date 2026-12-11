@@ -56,10 +56,12 @@ describe("folha da ficha (U7b)", () => {
     exercises: [ex("1", "bi_set", "Supino reto"), ex("2", "bi_set", "Crucifixo"), ex("3", "normal", "Tríceps corda")],
   };
 
-  it("a letra do treino é identidade (bg-brand + data-brand) e a técnica fica em iron", () => {
+  it("a letra do treino é a anilha do dia (data-plate, fundo pela variável da anilha) e a técnica fica em iron", () => {
     const out = html(createElement(FichaDay, { day }));
-    expect(out).toMatch(new RegExp(`<span ${ATTR("data-brand")} class="[^"]*\\bbg-brand\\b[^"]*">A</span>`));
+    // Fase 2 do redesenho (11/12): A é a anilha de 25 (vermelha), pelo estilo var(--plate-red), nunca por classe.
+    expect(out).toMatch(/<span data-plate="true" class="[^"]*\btext-white\b[^"]*" style="background:var\(--plate-red\)">A<\/span>/);
     expect(out).toMatch(/<span class="font-semibold text-iron">[^<]+<\/span>/);
-    expect(out).not.toMatch(RED);
+    // Fora da anilha (data-plate), o vermelho continua proibido: estado e ênfase ficam em iron.
+    expect(out.replace(/<span data-plate="true"[^>]*>A<\/span>/, "")).not.toMatch(RED);
   });
 });

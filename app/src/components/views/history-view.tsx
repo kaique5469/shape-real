@@ -1,5 +1,7 @@
 "use client";
 
+import { LetraDoTreino } from "@/components/treino-visual";
+import { corDaSessao } from "@/lib/ui/cor-do-treino";
 import { useMemo, useState } from "react";
 import { ChevronDown, Download, Info, Trash2 } from "lucide-react";
 import { DeliveryLine, StatusRegion } from "@/components/delivery-status";
@@ -130,11 +132,11 @@ export function HistoryView({
               const state = delivery?.stateOf(s.id) ?? null;
               const text = state && delivery ? sessionDeliveryText(state, delivery.coachFirst) : null;
               return (
-                <li key={s.id} className="overflow-hidden rounded-[8px] border border-rule bg-paper">
+                <li key={s.id} className="overflow-hidden rounded-[10px] border border-rule bg-paper">
                   {/* R4-17: a linha toda fora da captura automática, com ou sem dor. Dentro do botão, a linha "Dor marcada…"
                       muda a forma do que é tocado (um toque nela ou no ícone dela só existe quando houve dor). */}
                   <button onClick={() => setOpen(isOpen ? null : s.id)} aria-expanded={isOpen} className="ph-no-capture flex w-full items-center gap-3 px-4 py-3 text-left">
-                    <span className="plate-type grid h-10 min-w-10 place-items-center rounded bg-iron px-1.5 text-chalk">{s.dayKey ?? "L"}</span>
+                    <LetraDoTreino cor={corDaSessao(s, null)} letra={s.dayKey ?? "L"} tamanho="sm" className="h-10 min-w-9 text-[1.35rem]" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-bold">{s.dayTitle?.trim() || (s.dayKey ? `Treino ${s.dayKey}` : "Treino livre")}</span>
                       <span className="num block text-xs text-steel">

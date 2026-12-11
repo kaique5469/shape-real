@@ -197,7 +197,7 @@ function CompareCard({ progress, byCoach, who }: { progress: ExerciseProgress; b
   return (
     <section aria-labelledby={hid} className="overflow-hidden rounded-[var(--radius-ficha)] border border-rule bg-paper">
       <div className="border-b border-rule px-4 py-3">
-        <h2 id={hid} className="text-[0.9375rem] font-bold">
+        <h2 id={hid} className="plate-type text-[1.375rem] leading-none">
           {labels.title}
         </h2>
       </div>

@@ -13,7 +13,9 @@ import { DeliveryLine } from "@/components/delivery-status";
 import { SendToCoach, usePendingWorkouts } from "@/components/send-to-coach";
 import { TargetsList } from "@/components/views/diet-read";
 import { estimateDayMinutes } from "@/lib/domain/duracao";
-import { Alert, Button, Empty, LinkButton, Panel, Segmented, Skeleton, cx } from "@/components/ui";
+import { Alert, Button, Empty, LinkButton, Panel, Skeleton, cx } from "@/components/ui";
+import { BarraDaSemana, CampoDoTreino, LetraDoTreino, SeletorDeDia } from "@/components/treino-visual";
+import { corDaSessao, corDoDia, type CorDoTreino } from "@/lib/ui/cor-do-treino";
 import { track } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
 import {
@@ -91,8 +93,14 @@ function Hoje() {
     if (!data) return null;
     const now = new Date();
     const thisWeek = weekStart(now.toISOString());
-    const weekSessions = data.sessions.filter((s) => weekStart(s.startedAt) === thisWeek);
+    const weekSessions = data.sessions.filter((s) => weekStart(s.startedAt) === thisWeek).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
     const doneDays = new Set(weekSessions.map((s) => (new Date(s.startedAt).getDay() + 6) % 7));
+    // Fase 2 do redesenho (11/12): cada treino da semana entra na barra como a anilha do dia treinado.
+    const semanaCores = weekSessions.map((s) => corDaSessao(s, data.program));
+    const diaDaSemana = new Map<number, { cor: CorDoTreino; letra: string }>();
+    for (const s of weekSessions) diaDaSemana.set((new Date(s.startedAt).getDay() + 6) % 7, { cor: corDaSessao(s, data.program), letra: s.dayKey ? s.dayKey.slice(0, 2) : "L" });
+    const ultima = weekSessions[weekSessions.length - 1];
+    const novaHoje = Boolean(ultima && new Date(ultima.startedAt).toDateString() === now.toDateString());
     const month = data.sessions.filter((s) => now.getTime() - new Date(s.startedAt).getTime() < 30 * 86_400_000).length;
     // Cada recorde com a série que bateu a marca (a mesma do resumo do treino).
     const prs = recentRecords(data.sessions, 5);
@@ -101,6 +109,9 @@ function Hoje() {
     const pausa = avisoDePausa(data.sessions, now);
     return {
       doneDays,
+      semanaCores,
+      diaDaSemana,
+      novaHoje,
       streak: weekStreak(data.sessions),
       month,
       // Volume pela convenção única (volumeDaSessao): o volumeKg gravado é só cache (R3-6 B).
@@ -132,6 +143,7 @@ function Hoje() {
   const coachFirst = coachName?.split(" ")[0] ?? null;
   const fromCoach = program && program.createdBy !== user!.id ? (coachName ? `ficha de ${coachName}` : "ficha do seu personal") : null;
   const validity = program ? programValidity(program.createdAt, program.durationWeeks) : null;
+  const corDia = program && day ? corDoDia(program.days, day.key) : null;
   const vIcon = validityIcon(validity);
   const VIcon = vIcon === "CalendarX" ? CalendarX : vIcon === "CalendarClock" ? CalendarClock : null;
   // Meta da semana: a mesma conta de /alunos (segunda a domingo ÷ dias da ficha ativa ou do perfil).
@@ -207,10 +219,15 @@ function Hoje() {
     <div className="space-y-6">
       <header>
         <p className="text-sm font-semibold text-steel first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
-        <h1 className="plate-type mt-1 text-[2rem] leading-tight sm:text-[2.4rem]">
+        <h1 className="plate-type mt-1 text-[2.6rem] leading-[0.98] text-balance sm:text-[3.25rem]">
           {hello}, {first}.
         </h1>
       </header>
+
+      {/* Computador (fase 2, 11/12): duas colunas, o treino à esquerda e a semana à direita. A ordem do HTML é a do
+          celular: a coluna da direita começa na semana, que no celular já vem depois de tudo o que fica à esquerda. */}
+      <div className="space-y-6 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-start lg:gap-6 lg:space-y-0">
+      <div className="min-w-0 space-y-6">
 
       {/* Os avisos de ?nova e ?ficha ficam logo DEPOIS do cartão principal (M-B, RM-06): antes dele, empurravam o
           "Começar treino" para trás do menu na primeira chegada (320×568, 360×612, 375×548). ?dieta e ?personal ficam aqui. */}
@@ -249,7 +266,7 @@ function Hoje() {
         <section aria-labelledby="treino-hoje" data-hoje="registrado" className="space-y-3 rounded-[8px] border border-rule bg-paper p-4">
           <div>
             {/* "Treino B registrado hoje · 1 de 24 séries" (a completude só com plannedSets, R3-4). */}
-            <h2 id="treino-hoje" className="flex items-start gap-2 text-lg font-bold leading-snug">
+            <h2 id="treino-hoje" className="flex items-start gap-2 text-[1.0625rem] font-bold leading-snug">
               <CircleCheck className="mt-0.5 size-5 shrink-0 text-done-ink" aria-hidden />
               <span className="min-w-0">{hojeReg.linha}</span>
             </h2>
@@ -279,23 +296,32 @@ function Hoje() {
         </section>
       ) : null}
 
-      {/* Próximo treino: a ação principal do app fica no topo, sem rolar */}
+      {/* Próximo treino: a ação principal do app fica no topo, sem rolar. Fase 2 do redesenho (11/12): o cartão é um campo
+          inteiro na cor da anilha do dia (A 25 vermelho, B 20 azul, C 15 amarelo, D 10 verde, E 5 branco), com a letra
+          moldada ao fundo. Textos de aviso e listas vão em folhas de papel sobre o campo. */}
       {hojeReg && program && day ? null : program && day ? (
-        <section ref={backInCard ? proximoRef : undefined} tabIndex={backInCard ? -1 : undefined} aria-labelledby="proximo" className="space-y-3 rounded-[8px] border border-rule bg-paper p-4">
-          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+        <CampoDoTreino
+          cor={corDia!}
+          molde={day.key.slice(0, 3)}
+          ref={backInCard ? proximoRef : undefined}
+          tabIndex={backInCard ? -1 : undefined}
+          aria-labelledby="proximo"
+          className="-mx-4 space-y-4 px-4 pb-5 pt-4 sm:mx-0 sm:rounded-[10px] sm:px-5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-3">
             <div className="min-w-0">
-              <h2 id="proximo" className="text-lg font-bold">
+              <h2 id="proximo" className="col-head opacity-90">
                 Próximo treino
               </h2>
-              <p className="text-sm text-steel">
+              <p className="mt-1 text-sm font-medium opacity-90">
                 {program.name}
                 {fromCoach ? ` · ${fromCoach}` : ""}
                 {validity && validity.state !== "ok" ? (
                   <>
                     {" · "}
-                    {/* Atenção = âmbar no ícone, texto em iron (U7 R3); ícone e rótulo não se separam na quebra. */}
-                    <span className={cx("whitespace-nowrap font-semibold", validityTone(validity) === "warn" && "text-iron")}>
-                      {VIcon ? <VIcon className="mr-1 inline-block size-4 align-[-0.1875rem] text-warn-ink" aria-hidden /> : null}
+                    {/* Sobre o campo, o ícone vai na tinta do campo (o âmbar some no amarelo e no vermelho). */}
+                    <span className="whitespace-nowrap font-semibold">
+                      {VIcon ? <VIcon className="mr-1 inline-block size-4 align-[-0.1875rem]" aria-hidden /> : null}
                       {validity.label}
                     </span>
                   </>
@@ -303,48 +329,56 @@ function Hoje() {
               </p>
             </div>
             {program.days.length > 1 ? (
-              <div className="-mx-1 max-w-full overflow-x-auto px-1">
-                <Segmented label="Escolher dia" size="sm" className="min-w-max flex-nowrap" value={day.key} onChange={setChosen} options={program.days.map((d) => ({ value: d.key, label: <span className="block min-w-5 text-center">{d.key}</span> }))} />
-              </div>
+              <SeletorDeDia dias={program.days} valor={day.key} onChange={setChosen} tinta={corDia!} />
             ) : null}
           </div>
-          {/* R3-8: último treino parcial (menos da metade das séries planejadas). "Escolher dia" já permite repetir. */}
-          {stats.parcial ? <p className="text-sm leading-snug text-pretty text-iron">{stats.parcial}</p> : null}
           {day.exercises.length ? (
             <>
-              <div className="flex items-center gap-3">
-                <span data-brand className="plate-type grid size-14 shrink-0 place-items-center rounded-full bg-brand text-2xl text-white">{day.key.slice(0, 3)}</span>
-                <div className="min-w-0">
-                  <p className="truncate text-[1.05rem] font-bold">{day.title || `Treino ${day.key}`}</p>
-                  <p className="num text-sm text-steel">
-                    {day.exercises.length} {day.exercises.length === 1 ? "exercício" : "exercícios"} · cerca de {estimateDayMinutes(day)} min
-                  </p>
-                </div>
+              <div className="min-w-0">
+                <p className="plate-type text-[1.35rem] leading-none opacity-90">Treino {day.key}</p>
+                <p className="plate-type mt-1 text-[2.25rem] leading-[0.98] text-balance break-words sm:text-[2.75rem]">{day.title || `Treino ${day.key}`}</p>
+                <p className="num mt-2 text-[0.9375rem] font-medium opacity-90">
+                  {day.exercises.length} {day.exercises.length === 1 ? "exercício" : "exercícios"} · cerca de {estimateDayMinutes(day)} min
+                </p>
               </div>
-              <LinkButton href={`/sessao?p=${program.id}&d=${encodeURIComponent(day.key)}`} size="lg" className="w-full" icon={<Play className="size-4 fill-current" />}>
+              <LinkButton
+                href={`/sessao?p=${program.id}&d=${encodeURIComponent(day.key)}`}
+                size="lg"
+                variant={corDia!.superficie === "light" ? "primary" : "inverse"}
+                className="w-full text-[1.0625rem] font-bold"
+                icon={<Play className="size-4 fill-current" />}
+              >
                 Começar treino {day.key}
               </LinkButton>
-              {stats.back ? <p className="text-sm leading-snug text-iron">{stats.back}</p> : null}
-              {convite}
-              <details className="group rounded-[6px] border border-rule">
-                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 px-3 text-[0.9375rem] font-semibold">
-                  Ver os exercícios
-                  <ChevronDown className="size-4 text-steel transition-transform group-open:rotate-180" aria-hidden />
-                </summary>
-                <div className="border-t border-rule p-2">
-                  <FichaDay day={day} />
+              {stats.parcial || stats.back || convite ? (
+                <div className="space-y-2 rounded-[6px] bg-paper px-3 py-3 text-iron">
+                  {/* R3-8: último treino parcial (menos da metade das séries planejadas). "Escolher dia" já permite repetir. */}
+                  {stats.parcial ? <p className="text-sm leading-snug text-pretty">{stats.parcial}</p> : null}
+                  {stats.back ? <p className="text-sm leading-snug">{stats.back}</p> : null}
+                  {convite}
                 </div>
-              </details>
-              {program.notes?.trim() ? (
-                <details className="rounded-[6px] border border-rule px-3 text-[0.9375rem]">
-                  <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Orientações da ficha</summary>
-                  <p className="whitespace-pre-wrap pb-3 text-steel">{program.notes}</p>
-                </details>
               ) : null}
+              <div className="overflow-hidden rounded-[6px] bg-paper text-iron">
+                <details className="group">
+                  <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 text-[0.9375rem] font-semibold">
+                    Ver os exercícios
+                    <ChevronDown className="size-4 text-steel transition-transform group-open:rotate-180" aria-hidden />
+                  </summary>
+                  <div className="border-t border-rule p-2">
+                    <FichaDay day={day} />
+                  </div>
+                </details>
+                {program.notes?.trim() ? (
+                  <details className="border-t border-rule px-3 text-[0.9375rem]">
+                    <summary className="flex min-h-12 cursor-pointer items-center font-semibold">Orientações da ficha</summary>
+                    <p className="whitespace-pre-wrap pb-3 text-steel">{program.notes}</p>
+                  </details>
+                ) : null}
+              </div>
               <div className="flex justify-center">
-                <LinkButton href="/sessao" variant="ghost" size="sm">
+                <Link href="/sessao" className="inline-flex min-h-11 items-center rounded-[6px] px-3 text-sm font-semibold underline decoration-current/50 underline-offset-4 transition-colors duration-150 hover:decoration-current">
                   Prefiro um treino livre
-                </LinkButton>
+                </Link>
               </div>
             </>
           ) : (
@@ -357,7 +391,7 @@ function Hoje() {
               )}
             </Alert>
           )}
-        </section>
+        </CampoDoTreino>
       ) : (
         <Empty
           title={
@@ -531,44 +565,55 @@ function Hoje() {
           cola aqui (com ficha ainda não recebida, o "Colar aqui" já está no estado vazio, lá em cima). */}
       {program && user!.remoteCoach && !returnTo ? <ColarLink className="-mt-3" /> : null}
 
+      </div>
+      <div className="min-w-0 space-y-6">
       {/* Semana: com meta, "N de M" no lugar do volume; sem meta, o card de sempre. Nunca vermelho, nunca cobrança. */}
       <section
         ref={backInCard ? undefined : proximoRef}
         tabIndex={backInCard ? undefined : -1}
         aria-label={week.goal ? undefined : "Sua semana"}
         aria-labelledby={week.goal ? "sua-semana" : undefined}
-        className="rounded-[8px] border border-rule bg-paper p-4"
+        className="rounded-[10px] border border-rule bg-paper p-4"
       >
-        {week.goal ? (
-          <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-            <h2 id="sua-semana" className="text-[0.9375rem] font-bold">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          {week.goal ? (
+            <h2 id="sua-semana" className="plate-type text-[1.375rem] leading-none">
               Sua semana
             </h2>
-            {week.met ? (
-              <p className="flex items-center gap-1.5 text-sm font-semibold text-iron">
-                <Check className="size-4 shrink-0 text-steel" aria-hidden />
-                Meta da semana batida
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-        <ol className="grid grid-cols-7 gap-1.5">
+          ) : (
+            <p aria-hidden className="plate-type text-[1.375rem] leading-none">
+              Sua semana
+            </p>
+          )}
+          {week.met ? (
+            <p className="flex items-center gap-1.5 text-sm font-semibold text-iron">
+              <Check className="size-4 shrink-0 text-done" aria-hidden />
+              Meta da semana batida
+            </p>
+          ) : null}
+        </div>
+        {/* A semana é uma barra: cada treino entra como a anilha do dia treinado; com meta, as vagas tracejadas. */}
+        <BarraDaSemana
+          className="mt-2"
+          feitos={stats.semanaCores}
+          meta={week.goal}
+          novaHoje={stats.novaHoje}
+          rotulo={week.goal ? `${week.done} de ${week.goal} treinos na semana` : `${stats.semanaCores.length} ${stats.semanaCores.length === 1 ? "treino" : "treinos"} na semana`}
+        />
+        <ol className="mt-2 grid grid-cols-7 gap-1.5">
           {WEEK.map((w, i) => {
-            const done = stats.doneDays.has(i);
+            const feito = stats.diaDaSemana.get(i);
             return (
               <li key={w} className="text-center">
                 <span className={cx("block text-[0.6875rem] font-bold uppercase", i === today ? "text-iron" : "text-steel")}>{w}</span>
-                <span
-                  className={cx(
-                    "mt-1.5 grid h-10 place-items-center rounded-[6px] text-sm font-bold",
-                    done ? "bg-plate-green text-white" : i === today ? "border-2 border-iron" : "border border-dashed border-rule-strong",
-                  )}
-                >
-                  {/* R3-20 (correção da revisão): o estado em texto para o leitor de tela (aria-label num <span> sem papel
-                      não é lido de forma confiável); o dia já está escrito logo acima. */}
-                  {done ? <Check className="size-4" aria-hidden /> : null}
-                  <span className="sr-only">{done ? "treinou" : "sem treino"}</span>
-                </span>
+                {feito ? (
+                  <LetraDoTreino cor={feito.cor} letra={feito.letra} tamanho="sm" className="mt-1.5 h-10 w-full text-[1.25rem]" />
+                ) : (
+                  <span className={cx("mt-1.5 grid h-10 place-items-center rounded-[4px]", i === today ? "border-2 border-iron" : "border border-dashed border-rule-strong")} />
+                )}
+                {/* R3-20 (correção da revisão): o estado em texto para o leitor de tela (aria-label num <span> sem papel
+                    não é lido de forma confiável); o dia já está escrito logo acima. */}
+                <span className="sr-only">{feito ? `treinou${feito.letra !== "L" ? `, treino ${feito.letra}` : ", treino livre"}` : "sem treino"}</span>
               </li>
             );
           })}
@@ -580,19 +625,19 @@ function Hoje() {
           {mostraSemanasSeguidas(stats.streak) ? (
             <div>
               <dt className="text-xs text-steel">Semanas seguidas</dt>
-              <dd className="num plate-type text-xl">{stats.streak}</dd>
+              <dd className="num plate-type text-[2rem] leading-none mt-1">{stats.streak}</dd>
             </div>
           ) : null}
           <div>
             <dt className="text-xs text-steel">Treinos em 30 dias</dt>
-            <dd className="num plate-type text-xl">{stats.month}</dd>
+            <dd className="num plate-type text-[2rem] leading-none mt-1">{stats.month}</dd>
           </div>
           {week.goal ? (
             <div>
               <dt className="text-xs text-steel">Treinos na semana</dt>
-              <dd className="num plate-type text-xl">
+              <dd className="num plate-type text-[2rem] leading-none mt-1">
                 {week.done}
-                <span className="text-sm"> de </span>
+                <span className="unidade text-sm"> de </span>
                 {week.goal}
               </dd>
               {stats.parciaisSemana ? <dd className="num text-xs text-steel">{stats.parciaisSemana}</dd> : null}
@@ -600,16 +645,16 @@ function Hoje() {
           ) : (
             <div>
               <dt className="text-xs text-steel">Volume na semana</dt>
-              <dd className="num plate-type text-xl">
+              <dd className="num plate-type text-[2rem] leading-none mt-1">
                 {fmtNum(stats.weekVolume / 1000, 1)}
-                <span className="text-sm"> t</span>
+                <span className="unidade text-sm"> t</span>
               </dd>
             </div>
           )}
         </dl>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:grid-cols-1">
         <Panel
           title="Recordes recentes"
           action={
@@ -660,17 +705,20 @@ function Hoje() {
       </div>
 
       {data.sessions.length ? (
-        <Link href="/historico" className="flex items-center justify-between rounded-[8px] border border-rule bg-paper px-4 py-3 text-[0.9375rem] font-semibold hover:border-iron">
-          <span>
+        <Link href="/historico" className="flex items-center gap-3 rounded-[10px] border border-rule bg-paper px-4 py-3 text-[0.9375rem] font-semibold transition-colors duration-150 hover:border-iron">
+          <LetraDoTreino cor={corDaSessao(data.sessions[0]!, program)} letra={data.sessions[0]!.dayKey ?? "L"} tamanho="sm" />
+          <span className="min-w-0 flex-1">
             Último treino: {data.sessions[0]!.dayKey ? `Treino ${data.sessions[0]!.dayKey}` : "treino livre"} · {relativeDay(data.sessions[0]!.startedAt)}
           </span>
-          <span className="flex items-center gap-1 text-plate-blue-ink">
+          <span className="flex shrink-0 items-center gap-1 text-plate-blue-ink">
             Histórico <ArrowRight className="size-4" />
           </span>
         </Link>
       ) : null}
 
       <InstallCard variant="banner" where="hoje" />
+      </div>
+      </div>
     </div>
   );
 }

@@ -235,11 +235,26 @@ a {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
-/* Voz de placa de anilha: larga e pesada. Só para títulos e números de destaque. */
-.plate-type {
-  font-stretch: 118%;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+/*
+ * Voz de placa de anilha. Fase 2 do redesenho (11/12): as telas do app passam a falar com a mesma fonte das anilhas da
+ * página inicial (Big Shoulders 900, caixa alta), em vez da Archivo larga. Títulos, números de destaque e letras de
+ * treino. Na camada de componentes: um utilitário (tamanho, tracking, caixa) no elemento continua valendo. A unidade
+ * ("kg", "g", "t", "de") dentro do número vai num <span class="unidade"> e fica em caixa baixa.
+ */
+@layer components {
+  .plate-type {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-stretch: normal;
+    letter-spacing: 0.005em;
+    text-transform: uppercase;
+  }
+  /* Número (.num) na voz da placa: a unidade fica em caixa baixa ("55 kg × 6", "3.020 kcal"). */
+  .plate-type .unidade,
+  .plate-type.num,
+  .plate-type .num {
+    text-transform: none;
+  }
 }
 /*
  * Voz das anilhas (redesenho de 05/12): os números e letras moldados na borracha. Condensada, pesada e em caixa alta;
