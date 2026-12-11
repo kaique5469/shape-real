@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treino do aluno · maquetes</title>
+<style>
+@font-face{font-family:"Archivo Variable";font-weight:400 800;font-stretch:100% 118%;src:url("../../../public/fonts/archivo-ptbr-v1.woff2") format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:700 900;src:url("../../../public/fonts/big-shoulders-ptbr-v1.woff2") format("woff2")}
+:root{--red:#d3241c;--blue:#1e4fd0;--yellow:#f3b905;--green:#12843f;--white:#fbfbf9;--chrome:#a9afb6;--borracha:#161616;--iron:#12151a;--iron2:#232830;--chalk:#f1f2ee;--chalk2:#e7e9e3;--paper:#fff;--steel:#535b67;--pencil:#858c96;--suggest:#676e78;--rule:#d9dcd5;--rs:#b8bcb4;--lift:0 1px 0 rgb(18 21 26/.04),0 8px 24px -12px rgb(18 21 26/.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:"Archivo Variable",system-ui,sans-serif;color:var(--iron);-webkit-font-smoothing:antialiased}
+.phones{display:flex;gap:24px;align-items:flex-start}
+.phone{width:390px;background:var(--chalk);position:relative;padding-bottom:88px;min-height:1100px}
+.top{height:56px;background:var(--borracha);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font:900 23px/1 "Big Shoulders Display";letter-spacing:.01em}
+.beta{font:700 11px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;background:var(--chrome);color:var(--iron);padding:4px 6px;border-radius:4px}
+.who{font:600 14px/1 "Archivo Variable";color:rgb(241 242 238/.75)}
+main{padding:20px 16px 0}
+.placa{font-family:"Big Shoulders Display";font-weight:900;text-transform:uppercase;letter-spacing:.005em}
+h1.placa{font-size:40px;line-height:.98}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.link{font:600 15px/1 "Archivo Variable";color:var(--iron);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.secao{border-top:2px solid var(--iron);padding-top:10px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.secao:first-of-type{margin-top:0}
+.secao h2{font-size:24px;line-height:1}
+.conta{font:600 13px/1.2 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.folha{background:var(--paper);border-radius:10px;box-shadow:var(--lift);overflow:hidden;position:relative}
+.linha{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px}
+.linha+.linha{border-top:1px solid var(--rule)}
+.pl{display:inline-grid;place-items:center;flex:none;font-family:"Big Shoulders Display";font-weight:900;line-height:1;color:#fff}
+.pl40{height:40px;min-width:36px;border-radius:5px;font-size:24px}
+.pl28{height:28px;min-width:24px;border-radius:4px;font-size:17px}
+.pl32{height:32px;width:30px;border-radius:4px;font-size:19px}
+.ink{color:var(--iron)}
+.clara{box-shadow:inset 0 0 0 1px rgb(18 21 26/.55)}
+.tt{font:600 16px/1.3 "Archivo Variable"}
+.meta{font:500 13px/1.35 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0}
+.selo{display:inline-flex;align-items:center;gap:4px;background:var(--borracha);color:#fff;font:700 12px/1 "Archivo Variable";padding:5px 7px;border-radius:4px;font-variant-numeric:tabular-nums}
+.chev{width:20px;height:20px;flex:none;stroke:var(--steel)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--borracha);border-top:1px solid rgb(255 255 255/.1);display:grid}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px/1 "Archivo Variable";color:rgb(241 242 238/.7);text-decoration:none}
+.nav a .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+.nav a.on{color:#fff;font-weight:700}.nav a.on .ic{background:var(--chalk);color:var(--iron)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.trilho{background:var(--chalk2);border-radius:10px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.trilho button{min-height:44px;border:0;border-radius:7px;background:transparent;font:700 15px/1.1 "Archivo Variable";color:var(--steel)}
+.trilho button.on{background:var(--iron);color:var(--chalk);box-shadow:0 2px 6px -2px rgb(18 21 26/.25)}
+.trilho .span{grid-column:span 2}
+.campo{display:block;margin-top:16px}
+.campo span{display:block;font:600 14px/1.3 "Archivo Variable";margin-bottom:6px}
+.select{height:48px;border:1px solid var(--pencil);border-radius:6px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 16px/1 "Archivo Variable"}
+.leitura{padding:16px 16px 4px}
+.grande{font-size:56px;line-height:.9}
+.un{font:600 18px/1 "Archivo Variable";text-transform:none;color:var(--steel);margin-left:2px}
+.dig{display:inline-block;width:.46em;text-align:center}
+.delta{font:600 14px/1.3 "Archivo Variable";margin-top:8px;display:flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:700 12px/1.2 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);text-align:right;padding:10px 16px 6px}
+th:first-child,td:first-child{text-align:left}
+td{font:500 15px/1.2 "Archivo Variable";padding:0 16px;height:44px;border-top:1px solid var(--rule);text-align:right}
+td.v{font-weight:700}
+td.s{color:var(--steel)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stats>div{padding:14px 12px 16px;text-align:left}
+.stats>div+div{border-left:1px solid var(--rule)}
+.n{font-size:40px;line-height:.9;display:block}
+.nl{font:500 13px/1.3 "Archivo Variable";color:var(--steel);display:block;margin-top:6px}
+.nd{font:600 13px/1.3 "Archivo Variable";display:block}
+.precisa{background:var(--paper);border-radius:10px;box-shadow:var(--lift);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.btn{height:48px;border-radius:6px;border:0;background:var(--iron);color:var(--chalk);font:700 16px/1 "Archivo Variable";padding:0 18px;display:inline-flex;align-items:center;gap:8px}
+.btn2{height:48px;border-radius:6px;border:1px solid var(--rs);background:var(--paper);color:var(--iron);font:700 16px/1 "Archivo Variable";padding:0 16px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--borracha);color:#fff;display:grid;place-items:center;font:900 22px/1 "Big Shoulders Display";flex:none}
+.rot{font:500 12px/1 "Archivo Variable";color:var(--suggest);margin-top:12px}
+.lomb{position:absolute;left:0;top:0;bottom:0;width:6px}
+
+/* ================================================================
+   Acréscimos da área "treino do aluno" (Hoje + Sessão).
+   Tudo acima desta linha é cópia literal do <style> de out/mock/kit.html.
+   ================================================================ */
+
+/* Base decidida (decisão 5): furo central de anilha na plaquinha */
+.pl{position:relative}.pl::after{content:"";position:absolute;top:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgb(0 0 0/.22)}
+.pl.ink::after,.pl.clara::after{background:rgb(18 21 26/.28)}
+
+:root{--ease-assenta:cubic-bezier(0.16,1,0.3,1);--molde-b:#1a45b8;--zap:#12843f;--apagado:#676e78;--vaga:#858c96}
+
+/* Página das maquetes (fora dos quadros) */
+body{background:#cfd2cb}
+.frames{display:flex;flex-wrap:wrap;gap:56px 40px;padding:40px;align-items:flex-start}
+.cap{font:600 13px/1.4 "Archivo Variable";color:var(--iron);margin-bottom:10px;max-width:390px}
+.cap b{font-weight:800}
+.frame{width:390px;height:844px;overflow:hidden;position:relative;background:var(--chalk)}
+.frame.w360{width:360px;height:780px}
+.frame.alta{height:auto;padding-bottom:72px}
+.frame.alta.ses{padding-bottom:0}
+button{font-family:inherit;cursor:pointer;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- HOJE ---------- */
+.hj{padding:18px 16px 16px}
+.hj h1.placa{font-size:24px;line-height:1}
+.hj .data{margin-top:5px}
+.seletor{margin-top:14px;background:var(--chalk2);border-radius:10px;padding:6px 8px 6px 14px;display:flex;align-items:center;gap:12px}
+.seletor .ficha{font:600 14px/1.25 "Archivo Variable"}
+.pls{display:flex;gap:10px;padding:2px}
+.pl44{height:44px;width:44px;border-radius:5px;font-size:24px;border:0}
+.pls .pl.on{box-shadow:0 0 0 2px var(--chalk2),0 0 0 4px var(--iron)}
+
+.tc{position:relative;overflow:hidden;background:var(--blue);color:#fff;padding:22px 16px 20px}
+.tc.feito{background:var(--iron);color:var(--chalk);padding-top:18px}
+.molde{position:absolute;right:-22px;top:-38px;font:900 300px/1 "Big Shoulders Display";color:var(--molde-b);pointer-events:none;user-select:none}
+.tc>*:not(.molde){position:relative}
+.tc h2.placa{font-size:36px;line-height:.98}
+.tc .sub{font:500 15px/1.4 "Archivo Variable";margin-top:10px;font-variant-numeric:tabular-nums}
+.sobre{font:700 12px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.sobre i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgb(255 255 255/.28)}
+.acao{margin-top:20px;height:56px;width:100%;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px/1 "Archivo Variable"}
+.acao.papel{background:#fff;color:var(--iron)}
+.acao.zap{background:var(--zap);color:#fff;margin-top:18px}
+.lnk-campo{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:8px;font:600 15px/1 "Archivo Variable";color:#fff;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgb(255 255 255/.65)}
+.nota{font:500 13px/1.35 "Archivo Variable";color:rgb(241 242 238/.75);text-align:center;margin-top:10px}
+.feito-top{display:flex;align-items:flex-start;justify-content:space-between}
+.carimbo{display:inline-block;transform:rotate(-6deg);transform-origin:30% 60%;border:3px solid var(--chalk);box-shadow:inset 0 0 0 2px var(--iron),inset 0 0 0 3px var(--chalk);border-radius:6px;padding:11px 20px 9px 16px;color:var(--chalk);margin:10px 0 2px 6px}
+.carimbo .l1{font:800 13px/1 "Archivo Variable";letter-spacing:.16em;text-transform:uppercase}
+.carimbo .l2{font-size:56px;line-height:.86;margin-top:7px;letter-spacing:.02em}
+
+.corpo{padding:16px 16px 28px}
+.hora{display:inline-grid;place-items:center;height:40px;width:58px;border-radius:5px;background:var(--borracha);color:#fff;font-size:24px;line-height:1;flex:none}
+.av40{width:40px;height:40px;border-radius:50%;background:var(--borracha);color:#fff;display:grid;place-items:center;font:900 24px/1 "Big Shoulders Display";flex:none}
+.val{font:600 14px/1 "Archivo Variable";font-variant-numeric:tabular-nums;color:var(--steel);flex:none}
+.val.forte{font-weight:700;font-size:15px;color:var(--iron)}
+.chevr{width:20px;height:20px;flex:none;stroke:var(--steel);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.l-meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sem-top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 12px}
+.n36{font-size:36px;line-height:.9}
+.de{font:600 15px/1 "Archivo Variable";color:var(--steel);margin-left:6px}
+.dias{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--rule);padding:10px 8px 14px;text-align:center}
+.dia .lab{display:block;font:600 12px/1 "Archivo Variable";color:var(--steel);margin-bottom:7px}
+.dia .lab.hoje{color:var(--iron);font-weight:800}
+.dia .cx{width:36px;height:36px;margin:0 auto;border-radius:4px;background:var(--chalk)}
+.dia .cx.ring{box-shadow:inset 0 0 0 2px var(--iron)}
+.pl36{height:36px;width:34px;border-radius:4px;font-size:24px}
+.trof40{width:40px;height:40px;border-radius:5px;background:var(--borracha);color:#fff;display:grid;place-items:center;flex:none}
+
+/* ---------- SESSÃO ---------- */
+.s-top{background:#fff;border-bottom:1px solid var(--rule)}
+.s-l1{height:56px;display:flex;align-items:center;padding:0 4px;gap:2px}
+.ib{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;color:var(--iron);border-radius:6px;flex:none}
+.ib svg{width:24px;height:24px}
+.s-l1 .pl36{margin:0 10px 0 4px;font-size:22px}
+.s-l1 .s-tit{font-size:22px;line-height:1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clk22{font-size:22px;line-height:1;flex:none;margin-right:2px}
+.sep{display:inline-block;width:.24em;text-align:center}
+.s-ex{display:flex;gap:8px;padding:4px 16px 8px;overflow:hidden;position:relative;height:56px;align-items:center}
+.s-ex::after{content:"";position:absolute;right:0;top:0;bottom:0;width:40px;background:linear-gradient(90deg,rgb(255 255 255/0),#fff 85%)}
+.lad{width:44px;height:44px;flex:none;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;gap:2px;font:900 22px/1 "Big Shoulders Display";border:0;padding:0}
+.lad.feito{background:var(--iron);color:var(--chalk)}
+.lad.atual{background:var(--blue);color:#fff;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--iron)}
+.lad.vir{background:#fff;color:var(--apagado);box-shadow:inset 0 0 0 1.5px var(--apagado)}
+.lad svg{width:12px;height:12px;stroke-width:3.4}
+.lad.s36{width:36px;height:36px}
+
+.blk{background:#fff;margin-top:8px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 12px 14px}
+.b-tit{display:flex;align-items:center;gap:12px;min-height:44px}
+.b-num{width:40px;height:40px;border-radius:5px;background:var(--borracha);color:#fff;display:grid;place-items:center;font:900 22px/1 "Big Shoulders Display";flex:none}
+.b-tit h2.placa{font-size:22px;line-height:1;flex:1}
+.b-esq{font:500 13px/1.35 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.b-l1{margin-top:10px}
+.b-l2{margin-top:4px}
+.sug{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font:600 15px/1.4 "Archivo Variable";color:var(--iron)}
+.sug .ic-s{width:22px;height:22px;border-radius:50%;background:var(--iron);color:#fff;display:grid;place-items:center;flex:none;margin-top:0}
+.sug .ic-s svg{width:14px;height:14px;stroke-width:2.6}
+.carga{margin-top:12px;background:var(--chalk);border-radius:8px;display:flex;align-items:center;gap:12px;padding:6px 14px 6px 4px}
+.carga svg{flex:none}
+.carga .t1{font:700 16px/1.3 "Archivo Variable";font-variant-numeric:tabular-nums;color:var(--iron)}
+.carga .t1 span{font-weight:500;color:var(--steel)}
+.row{display:grid;grid-template-columns:22px 52px minmax(0,1.2fr) minmax(0,1fr) 56px;column-gap:6px;align-items:center;height:64px;border-top:1px solid var(--rule)}
+.row.h{height:auto;border-top:0;padding:14px 0 6px;margin-top:2px}
+.gh{font:700 12px/1.2 "Archivo Variable";letter-spacing:.05em;text-transform:uppercase;color:var(--steel);white-space:nowrap}
+.gh.c{text-align:center}
+.gh svg{width:16px;height:16px;stroke:var(--steel);stroke-width:2.8;display:block;margin:0 auto}
+.sn{font:700 15px/1 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.ult{font:600 13px/1.25 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.cel{height:56px;border-radius:6px;display:grid;place-items:center;font:600 20px/1 "Archivo Variable";font-variant-numeric:tabular-nums;color:var(--apagado);background:var(--chalk)}
+.cel.ok{background:transparent;color:var(--iron);font-weight:800}
+.cel.foco{background:#fff;color:var(--iron);font-weight:800;box-shadow:inset 0 0 0 2px var(--iron)}
+.ck{width:56px;height:56px;border-radius:6px;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 2px var(--apagado);border:0;padding:0}
+.ck.ok{background:var(--iron);box-shadow:none;color:var(--chalk)}
+.ck svg{width:28px;height:28px;stroke-width:3}
+.ajuste{position:relative;background:var(--chalk2);border-radius:8px;padding:8px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:2px 0 10px}
+.ajuste::before{content:"";position:absolute;top:-6px;left:var(--x,50%);width:14px;height:14px;background:var(--chalk2);transform:rotate(45deg);margin-left:-7px;border-radius:2px}
+.ajuste button{position:relative;height:56px;border:1px solid var(--rs);background:#fff;border-radius:6px;font:700 17px/1 "Archivo Variable";font-variant-numeric:tabular-nums;color:var(--iron);padding:0}
+.ajuste button.dg{font-size:15px}
+.b-acoes{display:flex;gap:8px;margin-top:12px}
+.b2{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.b-links{display:flex;gap:24px;margin-top:4px}
+.b-links a{min-height:44px;min-width:44px;justify-content:center;display:inline-flex;align-items:center;gap:8px;font:600 15px/1 "Archivo Variable";color:var(--iron);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--pencil)}
+.chip-rec{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 10px;border-radius:4px;background:var(--borracha);color:#fff;font:700 14px/1 "Archivo Variable";font-variant-numeric:tabular-nums;margin-top:10px}
+.chip-rec svg{width:16px;height:16px}
+.prox{padding:4px 16px 20px}
+.prox .secao{margin-top:22px}
+
+.s-pe{position:absolute;left:0;right:0;bottom:0}
+.frame.alta .s-pe{position:static;margin-top:0}
+.s-rod{height:72px;background:#fff;border-top:1px solid var(--rule);display:flex;gap:8px;padding:8px 16px;align-items:center}
+.fin{width:104px;height:56px;border-radius:6px;border:1.5px solid var(--pencil);background:#fff;font:700 16px/1 "Archivo Variable";color:var(--iron);flex:none}
+.vez{flex:1;min-width:0;height:56px;border-radius:6px;border:0;background:var(--iron);color:var(--chalk);display:flex;align-items:center;justify-content:center;gap:12px;padding:0 12px}
+.vez .vck{width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px rgb(241 242 238/.8);display:grid;place-items:center;flex:none}
+.vez .vck svg{width:16px;height:16px;stroke-width:3}
+.vez .v1{display:block;font:500 13px/1.1 "Archivo Variable";color:rgb(241 242 238/.78);font-variant-numeric:tabular-nums;text-align:left}
+.vez .v2{display:block;font:700 17px/1.15 "Archivo Variable";font-variant-numeric:tabular-nums;white-space:nowrap;text-align:left;margin-top:2px}
+
+.fd{height:96px;padding:13px 16px 0;color:#fff;background:var(--blue)}
+.fd .l1{display:flex;align-items:center;gap:8px;font:700 12px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.fd .l2{display:flex;align-items:center;gap:8px;margin-top:9px;height:56px}
+.clk56{font-size:56px;line-height:.86;flex:1;white-space:nowrap}
+.fb{height:56px;min-width:56px;border-radius:6px;border:0;background:transparent;box-shadow:inset 0 0 0 2px rgb(255 255 255/.7);font:700 16px/1 "Archivo Variable";font-variant-numeric:tabular-nums;padding:0 10px;flex:none}
+.fb.w72{min-width:72px}
+.fb.w88{min-width:88px}
+.fd.fim{background:var(--iron);color:var(--chalk)}
+.fd.fim .fb{box-shadow:inset 0 0 0 2px rgb(241 242 238/.7)}
+.bora{font-size:24px;line-height:1;white-space:nowrap}
+.mais{font-size:24px;line-height:1;color:rgb(241 242 238/.7);margin-left:10px;white-space:nowrap}
+.fd.rec{background:var(--borracha);color:var(--chalk)}
+.fd.rec .l1 svg{width:16px;height:16px}
+.fd.rec .l1{font-stretch:100%;letter-spacing:.05em}
+.clk-rec{margin-left:auto;font-size:22px;line-height:1;color:rgb(241 242 238/.7);align-self:flex-start;margin-top:2px}
+.antes{position:relative;font:700 17px/1 "Archivo Variable";color:var(--pencil);font-variant-numeric:tabular-nums;margin-right:16px;white-space:nowrap}
+.antes::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:2px;background:var(--pencil);transform:rotate(-9deg)}
+.novo{font-size:40px;line-height:.86;white-space:nowrap}
+.novo .un2{font:600 17px/1 "Archivo Variable";color:rgb(241 242 238/.78);text-transform:none;margin:0 10px 0 5px;vertical-align:1px}
+
+/* ===== revisão de montagem (11/12): peças unificadas entre as áreas ===== */
+.pl{padding-top:6px}
+.pl28,.pl32{padding-top:5px}
+.pl28::after,.pl32::after{top:2px;width:5px;height:5px;margin-left:-2.5px}
+.av40{font:800 15px/1 "Archivo Variable";letter-spacing:.02em}
+.w360 .v-lg{display:none}
+
+</style></head><body>
+<div class="frames" id="frames"></div>
+<script>
+/* ---------- ícones ---------- */
+const I = {
+  seta: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  chevR: '<svg class="chevr" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
+  voltar: '<svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  subir: '<svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+  mais: '<svg class="i" viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+  check: '<svg class="i" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  alta: '<svg class="i" viewBox="0 0 24 24"><path d="M4 16l6-6 4 4 6-6M14 8h6v6"/></svg>',
+  trofeu: '<svg class="i" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>',
+  zap: '<svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M12 5v14M5 12h14"/></svg>',
+  troca: '<svg class="i" viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>'
+};
+const dig = (s) => [...s].map(c => /\d/.test(c) ? `<span class="dig">${c}</span>` : `<span class="sep">${c}</span>`).join("");
+
+/* ---------- barra da semana (copiada do kit) ---------- */
+const C={A:"#d3241c",B:"#1e4fd0",C:"#f3b905",D:"#12843f"}, H={A:1,B:1,C:.92,D:.84};
+function barra(feitos,meta,w=132,h=44){const n=Math.max(feitos.length,meta);const passo=13,larg=10,x0=16;let s=`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${feitos.length} de ${meta} treinos na semana"><defs><linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset=".5" stop-color="#a9afb6"/><stop offset="1" stop-color="#6b7179"/></linearGradient></defs>`;const m=h/2;s+=`<rect x="0" y="${m-2}" width="${x0-4}" height="4" rx="1" fill="url(#cr)"/><rect x="${x0-5}" y="${m-8}" width="3" height="16" rx="1" fill="#5b6169"/><rect x="${x0-2}" y="${m-4}" width="${w-x0+2}" height="8" rx="1.5" fill="url(#cr)"/>`;for(let i=0;i<n;i++){const x=x0+i*passo;const t=feitos[i];if(!t){const hh=h-6;s+=`<rect x="${x+.75}" y="${(h-hh)/2+.75}" width="${larg-1.5}" height="${hh-1.5}" rx="2" fill="none" stroke="#858c96" stroke-width="1.5"/>`}else{const hh=(h-6)*H[t];s+=`<rect x="${x}" y="${(h-hh)/2}" width="${larg}" height="${hh}" rx="2.5" fill="${C[t]}" stroke="${t==='C'?'rgb(18 21 26/.55)':'rgb(0 0 0/.22)'}"/><rect x="${x+1.5}" y="${(h-hh)/2+1.5}" width="${larg-3}" height="1.5" fill="#fff" opacity=".22"/>`}}s+=`<rect x="${x0+n*passo+2}" y="${m-7}" width="4" height="14" rx="1" fill="#6b7179"/></svg>`;return s}
+
+/* ---------- barra de carga (BarbellView compacta, decisão 27) ----------
+   Uma ponta da barra olímpica: 15 (amarelo, 92% da altura) + 1,25 (cromo, 44%),
+   com o número gravado em cada anilha. 52,5 = 20 + 2 × (15 + 1,25). */
+function barraCarga(){
+  const h=72, m=36;
+  return `<svg width="168" height="${h}" viewBox="0 0 168 ${h}" role="img" aria-label="Barra olímpica de 20 kg com 15 e 1,25 por lado: 52,5 kg">
+  <defs><linearGradient id="crc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset=".5" stop-color="#a9afb6"/><stop offset="1" stop-color="#6b7179"/></linearGradient></defs>
+  <rect x="0" y="${m-3}" width="58" height="6" rx="2" fill="url(#crc)"/>
+  <rect x="56" y="${m-12}" width="9" height="24" rx="2" fill="#5b6169"/>
+  <rect x="64" y="${m-6}" width="102" height="12" rx="2.5" fill="url(#crc)"/>
+  <rect x="70" y="${m-33}" width="26" height="66" rx="3.5" fill="#f3b905" stroke="rgb(18 21 26/.55)"/>
+  <rect x="72.5" y="${m-31}" width="21" height="2" fill="#fff" opacity=".35"/>
+  <text x="83" y="${m+4.5}" text-anchor="middle" font-family="Archivo Variable" font-weight="800" font-size="13" fill="#12151a">15</text>
+  <rect x="98" y="${m-16}" width="16" height="32" rx="2.5" fill="#a9afb6" stroke="rgb(0 0 0/.4)"/>
+  <rect x="100" y="${m-14}" width="12" height="1.5" fill="#fff" opacity=".45"/>
+  <text x="106" y="${m}" transform="rotate(-90 106 ${m})" text-anchor="middle" dominant-baseline="central" font-family="Archivo Variable" font-weight="800" font-size="10" fill="#12151a">1,25</text>
+  <rect x="117" y="${m-10}" width="6" height="20" rx="1.5" fill="#6b7179"/>
+  </svg>`;
+}
+
+/* ---------- moldura ---------- */
+const topo = () => `<div class="top"><span class="logo">SHAPE<span style="color:#d3241c">·</span>REAL <span class="beta">beta</span></span><span class="who">Beatriz</span></div>`;
+const navA=[["Hoje","M3 4h18v18H3zM16 2v4M8 2v4M3 10h18"],["Treinos","M9 2h6v4H9zM5 4h14v18H5z"],["Evolução","M3 3v18h18M7 14l4-4 4 4 5-5"],["Dieta","M4 12h16a8 8 0 01-16 0zM12 4v4"],["Conta","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"]];
+const nav = () => `<nav class="nav" style="grid-template-columns:repeat(5,1fr)">${navA.map(([l,p])=>`<a class="${l==='Hoje'?'on':''}"${l==='Hoje'?' aria-current="page"':''}><span class="ic"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></span>${l}</a>`).join("")}</nav>`;
+
+/* ---------- HOJE ---------- */
+function campo(estado){
+  if(estado==='comecar') return `<section class="tc" aria-label="Treino de hoje"><span class="molde placa" aria-hidden="true">B</span>
+    <h2 class="placa">Treino B<br>Costas e bíceps</h2>
+    <p class="sub">8 exercícios · cerca de 55 min</p>
+    <button class="acao papel">Começar treino B ${I.seta}</button></section>`;
+  if(estado==='continuar') return `<section class="tc" aria-label="Treino em andamento"><span class="molde placa" aria-hidden="true">B</span>
+    <p class="sobre"><i></i>Em andamento</p>
+    <h2 class="placa">Treino B<br>Costas e bíceps</h2>
+    <p class="sub">4 de 25 séries · começou às 10:05</p>
+    <button class="acao papel">Continuar treino B ${I.seta}</button>
+    <a class="lnk-campo">Descartar e escolher outro treino</a></section>`;
+  return `<section class="tc feito" aria-label="Treino B pago">
+    <div class="feito-top"><div class="carimbo" role="img" aria-label="Treino B pago"><div class="l1">Treino B</div><div class="placa l2">Pago</div></div>
+    <span class="pl pl44" style="background:var(--blue)" aria-hidden="true">B</span></div>
+    <p class="sub" style="margin-top:16px">52 min · 25 séries · 1 recorde</p>
+    <button class="acao zap">${I.zap}Enviar para a Camila</button>
+    <p class="nota">Abre o WhatsApp com o treino num link.</p></section>`;
+}
+function semana(estado){
+  const feito = estado==='feito';
+  const n = feito ? 2 : 1, f = feito ? ["A","B"] : ["A"];
+  const dias = ["seg","ter","qua","qui","sex","sáb","dom"].map((d,i)=>{
+    let cx = `<div class="cx"></div>`, lab = `<span class="lab">${d}</span>`;
+    if(i===0) cx = `<span class="pl pl36" style="background:var(--red)">A</span>`;
+    if(i===4){ lab = `<span class="lab hoje">hoje</span>`; cx = feito ? `<span class="pl pl36" style="background:var(--blue)">B</span>` : `<div class="cx ring"></div>`; }
+    return `<div class="dia">${lab}${cx}</div>`;
+  }).join("");
+  return `<div class="secao"><h2 class="placa">Sua semana</h2><span class="conta">07 a 13/12</span></div>
+  <div class="folha"><div class="sem-top"><div><span class="placa n36">${n}</span><span class="de">de 3 treinos</span></div>${barra(f,3,150,56)}</div>
+  <div class="dias">${dias}</div></div>`;
+}
+function hoje(o){
+  const feito = o.estado==='feito';
+  const seletor = o.estado==='comecar' ? `<div class="seletor">
+      <div class="grow"><div class="ficha">Hipertrofia ABC</div><div class="meta">Camila · <span class="v-lg">válida </span>até 15/01</div></div>
+      <div class="pls" role="radiogroup" aria-label="Treino de hoje">
+        <button class="pl pl44" style="background:var(--red)" role="radio" aria-checked="false" aria-label="Treino A">A</button>
+        <button class="pl pl44 on" style="background:var(--blue)" role="radio" aria-checked="true" aria-label="Treino B">B</button>
+        <button class="pl pl44 ink" style="background:var(--yellow)" role="radio" aria-checked="false" aria-label="Treino C">C</button>
+      </div></div>` : "";
+  return `${topo()}
+  <div class="hj"><h1 class="placa">Bom dia, Beatriz.</h1><p class="meta data">Sexta, 11/12</p>${seletor}</div>
+  ${campo(o.estado)}
+  <div class="corpo">
+    <div class="folha">
+      <div class="linha"><span class="placa hora">12:30</span><div class="grow"><div class="tt">Almoço às 12:30</div><div class="meta">No plano da nutricionista · ver</div></div>${I.chevR}</div>
+      <div class="linha"><span class="av40" aria-hidden="true">CD</span><div class="grow"><div class="tt">Recado da Camila</div><div class="meta trunc">Foco na postura da remada hoje.</div></div><span class="val">10/12</span></div>
+    </div>
+    ${semana(o.estado)}
+    <div class="secao"><h2 class="placa">Recordes</h2><a class="link">Ver todos</a></div>
+    <div class="folha"><div class="linha"><span class="trof40" aria-hidden="true">${I.trofeu}</span><div class="grow"><div class="tt">Remada curvada com barra</div><div class="l-meta"><span class="meta">Treino B · ${feito?'hoje':'sex., 13/11'}</span><span class="val forte">${feito?'52,5':'50'} kg × 6</span></div></div>${I.chevR}</div></div>
+  </div>
+  ${nav()}`;
+}
+
+/* ---------- SESSÃO ---------- */
+const EX=[["Puxada frontal aberta","3 × 8–10",3],["Remada curvada com barra","4 × 6–8",4],["Remada baixa","3 × 10",3],["Pulldown braço reto","3 × 12",3],["Rosca direta com barra","3 × 10",3],["Rosca martelo","3 × 12",3],["Abdominal na polia","3 × 15",3],["Prancha","3 × 40 s",3]];
+function sessao(o){
+  const tiles = EX.map((e,i)=> i===0 ? `<button class="lad feito" aria-label="1. ${e[0]}: feito">1${I.check}</button>`
+    : i===1 ? `<button class="lad atual" aria-current="step" aria-label="2. ${e[0]}: 1 de 4 séries">2</button>`
+    : `<button class="lad vir" aria-label="${i+1}. ${e[0]}">${i+1}</button>`).join("");
+  const head = `<header class="s-top"><div class="s-l1">
+      <button class="ib" aria-label="Sair do treino">${I.voltar}</button>
+      <span class="pl pl36" style="background:var(--blue)" aria-hidden="true">B</span>
+      <h1 class="placa s-tit">Treino B · Costas</h1>
+      <span class="placa clk22" role="timer" aria-label="Tempo de treino 18 minutos e 42 segundos">${dig("18:42")}</span>
+      <button class="ib" aria-label="Mais opções">${I.mais}</button></div>
+    <nav class="s-ex" aria-label="Exercícios do treino">${tiles}</nav></header>`;
+  const ult = [["50","6"],["50","6"],["50","6"],["50","5"]];
+  let rows = `<div class="row h"><span class="gh">#</span><span class="gh">Última</span><span class="gh c">Carga (kg)</span><span class="gh c">Reps</span><span class="gh c" aria-label="Feita">${I.check}</span></div>`;
+  ult.forEach(([c,r],i)=>{
+    const done = i===0, foco = o.estado==='ajuste' && i===1;
+    rows += `<div class="row"><span class="sn">${i+1}</span><span class="ult">${c}<br>× ${r}</span>
+      <span class="cel ${done?'ok':''} ${foco?'foco':''}" id="${foco?'celfoco':''}">52,5</span><span class="cel ${done?'ok':''}">6</span>
+      <button class="ck ${done?'ok':''}" aria-label="Série ${i+1} feita">${done?I.check:''}</button></div>`;
+    if(foco) rows += `<div class="ajuste" id="faixaaj" role="group" aria-label="Ajustar carga da série 2"><button>−5</button><button>−2,5</button><button>+2,5</button><button>+5</button><button class="dg">Digitar</button></div>`;
+  });
+  const chip = o.estado==='recorde' ? `<div><span class="chip-rec">${I.trofeu}Recorde · 52,5 kg × 6</span></div>` : "";
+  const bloco = `<section class="blk" aria-label="Exercício 2: Remada curvada com barra">
+    <div class="b-tit"><span class="b-num" aria-hidden="true">2</span><h2 class="placa">Remada curvada com barra</h2><button class="ib" aria-label="Recolher exercício">${I.subir}</button></div>
+    <p class="b-esq b-l1">4 × 6–8 · 1 de 4 feitas</p>${chip}
+    <p class="b-esq b-l2">Última vez (04/12): 50 kg × 6, 6, 6, 5</p>
+    <p class="sug"><span class="ic-s" aria-hidden="true">${I.alta}</span><span>Subir para 52,5 kg: fechou 6 repetições nas três primeiras séries na última.</span></p>
+    <div class="carga">${barraCarga()}<div><div class="t1">15 + 1,25 <span>por lado</span></div><div class="b-esq">barra olímpica de 20 kg</div></div></div>
+    <div class="grade">${rows}</div>
+    <div class="b-acoes"><button class="btn2 b2">${I.plus}Série</button><button class="btn2 b2">${I.troca}Trocar só hoje</button></div>
+    <div class="b-links"><a>Dica</a><a>Anotação</a><a>Senti dor</a></div>
+  </section>`;
+  let faixa = "";
+  if(o.estado==='descanso') faixa = `<div class="fd" role="region" aria-label="Descanso"><div class="l1">Descanso · próxima: série 2 de 4</div>
+    <div class="l2"><span class="placa clk56" role="timer" aria-live="off" aria-label="1 minuto e 24 segundos">${dig("1:24")}</span>
+    <button class="fb" aria-label="Menos 15 segundos">−15</button><button class="fb" aria-label="Mais 15 segundos">+15</button><button class="fb w72">Pular</button></div></div>`;
+  if(o.estado==='fim') faixa = `<div class="fd fim" role="status" aria-live="polite"><div class="l1">Descanso acabou</div>
+    <div class="l2"><span class="placa bora">Bora: série 2.</span><span class="placa mais" aria-label="passou 12 segundos">+${dig("0:12")}</span><span style="flex:1"></span><button class="fb w88">Fechar</button></div></div>`;
+  if(o.estado==='recorde') faixa = `<div class="fd rec" role="status"><div class="l1">${I.trofeu}<span>Recorde · Remada curvada com barra</span></div>
+    <div class="l2"><span class="antes" aria-label="antes 50 kg × 6">50 × 6</span><span class="placa novo">${dig("52,5")}<span class="un2">kg</span>× ${dig("6")}</span><span class="placa clk-rec" role="timer" aria-label="Descanso: 1 minuto e 24 segundos">${dig("1:24")}</span></div></div>`;
+  const rodape = `<div class="s-rod"><button class="fin">Finalizar</button>
+    <button class="vez"><span class="vck" aria-hidden="true">${I.check}</span><span><span class="v1">Série 2 de 4</span><span class="v2">Feita · 52,5 × 6</span></span></button></div>`;
+  const antes = o.alta ? `<div class="folha" style="margin:8px 12px 0"><div class="linha" style="min-height:56px"><span class="lad feito s36" aria-hidden="true">1${I.check}</span><div class="grow"><div class="tt">Puxada frontal aberta</div><div class="meta">3 × 8–10 · 3 de 3 feitas</div></div></div></div>` : "";
+  const depois = o.alta ? `<div class="prox"><div class="secao"><h2 class="placa" style="font-size:22px">A seguir</h2><span class="conta">6 exercícios · 18 séries</span></div>
+    <div class="folha">${EX.slice(2).map((e,i)=>`<div class="linha" style="min-height:56px"><span class="lad vir s36" aria-hidden="true">${i+3}</span><div class="grow"><div class="tt">${e[0]}</div><div class="meta">${e[1]} · 0 de ${e[2]}</div></div></div>`).join("")}</div></div>` : "";
+  return `${head}${antes}${bloco}${depois}<div class="s-pe">${faixa}${rodape}</div>`;
+}
+
+/* ---------- quadros ---------- */
+const Q = [
+  ["01-hoje-comecar", "01 · Hoje, começar · 390×844", "", () => hoje({estado:'comecar'})],
+  ["01b-hoje-comecar-inteira", "01b · Hoje, começar · altura inteira", "alta", () => hoje({estado:'comecar'})],
+  ["02-hoje-comecar-360", "02 · Hoje, começar · 360×780", "w360", () => hoje({estado:'comecar'})],
+  ["03-hoje-continuar", "03 · Hoje, continuar · 390×844", "", () => hoje({estado:'continuar'})],
+  ["04-hoje-feito", "04 · Hoje, treino pago · 390×844", "", () => hoje({estado:'feito'})],
+  ["04b-hoje-feito-inteira", "04b · Hoje, treino pago · altura inteira", "alta", () => hoje({estado:'feito'})],
+  ["05-sessao", "05 · Sessão, exercício 2 aberto · 390×844", "ses", () => sessao({estado:'base'})],
+  ["05b-sessao-inteira", "05b · Sessão · altura inteira (sem rodapé fixo)", "ses alta", () => sessao({estado:'base',alta:true})],
+  ["06-sessao-ajuste", "06 · Faixa de ajuste na carga da série 2", "ses", () => sessao({estado:'ajuste'})],
+  ["07-sessao-descanso", "07 · Descanso correndo · campo azul 96 px", "ses", () => sessao({estado:'descanso'})],
+  ["08-fim-do-descanso", "08 · Fim do descanso · faixa iron", "ses", () => sessao({estado:'fim'})],
+  ["09-recorde-ao-vivo", "09 · Recorde ao vivo · faixa borracha + chip no bloco", "ses", () => sessao({estado:'recorde'})],
+  ["10-sessao-descanso-360", "10 · Descanso a 360×780", "ses w360", () => sessao({estado:'descanso'})],
+];
+document.getElementById("frames").innerHTML = Q.map(([id,cap,cls,fn]) => `<div><p class="cap"><b>${cap}</b></p><div class="frame ${cls}" id="${id}">${fn()}</div></div>`).join("");
+/* bico da faixa de ajuste apontando para a célula em foco */
+document.querySelectorAll("#faixaaj").forEach(f => { const c = f.parentElement.querySelector("#celfoco"); if(!c) return; const a=f.getBoundingClientRect(), b=c.getBoundingClientRect(); f.style.setProperty("--x", (b.left + b.width/2 - a.left) + "px"); });
+</script>
+</body></html>

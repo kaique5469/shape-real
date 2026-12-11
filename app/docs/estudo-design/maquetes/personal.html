@@ -1,0 +1,439 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Shape Real · maquetes do personal</title>
+<style>
+@font-face{font-family:"Archivo Variable";font-weight:400 800;font-stretch:100% 118%;src:url("../../../public/fonts/archivo-ptbr-v1.woff2") format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:700 900;src:url("../../../public/fonts/big-shoulders-ptbr-v1.woff2") format("woff2")}
+:root{--red:#d3241c;--blue:#1e4fd0;--yellow:#f3b905;--green:#12843f;--white:#fbfbf9;--chrome:#a9afb6;--borracha:#161616;--iron:#12151a;--iron2:#232830;--chalk:#f1f2ee;--chalk2:#e7e9e3;--paper:#fff;--steel:#535b67;--pencil:#858c96;--suggest:#676e78;--rule:#d9dcd5;--rs:#b8bcb4;--lift:0 1px 0 rgb(18 21 26/.04),0 8px 24px -12px rgb(18 21 26/.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:"Archivo Variable",system-ui,sans-serif;color:var(--iron);-webkit-font-smoothing:antialiased}
+.phones{display:flex;gap:24px;align-items:flex-start}
+.phone{width:390px;background:var(--chalk);position:relative;padding-bottom:88px;min-height:1100px}
+.top{height:56px;background:var(--borracha);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font:900 23px/1 "Big Shoulders Display";letter-spacing:.01em}
+.beta{font:700 11px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;background:var(--chrome);color:var(--iron);padding:4px 6px;border-radius:4px}
+.who{font:600 14px/1 "Archivo Variable";color:rgb(241 242 238/.75)}
+main{padding:20px 16px 0}
+.placa{font-family:"Big Shoulders Display";font-weight:900;text-transform:uppercase;letter-spacing:.005em}
+h1.placa{font-size:40px;line-height:.98}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.link{font:600 15px/1 "Archivo Variable";color:var(--iron);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.secao{border-top:2px solid var(--iron);padding-top:10px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.secao:first-of-type{margin-top:0}
+.secao h2{font-size:24px;line-height:1}
+.conta{font:600 13px/1.2 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.folha{background:var(--paper);border-radius:10px;box-shadow:var(--lift);overflow:hidden;position:relative}
+.linha{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px}
+.linha+.linha{border-top:1px solid var(--rule)}
+.pl{display:inline-grid;place-items:center;flex:none;font-family:"Big Shoulders Display";font-weight:900;line-height:1;color:#fff}
+.pl40{height:40px;min-width:36px;border-radius:5px;font-size:24px}
+.pl28{height:28px;min-width:24px;border-radius:4px;font-size:17px}
+.pl32{height:32px;width:30px;border-radius:4px;font-size:19px}
+.ink{color:var(--iron)}
+.clara{box-shadow:inset 0 0 0 1px rgb(18 21 26/.55)}
+.tt{font:600 16px/1.3 "Archivo Variable"}
+.meta{font:500 13px/1.35 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0}
+.selo{display:inline-flex;align-items:center;gap:4px;background:var(--borracha);color:#fff;font:700 12px/1 "Archivo Variable";padding:5px 7px;border-radius:4px;font-variant-numeric:tabular-nums}
+.chev{width:20px;height:20px;flex:none;stroke:var(--steel)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--borracha);border-top:1px solid rgb(255 255 255/.1);display:grid}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px/1 "Archivo Variable";color:rgb(241 242 238/.7);text-decoration:none}
+.nav a .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+.nav a.on{color:#fff;font-weight:700}.nav a.on .ic{background:var(--chalk);color:var(--iron)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.trilho{background:var(--chalk2);border-radius:10px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.trilho button{min-height:44px;border:0;border-radius:7px;background:transparent;font:700 15px/1.1 "Archivo Variable";color:var(--steel)}
+.trilho button.on{background:var(--iron);color:var(--chalk);box-shadow:0 2px 6px -2px rgb(18 21 26/.25)}
+.trilho .span{grid-column:span 2}
+.campo{display:block;margin-top:16px}
+.campo span{display:block;font:600 14px/1.3 "Archivo Variable";margin-bottom:6px}
+.select{height:48px;border:1px solid var(--pencil);border-radius:6px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 16px/1 "Archivo Variable"}
+.leitura{padding:16px 16px 4px}
+.grande{font-size:56px;line-height:.9}
+.un{font:600 18px/1 "Archivo Variable";text-transform:none;color:var(--steel);margin-left:2px}
+.dig{display:inline-block;width:.46em;text-align:center}
+.delta{font:600 14px/1.3 "Archivo Variable";margin-top:8px;display:flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:700 12px/1.2 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);text-align:right;padding:10px 16px 6px}
+th:first-child,td:first-child{text-align:left}
+td{font:500 15px/1.2 "Archivo Variable";padding:0 16px;height:44px;border-top:1px solid var(--rule);text-align:right}
+td.v{font-weight:700}
+td.s{color:var(--steel)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stats>div{padding:14px 12px 16px;text-align:left}
+.stats>div+div{border-left:1px solid var(--rule)}
+.n{font-size:40px;line-height:.9;display:block}
+.nl{font:500 13px/1.3 "Archivo Variable";color:var(--steel);display:block;margin-top:6px}
+.nd{font:600 13px/1.3 "Archivo Variable";display:block}
+.precisa{background:var(--paper);border-radius:10px;box-shadow:var(--lift);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.btn{height:48px;border-radius:6px;border:0;background:var(--iron);color:var(--chalk);font:700 16px/1 "Archivo Variable";padding:0 18px;display:inline-flex;align-items:center;gap:8px}
+.btn2{height:48px;border-radius:6px;border:1px solid var(--rs);background:var(--paper);color:var(--iron);font:700 16px/1 "Archivo Variable";padding:0 16px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--borracha);color:#fff;display:grid;place-items:center;font:900 22px/1 "Big Shoulders Display";flex:none}
+.rot{font:500 12px/1 "Archivo Variable";color:var(--suggest);margin-top:12px}
+.lomb{position:absolute;left:0;top:0;bottom:0;width:6px}
+
+/* ===================================================================
+   Acréscimos da área do PERSONAL (o bloco do kit acima não muda)
+   =================================================================== */
+:root{--ease-assenta:cubic-bezier(0.16,1,0.3,1);--whatsapp:#12843f}
+
+/* Decisão 5: furo central de anilha na plaquinha */
+.pl{position:relative}.pl::after{content:"";position:absolute;top:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgb(0 0 0/.22)}
+.pl.ink::after,.pl.clara::after{background:rgb(18 21 26/.28)}
+.pl28{padding-top:5px}.pl40{padding-top:4px}
+
+/* Página de maquetes */
+.frames{display:flex;flex-direction:column;gap:48px;padding:24px;align-items:flex-start}
+.frame{width:390px;background:var(--chalk);position:relative;padding-bottom:88px;overflow:hidden;flex:none}
+.frame.cel{height:844px}
+.frame.c360{width:360px;height:780px}
+.frame.semnav{padding-bottom:32px}
+.par{display:flex;gap:40px;padding:40px;background:#dcdfd8}
+
+/* Tipo */
+h1.h32{font-size:32px;line-height:.98}
+h1.h52{font-size:52px;line-height:.92}
+.t0{margin-top:4px!important}
+.corpo{font:400 15px/1.5 "Archivo Variable";color:var(--iron)}
+.rotulo{font:600 14px/1.3 "Archivo Variable";color:var(--iron)}
+.coluna{font:700 12px/1.2 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;color:var(--steel)}
+.tab{font-variant-numeric:tabular-nums}
+
+/* Ícones e botões */
+.i20{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bi{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.h44{height:44px}
+.b56{height:56px;width:100%;font-size:17px;justify-content:center}
+.wa{height:56px;width:100%;border:0;border-radius:6px;background:var(--whatsapp);color:#fff;font:700 17px/1 "Archivo Variable";display:flex;align-items:center;justify-content:center;gap:10px}
+.wa.w44{height:44px;width:auto;font-size:16px;padding:0 14px;display:inline-flex;flex:none}
+.acao{flex:none;justify-content:center;padding:0 12px;font-size:15px;min-width:92px}
+.linha .av32{margin:0 4px}
+.link .i20{width:18px;height:18px}
+.voltar{margin-left:-4px;gap:2px;text-decoration:none;font-weight:600}
+.voltar .i20{width:22px;height:22px}
+.x44{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;color:var(--iron);border-radius:6px;flex:none}
+
+/* Círculo do aluno */
+.av40{width:40px;height:40px;border-radius:50%;background:var(--borracha);color:#fff;display:grid;place-items:center;font:900 24px/1 "Big Shoulders Display";flex:none}
+.av32{width:32px;height:32px;border-radius:50%;background:var(--borracha);color:#fff;display:grid;place-items:center;font:900 17px/1 "Big Shoulders Display";flex:none}
+.av.f24{font-size:24px}
+
+/* Fila "Para hoje" */
+.pend{padding:16px 16px 4px}
+.pend-top{display:flex;gap:12px;align-items:flex-start}
+.pend-top .meta{margin-top:2px}
+.pend .wa{margin-top:16px}
+.links{display:flex;gap:28px}
+.pend+.linha{border-top:1px solid var(--rule)}
+.linha .grow .meta{margin-top:2px}
+
+/* Turma (linha de 72 px) */
+.linha.l72{min-height:72px}
+.sem{display:flex;gap:4px;margin-top:6px}
+.vaga{display:inline-block;flex:none;border:1.5px solid var(--suggest);border-radius:4px}
+.v28{width:24px;height:28px}
+.cont{font:600 15px/1 "Archivo Variable";font-variant-numeric:tabular-nums;color:var(--steel);min-width:50px;text-align:right;white-space:nowrap}
+.cont b{color:var(--iron);font-weight:700}
+.chev.r{stroke:var(--steel)}
+.add{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 16px;font:700 16px/1 "Archivo Variable";color:var(--iron);border-top:1px solid var(--rule)}
+
+/* Desktop */
+.frame.pc{width:1280px;height:800px;padding:0;display:grid;grid-template-columns:216px 1fr}
+.side{background:var(--borracha);color:#fff;display:flex;flex-direction:column;padding:22px 12px 16px}
+.side .logo{padding:0 10px 28px}
+.snav{display:flex;flex-direction:column;gap:4px}
+.snav a{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:8px;font:600 15px/1 "Archivo Variable";color:rgb(241 242 238/.8);text-decoration:none}
+.snav a.on{background:var(--chalk);color:var(--iron);font-weight:700}
+.snav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.eu{margin-top:auto;border-top:1px solid rgb(255 255 255/.1);padding:16px 12px 0}
+.eu b{display:block;font:700 14px/1.3 "Archivo Variable"}
+.eu span{display:block;font:500 13px/1.35 "Archivo Variable";color:rgb(241 242 238/.7);margin-top:2px;font-variant-numeric:tabular-nums}
+.pcmain{padding:36px 32px 0;overflow:hidden}
+.pcmain .pagehead{margin-bottom:28px}
+.cols{display:grid;grid-template-columns:348px 1fr;gap:32px;align-items:start}
+.cols .secao{margin-top:0}
+.lead-meta{font:500 13px/1.45 "Archivo Variable";color:var(--steel);margin:-2px 0 12px}
+table.turma td{height:58px;text-align:left;padding:0 10px;vertical-align:middle;white-space:nowrap}
+table.turma th{text-align:left;padding:12px 10px 8px;white-space:nowrap}
+table.turma th.r,table.turma td.r{text-align:right}
+table.turma td:first-child,table.turma th:first-child{padding-left:16px}
+table.turma td:last-child{padding:0 12px 0 0;width:32px}
+.quem{display:flex;align-items:center;gap:12px}
+.tt15{font:600 15px/1.25 "Archivo Variable"}
+.turma .sem{margin-top:0}
+.turma .meta{margin-top:1px}
+.alerta{font:700 13px/1.3 "Archivo Variable";color:var(--iron);margin-top:2px}
+
+/* /receber */
+.ped{margin-bottom:6px}
+.como{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--rule);padding:8px 16px 9px 22px;gap:8px}
+.como dt{font:500 13px/1.3 "Archivo Variable";color:var(--steel)}
+.como dd{font:600 15px/1.3 "Archivo Variable";margin-top:1px}
+.rec{background:var(--borracha);color:#fff;margin-left:6px;padding:10px 16px;display:flex;gap:12px;align-items:flex-start}
+.rec .i20{margin-top:1px}
+.rec .k{font:700 12px/1.2 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;color:rgb(241 242 238/.75)}
+.rec .ex{font:600 15px/1.3 "Archivo Variable"}
+.rec .ex .k{margin-right:6px}
+.rec .v{font:700 17px/1.25 "Archivo Variable";font-variant-numeric:tabular-nums;margin-top:2px}
+.rec s{color:var(--pencil);text-decoration-thickness:2px;font-weight:600;font-size:15px;margin-left:10px}
+table.series th{padding:8px 6px 5px}
+table.series th:first-child{padding-left:22px}
+table.series td{height:30px;font-size:14px;padding:0 6px}
+table.series td.v,table.series td.s,table.series th.r{white-space:nowrap;text-align:right}
+table.series td.v{width:44px}table.series td.s{width:84px}
+table.series td:first-child{padding-left:22px;font-weight:600}
+table.series td:last-child,table.series th:last-child{padding-right:16px}
+table.series .n0{display:inline-block;width:16px;color:var(--steel);font-weight:500}
+table.series .ph{font-weight:500;color:var(--steel);font-size:13px}
+table.series .tr{display:inline-flex;vertical-align:-1px;margin-left:5px;color:var(--borracha)}
+.vol{display:flex;align-items:center;gap:14px;border-top:1px solid var(--rule);padding:10px 16px 12px 22px}
+.vol .meta{line-height:1.3}
+.vol .placa{font-size:32px;line-height:.9;white-space:nowrap;flex:none}
+.vol .un{font-size:16px;margin-left:4px}
+.acoes{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.rasc{margin-top:20px}
+.bolha{background:var(--paper);border-radius:10px;box-shadow:var(--lift);padding:14px 16px;margin-top:8px;font:400 15px/1.5 "Archivo Variable"}
+.rasc .meta{margin-top:8px}
+
+/* Página do aluno */
+.m-aluno{padding-top:8px}
+.barra{padding:14px 16px 2px}
+.stats .placa .un{font-size:16px;margin-left:4px}
+.t4{grid-template-columns:repeat(4,1fr);margin-top:28px}
+.t4 button{font-size:15px}
+.mais{padding-left:20px;margin:2px 0 4px;font-size:15px}
+.lista-ant .linha{min-height:60px}
+
+/* Folha de baixo (envio da ficha) */
+.scrim{position:absolute;inset:0;background:rgb(18 21 26/.55);z-index:5}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:12px 12px 0 0;padding:8px 16px 20px;z-index:6;box-shadow:0 -10px 30px -10px rgb(0 0 0/.35)}
+.alca{display:block;width:36px;height:4px;border-radius:2px;background:var(--rs);margin:0 auto 6px}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheet-h h2{font-size:24px;line-height:1}
+.previa{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--rule),var(--lift);margin-top:8px}
+.pp-placa{background:var(--borracha);color:var(--chalk);padding:10px 14px 9px}
+.pp-placa .placa{display:block;font-size:17px;line-height:1}
+.pp-placa .cref{display:block;font:700 12px/1.2 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;color:rgb(241 242 238/.7);margin-top:4px}
+.pp-giz{background:var(--chalk);padding:16px 14px 12px}
+.pp-h{font-size:24px;line-height:.98;color:var(--iron)}
+.pp-giz svg{display:block;margin:10px 0 6px}
+.vai{margin-top:14px}
+.sheet .wa{margin-top:12px}
+.sheet .link{margin-top:2px}
+.carimbo{display:inline-block;transform:rotate(-6deg);transform-origin:left center;border:3px solid currentColor;outline:1px solid currentColor;outline-offset:3px;border-radius:6px;padding:9px 14px 5px;font-family:"Big Shoulders Display";font-weight:900;text-transform:uppercase;font-size:32px;line-height:.9;color:var(--iron);letter-spacing:.005em;white-space:nowrap}
+.carimbo-wrap{padding:34px 8px 30px}
+
+/* Dieta do personal */
+.fixo{background:var(--chalk);border-bottom:1px solid var(--rule);padding:0 16px 12px}
+.fixo .nome{display:flex;align-items:center;justify-content:space-between;min-height:52px}
+.fixo .t4{margin-top:0}
+.aviso{border-left:3px solid var(--borracha);padding:2px 0 2px 12px;margin-top:18px;font:500 15px/1.45 "Archivo Variable";color:var(--iron)}
+.fh{padding:16px 16px 0}
+.fh h2{font-size:24px;line-height:1}
+.fh .meta{margin-top:6px}
+.metas{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;border-top:1px solid var(--rule)}
+.metas>div{padding:12px 16px 14px}
+.metas>div+div{border-left:1px solid var(--rule)}
+.metas .placa{font-size:32px;line-height:.9;display:block}
+.metas .un{font-size:16px;margin-left:4px}
+.ref{display:flex;gap:14px;padding:12px 16px;border-top:1px solid var(--rule);min-height:56px;align-items:flex-start}
+.ref .h{font:700 15px/1.3 "Archivo Variable";font-variant-numeric:tabular-nums;width:44px;flex:none;padding-top:1px}
+.ref .meta{margin-top:2px}
+.pe{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 16px 14px;border-top:1px solid var(--rule)}
+.area{border:1px solid var(--pencil);border-radius:6px;background:var(--paper);padding:12px;font:400 16px/1.5 "Archivo Variable";color:var(--iron);min-height:104px;margin-top:8px}
+.orient{padding:0 16px 16px}
+.orient .conta{display:block;margin-top:6px;font-weight:500}
+.orient .btn{margin-top:12px}
+
+/* Placar de segunda */
+.stats.bol>div{padding:14px 12px 14px 16px}
+.stats.bol .nl{margin-top:8px}
+.dica{font:500 13px/1.35 "Archivo Variable";color:var(--steel);border-top:1px solid var(--rule);padding:10px 16px 12px}
+
+/* ===== revisão de montagem (11/12): peças unificadas entre as áreas ===== */
+.pl{padding-top:6px}
+.pl28,.pl32{padding-top:5px}
+.pl28::after,.pl32::after{top:2px;width:5px;height:5px;margin-left:-2.5px}
+.av,.av.f24,.av40{font:800 15px/1 "Archivo Variable";letter-spacing:.02em}
+.av32{font:800 12px/1 "Archivo Variable";letter-spacing:.02em}
+/* carimbo igual ao do kit: linha de cima em Archivo, palavra grande em Big Shoulders, sem hora inventada */
+.carimbo{white-space:normal;padding:10px 18px 9px 16px;font-size:inherit;line-height:1}
+.carimbo .t{display:block;font:800 12px/1 "Archivo Variable";letter-spacing:.14em;text-transform:uppercase}
+.carimbo .g{display:block;font:900 40px/.9 "Big Shoulders Display";text-transform:uppercase;margin-top:7px;white-space:nowrap}
+/* desktop: a tabela da turma cabe nos 1280 */
+.cols{grid-template-columns:316px minmax(0,1fr);gap:28px}
+table.turma td{padding:0 8px}
+table.turma th{padding:12px 8px 8px}
+.frame.pc{grid-template-columns:200px 1fr}
+.pcmain{padding:36px 28px 0}
+.cols{grid-template-columns:340px minmax(0,1fr);gap:24px}
+</style></head><body>
+<div class="frames" id="frames"></div>
+<script>
+/* ---------- peças ---------- */
+const COR={A:"#d3241c",B:"#1e4fd0",C:"#f3b905",D:"#12843f"};
+const svgI=(d,extra="")=>`<svg class="i20" viewBox="0 0 24 24" aria-hidden="true"${extra}>${d}</svg>`;
+const WA=svgI('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>');
+const CLIP=svgI('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v4"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h6"/><path d="M15 15h7M18 12l3 3-3 3"/>');
+const BACK=svgI('<path d="M15 18l-6-6 6-6"/>');
+const X=svgI('<path d="M18 6 6 18M6 6l12 12"/>');
+const PLUS=svgI('<path d="M12 5v14M5 12h14"/>');
+const COPY=svgI('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>');
+const TR='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>';
+const TR20=svgI('<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>');
+const CHEV='<svg class="chev r" viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>';
+const dig=s=>String(s).replace(/\d/g,d=>`<span class="dig">${d}</span>`);
+
+const LOGO=`<span class="logo">SHAPE<span style="color:#d3241c">·</span>REAL <span class="beta">beta</span></span>`;
+const TOP=(who="Camila")=>`<div class="top">${LOGO}<span class="who">${who}</span></div>`;
+const navP=[["Alunos","M16 21v-2a4 4 0 00-8 0v2M12 11a4 4 0 100-8 4 4 0 000 8z"],["Modelos","M9 2h6v4H9zM5 4h14v18H5z"],["Conta","M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"]];
+const NAV=(on="Alunos")=>`<nav class="nav" style="grid-template-columns:repeat(3,1fr)">${navP.map(([l,p])=>`<a class="${l===on?'on':''}"><span class="ic"><svg viewBox="0 0 24 24"><path d="${p}"/></svg></span>${l}</a>`).join("")}</nav>`;
+
+const pl=(l,s=28)=>`<span class="pl pl${s}${l==='C'?' ink clara':''}" style="background:${COR[l]}">${l}</span>`;
+const vaga=()=>`<span class="vaga v28" aria-hidden="true"></span>`;
+const semana=(feitos,meta)=>`<span class="sem" role="img" aria-label="${feitos.length?'Fez '+feitos.join(' e '):'Nenhum treino'} de ${meta} na semana">${feitos.map(l=>pl(l)).join("")}${Array(Math.max(0,meta-feitos.length)).fill(0).map(vaga).join("")}</span>`;
+const ini=n=>n.split(" ").map(w=>w[0]).join("").slice(0,2); /* revisão: duas iniciais em Archivo, para pessoa não parecer letra de treino */
+const av=(n,s=40)=>s===44?`<span class="av f24" aria-hidden="true">${n}</span>`:`<span class="av${s}" aria-hidden="true">${n}</span>`;
+
+/* barra da semana com a letra na anilha (vista de lado: sem furo) */
+function barraLetras(feitos,meta,W=326,H=76){
+  const passo=34,larg=28,x0=34,m=H/2,H2={A:1,B:1,C:.92,D:.84};
+  let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${feitos.length} de ${meta} treinos na semana: ${feitos.join(' e ')}"><defs><linearGradient id="crl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset=".5" stop-color="#a9afb6"/><stop offset="1" stop-color="#6b7179"/></linearGradient></defs>`;
+  s+=`<rect x="0" y="${m-3}" width="${x0-8}" height="6" rx="1.5" fill="url(#crl)"/><rect x="${x0-9}" y="${m-13}" width="5" height="26" rx="1.2" fill="#5b6169"/><rect x="${x0-4}" y="${m-6}" width="${W-x0+4}" height="12" rx="2" fill="url(#crl)"/>`;
+  for(let i=0;i<meta;i++){const x=x0+i*passo,l=feitos[i];
+    if(!l){const h=H-6;s+=`<rect x="${x+.75}" y="${(H-h)/2+.75}" width="${larg-1.5}" height="${h-1.5}" rx="3.5" fill="none" stroke="#676e78" stroke-width="1.5"/>`;continue}
+    const h=(H-6)*H2[l];s+=`<rect x="${x}" y="${(H-h)/2}" width="${larg}" height="${h}" rx="3.5" fill="${COR[l]}" stroke="${l==='C'?'rgb(18 21 26/.55)':'rgb(0 0 0/.22)'}"/><rect x="${x+2.5}" y="${(H-h)/2+2.5}" width="${larg-5}" height="2" rx="1" fill="#fff" opacity=".22"/><text x="${x+larg/2}" y="${m+8.5}" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="24" fill="${l==='C'?'#12151a':'#fff'}">${l}</text>`}
+  const fim=x0+meta*passo+4;s+=`<rect x="${fim}" y="${m-10}" width="6" height="20" rx="1.5" fill="#6b7179"/>`;
+  return s+"</svg>";
+}
+
+/* ---------- dados ---------- */
+const TURMA=[
+ ["Beatriz Lima","ABC",["A","B"],"Hipertrofia ABC","sex., 11/12","15/01"],
+ ["Juliana Prado","ABCD",[],"ABCD Glúteos","qua., 02/12","22/01",{ult:"há 9 dias"}],
+ ["Lívia Rocha","ABCD",["A","B","C"],"Hipertrofia ABCD","qui., 10/12","05/02"],
+ ["Marcos Antunes","ABC",["A"],"5×5 Força","qua., 09/12","29/01"],
+ ["Pedro Alves","AB",["A","B"],"Full Body AB","qui., 10/12","12/02"],
+ ["Rafael Costa","ABC",["A"],"Hipertrofia ABC","ter., 08/12","14/12",{ate:"em 3 dias"}],
+ ["Sofia Lima","ABC",[],"Retorno ABC","dom., 06/12","19/01"],
+ ["Tiago Nunes","AB",[],"Full Body AB","sáb., 05/12","26/01"],
+];
+const FILA_SEX={cheia:["Beatriz Lima","Mandou o treino B às 10:58","Você registrou às 11:20 · 1 recorde","Responder Beatriz"],
+ outras:[["Marcos Antunes","Marcou dor no treino A de 09/12","Responder"],["Juliana Prado","Sem notícias há 9 dias","Chamar"],["Rafael Costa","Ficha vence em 3 dias","Renovar"]]};
+const FILA_SEG={cheia:["Juliana Prado","Sem notícias há 12 dias","Último treino recebido em 02/12","Chamar Juliana"],
+ outras:[["Rafael Costa","Ficha vence hoje","Renovar"]]};
+
+/* ---------- blocos ---------- */
+const fila=F=>{const [n,l1,l2,a]=F.cheia;return `<div class="folha"><div class="pend"><div class="pend-top">${av(ini(n),44)}<div class="grow"><div class="tt">${n}</div><div class="meta">${l1}</div><div class="meta">${l2}</div></div></div><button class="wa">${WA}${a}</button><div class="links"><a class="link">Já respondi</a><a class="link">Dispensar hoje</a></div></div>${F.outras.map(([n,m,a])=>`<div class="linha">${av(ini(n),32)}<div class="grow"><div class="tt">${n}</div><div class="meta">${m}</div></div><button class="btn2 h44 bi acao">${a}</button></div>`).join("")}</div>`};
+const linhaTurma=([n,f,d],semanaNova)=>{const feitos=semanaNova?[]:d;return `<div class="linha l72">${av(ini(n))}<div class="grow"><div class="tt">${n}</div>${semana(feitos,f.length)}</div><span class="cont"><b>${feitos.length}</b> de ${f.length}</span>${CHEV}</div>`};
+const turma=(semanaNova)=>`<div class="folha">${TURMA.map(t=>linhaTurma(t,semanaNova)).join("")}<a class="add">${PLUS}Adicionar aluno</a></div>`;
+const HEAD_ALUNOS=`<div class="pagehead"><h1 class="placa">Alunos</h1><button class="btn2 h44 bi">${CLIP}Colar link</button></div>`;
+
+const alunos=()=>`${TOP()}<main>${HEAD_ALUNOS}
+<div class="secao t0"><h2 class="placa">Para hoje · ${dig(4)}</h2><span class="conta">sex., 11/12</span></div>${fila(FILA_SEX)}
+<div class="secao"><h2 class="placa">Turma · ${dig(8)}</h2><span class="conta">semana de 07/12</span></div>${turma(false)}
+</main>${NAV()}`;
+
+/* desktop */
+const linhaTab=([n,f,d,ficha,ult,ate,x={}])=>`<tr><td><div class="quem">${av(ini(n),32)}<div><div class="tt15">${n}</div><div class="meta">${ficha}</div></div></div></td><td>${semana(d,f.length)}</td><td class="r"><span class="cont"><b>${d.length}</b> de ${f.length}</span></td><td><div class="tab">${ult}</div>${x.ult?`<div class="alerta">${x.ult}</div>`:""}</td><td class="r"><div class="tab">${ate}</div>${x.ate?`<div class="alerta">${x.ate}</div>`:""}</td><td>${CHEV}</td></tr>`;
+const pc=()=>`<aside class="side">${LOGO}<nav class="snav">${navP.map(([l,p],i)=>`<a class="${i===0?'on':''}"><svg viewBox="0 0 24 24"><path d="${p}"/></svg>${l}</a>`).join("")}</nav><div class="eu"><b>Camila Duarte</b><span>Personal</span><span>CREF 000000-G/SP</span></div></aside>
+<section class="pcmain"><div class="pagehead"><h1 class="placa h52">Alunos</h1><button class="btn2 h44 bi">${CLIP}Colar link</button></div>
+<div class="cols"><div><div class="secao"><h2 class="placa">Para hoje · ${dig(4)}</h2><span class="conta">sex., 11/12</span></div><p class="lead-meta">Treinos que você registrou e ainda não respondeu, dor marcada, alunos sem notícias e fichas vencendo.</p>${fila(FILA_SEX)}</div>
+<div><div class="secao"><h2 class="placa">Turma · ${dig(8)}</h2><span class="conta">semana de 07/12</span></div><div class="folha"><table class="turma"><thead><tr><th>Aluno e ficha</th><th>Semana</th><th class="r">Treinos</th><th>Último treino</th><th class="r">Ficha até</th><th></th></tr></thead><tbody>${TURMA.map(linhaTab).join("")}</tbody></table><a class="add">${PLUS}Adicionar aluno</a></div></div></div></section>`;
+
+/* /receber */
+const SERIES=[["Puxada frontal aberta","40","10 · 10 · 9"],["Remada curvada com barra","52,5","6 · 6 · 6 · 5",1],["Remada baixa","45","10 · 10 · 10"],["Pulldown braço reto","20","12 · 12 · 12"],["Rosca direta com barra","27,5","10 · 10 · 9"],["Rosca martelo","12","12 · 12 · 11",0,"por halter"],["Abdominal na polia","15","15 · 15 · 15"],["Prancha","—","3 × 40 s"]].map(r=>{r[2]=r[2].replace(/ · /g," · ");return r});
+const tabelaSeries=rows=>`<table class="series"><thead><tr><th>Exercício</th><th class="r">kg</th><th class="r">Reps</th></tr></thead><tbody>${rows.map(([n,c,r,rec,ph])=>`<tr><td>${n}${ph?` <span class="ph">${ph}</span>`:""}</td><td class="v">${c}</td><td class="s">${r}</td></tr>`).join("")}</tbody></table>`;
+const receber=()=>`${TOP()}<main style="padding-top:16px">
+<p class="meta ped">Beatriz mandou pelo WhatsApp às 10:58</p>
+<h1 class="placa h32">Treino de Beatriz Lima</h1>
+<div class="folha" style="margin-top:12px"><span class="lomb" style="background:var(--blue)"></span>
+ <div class="linha" style="padding-left:22px">${pl("B",40)}<div class="grow"><div class="tt">Costas e bíceps</div><div class="meta">sexta, 11/12 · 52 min · 25 de 25 séries</div></div></div>
+ <dl class="como"><div><dt>Como foi</dt><dd>Puxado</dd></div><div><dt>Dor</dt><dd>Não marcou</dd></div><div><dt>Trocas</dt><dd>Nenhuma</dd></div></dl>
+ <div class="rec">${TR20}<div><div class="ex"><span class="k">Recorde</span>Remada curvada com barra</div><div class="v">52,5 kg × 6<s>50 kg × 6</s></div></div></div>
+ ${tabelaSeries(SERIES)}
+ <div class="vol"><span class="placa">${dig("6.330")}<span class="un">kg</span></span><span class="meta">de volume<br><b style="color:var(--iron)">+410 kg</b> desde o último treino&nbsp;B&nbsp;(04/12)</span></div>
+</div>
+<div class="acoes"><button class="btn b56">Registrar no painel</button><button class="wa">${WA}Responder Beatriz</button></div>
+<div class="rasc"><div class="rotulo">Rascunho da resposta</div><p class="bolha">Oi, Beatriz! Vi seu treino B de hoje: 25 séries e recorde na remada curvada, 52,5 kg × 6. Boa!</p><p class="meta">Só com fatos do treino. Você completa no WhatsApp antes de enviar.</p><p class="meta">Se este treino já estava no painel, ele é atualizado, não duplicado.</p></div>
+</main>`;
+
+/* página do aluno */
+const ALUNO_TOPO=`<a class="link voltar">${BACK}Turma</a><h1 class="placa h32" style="margin-top:4px">Beatriz Lima</h1><div class="meta" style="margin-top:6px">Hipertrofia ABC · 3×/semana · ficha até 15/01</div>`;
+const PRECISA=`<div class="secao" style="margin-top:24px"><h2 class="placa">Precisa de você · ${dig(1)}</h2></div><div class="folha"><div class="linha">${pl("B",40)}<div class="grow"><div class="tt">Mandou o treino B</div><div class="meta">Às 10:58 · você registrou às 11:20</div></div><button class="wa w44">Responder</button></div></div>`;
+const SEMANA=`<div class="secao"><h2 class="placa">Semana</h2><span class="conta">07 a 13/12</span></div><div class="folha"><div class="barra">${barraLetras(["A","B"],3)}</div><div class="stats"><div><span class="placa n">${dig(2)}<span class="un">de 3</span></span><span class="nl">treinos</span></div><div><span class="placa n">${dig(7)}</span><span class="nl">semanas seguidas</span></div><div><span class="placa n">${dig(1)}</span><span class="nl">recorde na semana</span></div></div></div>`;
+const ABAS=on=>`<div class="trilho t4" role="tablist">${["Treinos","Ficha","Dieta","Evolução"].map(t=>`<button class="${t===on?'on':''}">${t}</button>`).join("")}</div>`;
+const TREINOS=`<div class="folha" style="margin-top:16px"><span class="lomb" style="background:var(--blue)"></span>
+<div class="linha" style="padding-left:20px">${pl("B",40)}<div class="grow"><div class="tt">Costas e bíceps</div><div class="meta">sex., 11/12 · 52 min · 6.330 kg</div></div><span class="selo">${TR}1</span></div>
+${tabelaSeries(SERIES.slice(0,3))}
+<a class="link mais" style="padding-left:22px">Ver os 8 exercícios</a></div>
+<div class="folha lista-ant" style="margin-top:12px"><div class="linha">${pl("A",40)}<div class="grow"><div class="tt">Peito, ombros e tríceps</div><div class="meta">seg., 07/12</div></div>${CHEV}</div><div class="linha">${pl("B",40)}<div class="grow"><div class="tt">Costas e bíceps</div><div class="meta">sex., 04/12 · 5.920 kg</div></div>${CHEV}</div></div>`;
+const aluno=()=>`${TOP()}<main class="m-aluno">${ALUNO_TOPO}${PRECISA}${SEMANA}${ABAS("Treinos")}${TREINOS}</main>${NAV()}`;
+
+/* envio da ficha */
+function fichaMini(letras,W=296,H=70){const larg=28,passo=33,x0=34,m=H/2;
+ let s=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="crm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset=".5" stop-color="#a9afb6"/><stop offset="1" stop-color="#6b7179"/></linearGradient></defs>`;
+ s+=`<rect x="0" y="${m-3}" width="${x0-8}" height="6" rx="1.5" fill="url(#crm)"/><rect x="${x0-9}" y="${m-12}" width="5" height="24" rx="1.2" fill="#5b6169"/><rect x="${x0-4}" y="${m-6}" width="${W-x0+4}" height="12" rx="2" fill="url(#crm)"/>`;
+ letras.forEach((l,i)=>{const x=x0+i*passo,h=H-4;s+=`<rect x="${x}" y="${(H-h)/2}" width="${larg}" height="${h}" rx="3.5" fill="${COR[l]}" stroke="${l==='C'?'rgb(18 21 26/.55)':'rgb(0 0 0/.3)'}"/><rect x="${x+2.5}" y="${(H-h)/2+2.5}" width="${larg-5}" height="2" rx="1" fill="#fff" opacity=".22"/><text x="${x+larg/2}" y="${m+8.5}" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="24" fill="${l==='C'?'#12151a':'#fff'}">${l}</text>`});
+ const fim=x0+letras.length*passo+2;s+=`<rect x="${fim}" y="${m-13}" width="9" height="26" rx="2" fill="#5b6169"/>`;return s+"</svg>"}
+const SHEET_TOPO=`<span class="alca"></span><div class="sheet-h"><h2 class="placa">Enviar a ficha</h2><button class="x44" aria-label="Fechar">${X}</button></div>`;
+const envio=()=>`${TOP()}<main class="m-aluno">${ALUNO_TOPO}${PRECISA}${SEMANA}</main>${NAV()}<div class="scrim"></div>
+<div class="sheet">${SHEET_TOPO}<p class="meta" style="margin-top:2px">Beatriz abre no celular dela, sem cadastro.</p>
+<div class="rotulo" style="margin-top:14px">Beatriz vai ver assim</div>
+<div class="previa" role="img" aria-label="Prévia: ficha de Camila Duarte, CREF informado por Camila. Beatriz, sua ficha chegou. Hipertrofia ABC, treinos A, B e C."><div class="pp-placa"><span class="placa">Camila Duarte</span><span class="cref">CREF 000000-G/SP</span></div><div class="pp-giz"><div class="placa pp-h">Beatriz,<br>sua ficha chegou.</div>${fichaMini(["A","B","C"])}<div class="meta">Hipertrofia ABC · <b style="color:var(--iron)">3 treinos: A, B e C</b></div></div></div>
+<p class="corpo vai"><b>Vai junto:</b> Hipertrofia ABC, 3 treinos</p>
+<button class="wa">${WA}Enviar no WhatsApp</button>
+<a class="link bi">${COPY}Copiar mensagem</a>
+<p class="meta">Quem tiver o link consegue ler a ficha. Mande só para Beatriz.</p></div>`;
+const enviado=()=>`${TOP()}<main class="m-aluno">${ALUNO_TOPO}${PRECISA}${SEMANA}</main>${NAV()}<div class="scrim"></div>
+<div class="sheet">${SHEET_TOPO}
+<div class="carimbo-wrap"><div class="carimbo" role="status"><span class="t">Ficha de Beatriz Lima</span><span class="g">Envio iniciado</span></div></div>
+<p class="corpo" style="font-size:17px;font-weight:600">Confira na conversa com Beatriz se a mensagem saiu.</p>
+<p class="meta" style="margin-top:6px">Foi: Hipertrofia ABC, 3 treinos. Se a mensagem não saiu, envie de novo: o link é o mesmo.</p>
+<div class="acoes"><button class="btn b56">Pronto</button></div>
+<a class="link bi" style="margin-top:4px">${WA}Enviar de novo</a></div>`;
+
+/* dieta do personal */
+const ORIENT="Nos dias de treino, traga sua garrafa de água. Dúvidas sobre o plano alimentar, fale com a Ana.";
+const dieta=()=>`${TOP()}<div class="fixo"><div class="nome"><a class="link voltar">${BACK}Beatriz Lima</a><span class="meta">Hipertrofia ABC</span></div>${ABAS("Dieta")}</div>
+<main style="padding-top:0">
+<p class="aviso">Plano alimentar e metas são com o nutricionista. Aqui você registra o plano que ele passou.</p>
+<div class="folha" style="margin-top:16px"><div class="fh"><h2 class="placa">Plano do nutricionista</h2><p class="meta">Ana Souza (nutricionista) · registrado por você em 02/12</p></div>
+ <div class="metas"><div><span class="placa">${dig("1.650")}<span class="un">kcal</span></span><span class="nl">meta do dia</span></div><div><span class="placa">${dig(126)}<span class="un">g</span></span><span class="nl">proteína por dia</span></div></div>
+ <div class="ref"><span class="h">07:00</span><div class="grow"><div class="tt">Café da manhã</div><div class="meta">1 pão francês, 1 ovo, café com leite</div></div></div>
+ <div class="ref"><span class="h">10:00</span><div class="grow"><div class="tt">Lanche da manhã</div><div class="meta">Iogurte proteico, 1 banana</div></div></div>
+ <div class="ref"><span class="h">12:30</span><div class="grow"><div class="tt">Almoço</div><div class="meta">4 colheres de servir de arroz, 1 concha de feijão, 1 filé de frango, salada à vontade</div></div></div>
+ <div class="pe"><a class="link">Ver as 5 refeições</a><button class="btn2 h44">Editar registro</button></div>
+</div>
+<div class="folha" style="margin-top:16px"><div class="fh"><h2 class="placa">Orientações da Camila</h2><p class="meta">Beatriz vê junto com a ficha. Escreva com as suas palavras.</p></div>
+ <div class="orient"><div class="area">${ORIENT}</div><span class="conta">${ORIENT.length} de 800 caracteres</span><button class="btn">Salvar orientações</button></div>
+</div>
+</main>${NAV()}`;
+
+/* placar de segunda */
+const segunda=()=>`${TOP()}<main>${HEAD_ALUNOS}
+<div class="secao t0"><h2 class="placa">Para hoje · ${dig(2)}</h2><span class="conta">seg., 14/12</span></div>${fila(FILA_SEG)}
+<div class="secao"><h2 class="placa">Semana de 07/12</h2><span class="conta">a que passou</span></div>
+<div class="folha"><div class="stats bol"><div><span class="placa n">${dig(5)}<span class="un">de 8</span></span><span class="nl">mandaram treino</span></div><div><span class="placa n">${dig(2)}</span><span class="nl">sem notícias</span></div><div><span class="placa n">${dig(3)}</span><span class="nl">recordes</span></div></div><p class="dica">Toque num número para ver quem é.</p></div>
+<div class="secao"><h2 class="placa">Turma · ${dig(8)}</h2><span class="conta">semana de 14/12</span></div>${turma(true)}
+</main>${NAV()}`;
+
+/* ---------- montagem ---------- */
+const F=[
+ ["01-alunos-390","cel",alunos],
+ ["01b-alunos-390-inteira","alta",alunos],
+ ["01c-alunos-360","c360",alunos],
+ ["02-alunos-desktop-1280","pc",pc],
+ ["03-receber-390","cel semnav",receber],
+ ["03b-receber-390-inteira","alta semnav",receber],
+ ["04-aluno-390","cel",aluno],
+ ["04b-aluno-390-inteira","alta",aluno],
+ ["PAR",null,null],
+ ["06-dieta-personal-390","cel",dieta],
+ ["06b-dieta-personal-390-inteira","alta",dieta],
+ ["07-placar-segunda-390","cel",segunda],
+];
+const el=document.getElementById("frames");
+el.innerHTML=F.map(([id,cls,fn])=>id==="PAR"
+ ?`<div class="par" data-png="05c-envio-lado-a-lado"><div class="frame cel" data-png="05-envio-ficha-390">${envio()}</div><div class="frame cel" data-png="05b-envio-iniciado-390">${enviado()}</div></div>`
+ :`<div class="frame ${cls}" data-png="${id}">${fn()}</div>`).join("");
+</script>
+</body></html>

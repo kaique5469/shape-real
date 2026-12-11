@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Momentos: fim do treino, cartão e chegada da ficha</title>
+<style>
+@font-face{font-family:"Archivo Variable";font-weight:400 800;font-stretch:100% 118%;src:url("../../../public/fonts/archivo-ptbr-v1.woff2") format("woff2")}
+@font-face{font-family:"Big Shoulders Display";font-weight:700 900;src:url("../../../public/fonts/big-shoulders-ptbr-v1.woff2") format("woff2")}
+:root{--red:#d3241c;--blue:#1e4fd0;--yellow:#f3b905;--green:#12843f;--white:#fbfbf9;--chrome:#a9afb6;--borracha:#161616;--iron:#12151a;--iron2:#232830;--chalk:#f1f2ee;--chalk2:#e7e9e3;--paper:#fff;--steel:#535b67;--pencil:#858c96;--suggest:#676e78;--rule:#d9dcd5;--rs:#b8bcb4;--lift:0 1px 0 rgb(18 21 26/.04),0 8px 24px -12px rgb(18 21 26/.18)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#fff;font-family:"Archivo Variable",system-ui,sans-serif;color:var(--iron);-webkit-font-smoothing:antialiased}
+.phones{display:flex;gap:24px;align-items:flex-start}
+.phone{width:390px;background:var(--chalk);position:relative;padding-bottom:88px;min-height:1100px}
+.top{height:56px;background:var(--borracha);display:flex;align-items:center;justify-content:space-between;padding:0 16px;color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font:900 23px/1 "Big Shoulders Display";letter-spacing:.01em}
+.beta{font:700 11px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;background:var(--chrome);color:var(--iron);padding:4px 6px;border-radius:4px}
+.who{font:600 14px/1 "Archivo Variable";color:rgb(241 242 238/.75)}
+main{padding:20px 16px 0}
+.placa{font-family:"Big Shoulders Display";font-weight:900;text-transform:uppercase;letter-spacing:.005em}
+h1.placa{font-size:40px;line-height:.98}
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px}
+.link{font:600 15px/1 "Archivo Variable";color:var(--iron);text-decoration:underline;text-underline-offset:4px;min-height:44px;display:inline-flex;align-items:center}
+.secao{border-top:2px solid var(--iron);padding-top:10px;margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.secao:first-of-type{margin-top:0}
+.secao h2{font-size:24px;line-height:1}
+.conta{font:600 13px/1.2 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.folha{background:var(--paper);border-radius:10px;box-shadow:var(--lift);overflow:hidden;position:relative}
+.linha{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px}
+.linha+.linha{border-top:1px solid var(--rule)}
+.pl{display:inline-grid;place-items:center;flex:none;font-family:"Big Shoulders Display";font-weight:900;line-height:1;color:#fff}
+.pl40{height:40px;min-width:36px;border-radius:5px;font-size:24px}
+.pl28{height:28px;min-width:24px;border-radius:4px;font-size:17px}
+.pl32{height:32px;width:30px;border-radius:4px;font-size:19px}
+.ink{color:var(--iron)}
+.clara{box-shadow:inset 0 0 0 1px rgb(18 21 26/.55)}
+.tt{font:600 16px/1.3 "Archivo Variable"}
+.meta{font:500 13px/1.35 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.grow{flex:1;min-width:0}
+.selo{display:inline-flex;align-items:center;gap:4px;background:var(--borracha);color:#fff;font:700 12px/1 "Archivo Variable";padding:5px 7px;border-radius:4px;font-variant-numeric:tabular-nums}
+.chev{width:20px;height:20px;flex:none;stroke:var(--steel)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:72px;background:var(--borracha);border-top:1px solid rgb(255 255 255/.1);display:grid}
+.nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 12px/1 "Archivo Variable";color:rgb(241 242 238/.7);text-decoration:none}
+.nav a .ic{width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+.nav a.on{color:#fff;font-weight:700}.nav a.on .ic{background:var(--chalk);color:var(--iron)}
+.nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+.trilho{background:var(--chalk2);border-radius:10px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.trilho button{min-height:44px;border:0;border-radius:7px;background:transparent;font:700 15px/1.1 "Archivo Variable";color:var(--steel)}
+.trilho button.on{background:var(--iron);color:var(--chalk);box-shadow:0 2px 6px -2px rgb(18 21 26/.25)}
+.trilho .span{grid-column:span 2}
+.campo{display:block;margin-top:16px}
+.campo span{display:block;font:600 14px/1.3 "Archivo Variable";margin-bottom:6px}
+.select{height:48px;border:1px solid var(--pencil);border-radius:6px;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:400 16px/1 "Archivo Variable"}
+.leitura{padding:16px 16px 4px}
+.grande{font-size:56px;line-height:.9}
+.un{font:600 18px/1 "Archivo Variable";text-transform:none;color:var(--steel);margin-left:2px}
+.dig{display:inline-block;width:.46em;text-align:center}
+.delta{font:600 14px/1.3 "Archivo Variable";margin-top:8px;display:flex;align-items:center;gap:6px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font:700 12px/1.2 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);text-align:right;padding:10px 16px 6px}
+th:first-child,td:first-child{text-align:left}
+td{font:500 15px/1.2 "Archivo Variable";padding:0 16px;height:44px;border-top:1px solid var(--rule);text-align:right}
+td.v{font-weight:700}
+td.s{color:var(--steel)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr)}
+.stats>div{padding:14px 12px 16px;text-align:left}
+.stats>div+div{border-left:1px solid var(--rule)}
+.n{font-size:40px;line-height:.9;display:block}
+.nl{font:500 13px/1.3 "Archivo Variable";color:var(--steel);display:block;margin-top:6px}
+.nd{font:600 13px/1.3 "Archivo Variable";display:block}
+.precisa{background:var(--paper);border-radius:10px;box-shadow:var(--lift);padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.btn{height:48px;border-radius:6px;border:0;background:var(--iron);color:var(--chalk);font:700 16px/1 "Archivo Variable";padding:0 18px;display:inline-flex;align-items:center;gap:8px}
+.btn2{height:48px;border-radius:6px;border:1px solid var(--rs);background:var(--paper);color:var(--iron);font:700 16px/1 "Archivo Variable";padding:0 16px}
+.av{width:44px;height:44px;border-radius:50%;background:var(--borracha);color:#fff;display:grid;place-items:center;font:900 22px/1 "Big Shoulders Display";flex:none}
+.rot{font:500 12px/1 "Archivo Variable";color:var(--suggest);margin-top:12px}
+.lomb{position:absolute;left:0;top:0;bottom:0;width:6px}
+
+/* ================================================================
+   Acréscimos da área "momentos" (fim do treino, cartão, /abrir).
+   Tudo acima desta linha é cópia literal do <style> de out/mock/kit.html.
+   ================================================================ */
+
+/* Base decidida (decisão 5): furo central de anilha na plaquinha */
+.pl{position:relative}.pl::after{content:"";position:absolute;top:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:rgb(0 0 0/.22)}
+.pl.ink::after,.pl.clara::after{background:rgb(18 21 26/.28)}
+
+:root{--ease-assenta:cubic-bezier(0.16,1,0.3,1);--ease-trava:cubic-bezier(0.5,0,0.75,0);--molde-b:#1a45b8;--molde-c:#e2ab00;--zap:#12843f;--apagado:#676e78;--vaga:#858c96}
+
+/* Página das maquetes (fora dos quadros) */
+body{background:#cfd2cb}
+.frames{display:flex;flex-wrap:wrap;gap:56px 40px;padding:40px;align-items:flex-start}
+.cap{font:600 13px/18px "Archivo Variable";color:var(--iron);margin-bottom:10px;max-width:390px;height:36px;overflow:hidden}
+.cap b{font-weight:800}
+.frame{width:390px;height:844px;overflow:hidden;position:relative;background:var(--chalk)}
+.frame.w360{width:360px;height:780px}
+.frame.alta{height:auto}
+button{font-family:inherit;cursor:pointer;color:inherit}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dig{display:inline-block;width:.46em;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Sessão ao fundo (01) ---------- */
+.s-top{background:#fff;border-bottom:1px solid var(--rule)}
+.s-l1{height:56px;display:flex;align-items:center;padding:0 4px;gap:2px}
+.ib{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center;color:var(--iron);border-radius:6px;flex:none}
+.ib svg{width:24px;height:24px}
+.pl36{height:36px;width:34px;border-radius:4px;font-size:22px}
+.s-l1 .pl36{margin:0 10px 0 4px}
+.s-tit{font-size:22px;line-height:1;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clk22{font-size:22px;line-height:1;flex:none;margin-right:2px}
+.sep{display:inline-block;width:.24em;text-align:center}
+.s-ex{display:flex;gap:8px;padding:4px 16px 8px;overflow:hidden;height:56px;align-items:center}
+.lad{width:44px;height:44px;flex:none;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;gap:2px;font:900 22px/1 "Big Shoulders Display";background:var(--iron);color:var(--chalk)}
+.lad svg{width:12px;height:12px;stroke-width:3.4}
+.blk{background:#fff;margin-top:8px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 12px 14px}
+.b-tit{display:flex;align-items:center;gap:12px;min-height:44px}
+.b-num{width:40px;height:40px;border-radius:5px;background:var(--iron);color:#fff;display:grid;place-items:center;font:900 22px/1 "Big Shoulders Display";flex:none}
+.b-tit h2{font-size:22px;line-height:1;flex:1}
+.row{display:grid;grid-template-columns:22px 52px minmax(0,1.2fr) minmax(0,1fr) 56px;column-gap:6px;align-items:center;height:64px;border-top:1px solid var(--rule)}
+.sn{font:700 15px/1 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.ult{font:600 13px/1.25 "Archivo Variable";color:var(--steel);font-variant-numeric:tabular-nums}
+.cel{height:56px;display:grid;place-items:center;font:800 20px/1 "Archivo Variable";font-variant-numeric:tabular-nums;color:var(--iron)}
+.ck{width:56px;height:56px;border-radius:6px;display:grid;place-items:center;background:var(--iron);color:var(--chalk)}
+.ck svg{width:28px;height:28px;stroke-width:3}
+.s-rod{position:absolute;left:0;right:0;bottom:0;height:72px;background:#fff;border-top:1px solid var(--rule);display:flex;gap:8px;padding:8px 16px;align-items:center}
+.fin{width:104px;height:56px;border-radius:6px;border:1.5px solid var(--pencil);background:#fff;font:700 16px/1 "Archivo Variable";flex:none}
+.vez{flex:1;height:56px;border-radius:6px;border:0;background:var(--iron);color:var(--chalk);font:700 17px/1 "Archivo Variable"}
+
+/* véu + folha de baixo */
+.veu{position:absolute;inset:0;background:rgb(18 21 26/.56)}
+.fb{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:12px 12px 0 0;padding:8px 16px 16px;box-shadow:0 -12px 40px -16px rgb(0 0 0/.45)}
+.alca{width:36px;height:4px;border-radius:2px;background:var(--rs);margin:0 auto 14px}
+.fb-tit{display:flex;align-items:center;gap:12px}
+.fb-tit h2{font-size:24px;line-height:1}
+.fb-tit .meta{margin-top:4px}
+.series{margin-top:18px;padding:14px 0 16px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.series-l{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.series-n{font:700 20px/1 "Archivo Variable";font-variant-numeric:tabular-nums}
+.series-n span{font-weight:600;font-size:16px;color:var(--steel)}
+.risquinhos{display:flex;gap:8px;margin-top:12px}
+.risquinhos .g{display:flex;gap:3px}
+.risquinhos i{width:8px;height:18px;border-radius:2px;background:var(--iron)}
+.comofoi{margin-top:18px;border:0}
+.comofoi legend{font:700 16px/1.3 "Archivo Variable"}
+.comofoi .meta{margin-top:2px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.chip{height:48px;border-radius:6px;border:0;background:var(--paper);box-shadow:inset 0 0 0 1.5px var(--apagado);display:flex;align-items:center;gap:10px;padding:0 14px;font:600 16px/1 "Archivo Variable";color:var(--iron);text-align:left}
+.chip.on{background:var(--iron);color:var(--chalk);box-shadow:none;font-weight:700}
+.chip .esf{display:flex;align-items:flex-end;gap:2px;height:16px;flex:none}
+.chip .esf b{width:4px;border-radius:1px;background:currentColor;opacity:.25}
+.chip .esf b.f{opacity:1}
+.chip .ok{margin-left:auto;width:18px;height:18px}
+.acao56{height:56px;width:100%;border:0;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px/1 "Archivo Variable"}
+.acao56.iron{background:var(--iron);color:var(--chalk)}
+.acao56.zap{background:var(--zap);color:#fff}
+.acao56.contorno{background:var(--paper);color:var(--iron);box-shadow:inset 0 0 0 1.5px var(--iron)}
+.lnk{min-height:44px;display:inline-flex;align-items:center;justify-content:center;font:600 15px/1 "Archivo Variable";color:var(--iron);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--pencil)}
+
+/* ---------- Capa (02, 03) ---------- */
+.capa{position:absolute;left:0;right:0;top:0;overflow:hidden;isolation:isolate;display:flex;flex-direction:column}
+.capa .baixo{margin-top:auto;padding-bottom:24px}
+.capa.b{background:var(--blue);color:#fff}
+.capa.c{background:var(--yellow);color:var(--iron)}
+.capa .molde{position:absolute;z-index:-1;right:-34px;top:-30px;font:900 440px/1 "Big Shoulders Display";pointer-events:none;user-select:none}
+.capa.b .molde{color:var(--molde-b)}
+.capa.c .molde{color:var(--molde-c)}
+.capa-topo{padding:58px 20px 0 30px}
+.carimbo{display:inline-block;transform:rotate(-6deg);transform-origin:0 100%;border:3px solid currentColor;outline:1px solid currentColor;outline-offset:3px;border-radius:5px;padding:12px 18px 6px 16px}
+.carimbo .l1{display:block;font-size:36px;line-height:.9}
+.carimbo .l2{display:block;font-size:88px;line-height:.86;margin-top:4px;letter-spacing:.01em}
+.capa-sub{margin-top:30px;font:600 16px/1.4 "Archivo Variable";font-variant-numeric:tabular-nums}
+.piso{padding:14px 16px 10px}
+.capa.b .piso{background:var(--borracha);color:var(--chalk)}
+.capa.c .piso{background:var(--chalk);color:var(--iron)}
+.piso-l{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.piso-l h2{font-size:24px;line-height:1}
+.piso-l .q{font:700 12px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.capa.b .piso-l .q{color:rgb(241 242 238/.7)}
+.capa.c .piso-l .q{color:var(--steel)}
+.piso svg{display:block;margin-top:8px}
+.nums{display:grid;margin:22px 16px 0;padding:2px 0}
+.nums>div{padding:0 10px}
+.nums>div:first-child{padding-left:0}
+.capa.b .nums>div+div{border-left:1px solid rgb(255 255 255/.28)}
+.capa.c .nums>div+div{border-left:1px solid rgb(18 21 26/.28)}
+.nums .v{font-size:36px;line-height:.9;display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.nums .u{font:600 15px/1 "Archivo Variable";text-transform:none}
+.vol{margin:16px 16px 0;display:flex;gap:8px;align-items:flex-start;font:500 15px/1.4 "Archivo Variable";font-variant-numeric:tabular-nums}
+.vol b{font-weight:700}
+.vol svg{margin-top:1px}
+.recorde{margin:18px 16px 0;background:var(--borracha);color:#fff;border-radius:8px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.recorde .tr{width:40px;height:40px;border-radius:5px;background:rgb(255 255 255/.1);display:grid;place-items:center;flex:none}
+.recorde .tr svg{width:22px;height:22px}
+.recorde .k{font:700 12px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;color:rgb(241 242 238/.75)}
+.recorde .t{font:700 15px/1.3 "Archivo Variable";margin-top:4px;font-variant-numeric:tabular-nums}
+.recorde .kg{font:800 17px/1.2 "Archivo Variable";margin-top:6px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:10px}
+.recorde .antes{font:600 14px/1 "Archivo Variable";color:var(--pencil);text-decoration:line-through;text-decoration-thickness:1.5px;font-variant-numeric:tabular-nums}
+.linha-semana{margin:16px 16px 0;font:500 16px/1.4 "Archivo Variable"}
+.linha-semana b{font-weight:800}
+.envio{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--rule);padding:12px 16px 16px;box-shadow:0 -10px 28px -16px rgb(0 0 0/.35)}
+.envio .r2{display:flex;gap:8px;margin-top:8px;align-items:center}
+.envio .r2 .acao56{flex:1;width:auto;font-size:16px;gap:8px;white-space:nowrap}
+.envio .r2 .lnk{padding:0 2px;white-space:nowrap}
+
+/* ---------- /abrir (06, 07, 08) ---------- */
+.placa-p{height:68px;background:var(--borracha);color:var(--chalk);display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.placa-p .nome{font-size:22px;line-height:1}
+.placa-p .cref{font:700 12px/1 "Archivo Variable";font-stretch:112%;letter-spacing:.06em;text-transform:uppercase;color:rgb(241 242 238/.7);margin-top:6px}
+.ab{padding:24px 16px 24px}
+.ab h1{font-size:40px;line-height:.98}
+.ab.h32 h1{font-size:32px}
+.ab .folha.ficha{margin-top:18px;height:128px;display:grid;place-items:center}
+.prog{margin-top:12px;font:500 15px/1.4 "Archivo Variable";color:var(--steel)}
+.prog b{font-weight:700;color:var(--iron)}
+.aut{margin-top:22px;font:600 14px/1.45 "Archivo Variable";color:var(--iron)}
+.ab .acao56{margin-top:10px}
+.semcad{margin-top:8px;font:500 13px/1.35 "Archivo Variable";color:var(--steel)}
+.nada{margin-top:12px;font:600 16px/1.35 "Archivo Variable"}
+.recado{margin-top:22px;padding:14px 16px 16px}
+.pe{display:flex;align-items:center;gap:8px;margin-top:28px;color:var(--iron)}
+.pe .placa{font-size:22px;line-height:1}
+.recado .k{font:700 14px/1.3 "Archivo Variable"}
+.recado p{font:400 15px/1.45 "Archivo Variable";margin-top:4px}
+.colar{margin-top:18px;border-top:1px solid var(--rs);border-bottom:1px solid var(--rs);padding:14px 0;display:flex;gap:12px;align-items:flex-start}
+.colar .ic{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--iron);display:grid;place-items:center;flex:none}
+.colar h2{font:700 16px/1.3 "Archivo Variable"}
+.colar p{font:400 15px/1.45 "Archivo Variable";margin-top:2px}
+.colar p b{font-weight:700}
+
+/* ---------- Cartões e prévia (04, 05, 09) em tamanho real ---------- */
+.cartao{position:relative;overflow:hidden;isolation:isolate;flex:none}
+.cartao .molde{position:absolute;z-index:-1;font-family:"Big Shoulders Display";font-weight:900;line-height:1;pointer-events:none}
+.conf-linha{position:absolute;left:0;right:0;border-top:4px dashed #e0115f;z-index:9}
+.conf-ret{position:absolute;border:4px dashed #e0115f;z-index:9}
+.conf-rot{position:absolute;z-index:9;background:#e0115f;color:#fff;font:700 26px/1 "Archivo Variable";padding:8px 12px}
+
+/* conversa genérica (09b) */
+.chat{background:#e7e5df;height:100%;display:flex;flex-direction:column}
+.chat-top{height:60px;background:#f7f7f5;border-bottom:1px solid #d9d9d4;display:flex;align-items:center;gap:10px;padding:0 12px 0 4px;flex:none}
+.chat-top .avc{width:38px;height:38px;border-radius:50%;background:#9aa0a6;color:#fff;display:grid;place-items:center;font:700 15px/1 "Archivo Variable"}
+.chat-top b{font:700 16px/1.2 "Archivo Variable"}
+.chat-top span{display:block;font:500 12px/1.2 "Archivo Variable";color:#6f747a}
+.chat-msgs{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
+.bal{align-self:flex-start;max-width:316px;background:#fff;border-radius:10px;border-top-left-radius:2px;padding:6px 8px 8px;box-shadow:0 1px 0 rgb(0 0 0/.08);font:400 15px/1.4 "Archivo Variable";color:#1b1d20}
+.bal p{padding:2px 4px}
+.prev{border-radius:7px;overflow:hidden;background:#f1f2ef;margin-bottom:6px}
+.prev .img{width:300px;height:157px;overflow:hidden;position:relative}
+.prev .img>div{transform:scale(.25);transform-origin:0 0;position:absolute;left:0;top:0}
+.prev .tx{padding:8px 10px 10px}
+.prev .tx b{display:block;font:700 14px/1.3 "Archivo Variable"}
+.prev .tx span{display:block;font:400 13px/1.35 "Archivo Variable";color:#555a60;margin-top:2px}
+.prev .tx i{display:block;font:500 12px/1.3 "Archivo Variable";font-style:normal;color:#7b8086;margin-top:4px}
+.bal .url{color:#1f5fb8;text-decoration:underline;word-break:break-all}
+.chat-bot{height:64px;background:#f7f7f5;display:flex;align-items:center;gap:8px;padding:0 10px;flex:none}
+.chat-bot .in{flex:1;height:42px;border-radius:21px;background:#fff;border:1px solid #d9d9d4;display:flex;align-items:center;padding:0 16px;font:400 15px/1 "Archivo Variable";color:#8a8f95}
+.chat-bot .env{width:42px;height:42px;border-radius:50%;background:#7c8288;display:grid;place-items:center;color:#fff}
+
+/* ===== revisão de montagem (11/12): peças unificadas entre as áreas ===== */
+.pl{padding-top:6px}
+.pl28,.pl32{padding-top:5px}
+.pl28::after,.pl32::after{top:2px;width:5px;height:5px;margin-left:-2.5px}
+/* carimbo: linha de cima em Archivo espaçada, palavra grande em Big Shoulders (igual ao Hoje, ao kit e ao envio) */
+.carimbo .l1{font:800 15px/1 "Archivo Variable";letter-spacing:.16em;text-transform:uppercase;margin:4px 0 6px 2px}
+</style></head><body>
+<div class="frames" id="frames"></div>
+<script>
+/* ---------- dados e peças ---------- */
+const COR={A:"#d3241c",B:"#1e4fd0",C:"#f3b905"}, TINTA={A:"#fff",B:"#fff",C:"#12151a"}, MOLDE={A:"#bd1f18",B:"#1a45b8",C:"#e2ab00"}, ALT={A:1,B:1,C:.92};
+let gid=0;
+function grad(){const id="cr"+(++gid);return [id,`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dde1"/><stop offset=".5" stop-color="#a9afb6"/><stop offset="1" stop-color="#6b7179"/></linearGradient>`]}
+const I={
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  back:'<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  mais:'<svg class="i" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
+  conversa:'<svg class="i" viewBox="0 0 24 24"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+  share:'<svg class="i" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="m16 6-4-4-4 4"/><path d="M12 2v13"/></svg>',
+  trofeu:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
+  sobe:'<svg class="i" viewBox="0 0 24 24"><path d="M4 16l6-6 4 4 6-6M14 8h6v6"/></svg>',
+  cel:'<svg class="i" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+  mic:'<svg class="i" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg>',
+};
+const marca=(px=28)=>`<svg width="${px}" height="${px}" viewBox="0 0 32 32" role="img" aria-label="Shape Real"><rect x="0" y="14.25" width="31" height="3.5" rx="1" fill="#a9afb6"/><rect x="4" y="11" width="2.5" height="10" rx=".8" fill="#6b7179"/><rect x="7.5" y="2" width="5.5" height="28" rx="1.4" fill="#d3241c"/><rect x="14" y="2" width="5.5" height="28" rx="1.4" fill="#1e4fd0"/><rect x="20.5" y="3.5" width="5" height="25" rx="1.4" fill="#f3b905"/><rect x="26.5" y="11.5" width="2.5" height="9" rx=".8" fill="#6b7179"/></svg>`;
+const digs=s=>[...s].map(c=>/\d/.test(c)?`<span class="dig">${c}</span>`:c===':'?'<span class="sep">:</span>':c).join("");
+
+/* Barra da semana: uma anilha por treino feito (com a letra), vagas contornadas, presilha solta ou travada. */
+function barraSemana({feitos,meta,W,H,fundo="borracha",fechada=false,dias=[],s=1}){
+  const [id,g]=grad(); const pw=30*s,gap=6*s,x0=26*s,m=H/2,n=Math.max(feitos.length,meta),extra=dias.length?22*s:0;
+  let o=`<svg width="${W}" height="${H+extra}" viewBox="0 0 ${W} ${H+extra}" aria-hidden="true"><defs>${g}</defs>`;
+  o+=`<rect x="0" y="${m-3*s}" width="${x0-10*s}" height="${6*s}" rx="${1.5*s}" fill="url(#${id})"/>`;
+  o+=`<rect x="${x0-12*s}" y="${m-14*s}" width="${7*s}" height="${28*s}" rx="${1.5*s}" fill="#5b6169"/>`;
+  o+=`<rect x="${x0-5*s}" y="${m-6*s}" width="${W-x0+5*s}" height="${12*s}" rx="${2*s}" fill="url(#${id})"/>`;
+  for(let i=0;i<n;i++){
+    const x=x0+i*(pw+gap),t=feitos[i];
+    if(!t){const sw=1.5*s,hh=H-2*s;o+=`<rect x="${x+sw/2}" y="${(H-hh)/2+sw/2}" width="${pw-sw}" height="${hh-sw}" rx="${3*s}" fill="none" stroke="${fundo==='borracha'?'#858c96':'#676e78'}" stroke-width="${sw}"/>`}
+    else{const hh=(H-2*s)*ALT[t],y=(H-hh)/2,st=t==='C'?'rgb(18 21 26/.55)':(fundo==='borracha'?'rgb(0 0 0/.4)':'rgb(0 0 0/.22)');
+      o+=`<rect x="${x}" y="${y}" width="${pw}" height="${hh}" rx="${3.5*s}" fill="${COR[t]}" stroke="${st}" stroke-width="${s}"/><rect x="${x+2.5*s}" y="${y+2.5*s}" width="${pw-5*s}" height="${2*s}" rx="${s}" fill="#fff" opacity=".22"/>`;
+      o+=`<text x="${x+pw/2}" y="${m+8.6*s}" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="${24*s}" fill="${TINTA[t]}">${t}</text>`}
+    if(dias[i])o+=`<text x="${x+pw/2}" y="${H+16*s}" text-anchor="middle" font-family="Archivo Variable" font-weight="600" font-size="${12*s}" fill="${fundo==='borracha'?'rgb(241 242 238/.75)':'#535b67'}">${dias[i]}</text>`;
+  }
+  const fim=x0+n*(pw+gap)-gap;
+  if(fechada){const cx=fim+1.5*s;o+=`<rect x="${cx}" y="${m-18*s}" width="${12*s}" height="${36*s}" rx="${2*s}" fill="#4a4f56" stroke="rgb(0 0 0/.35)" stroke-width="${s}"/><rect x="${cx+12*s}" y="${m-9*s}" width="${16*s}" height="${5*s}" rx="${2*s}" fill="#4a4f56"/><rect x="${cx+2.5*s}" y="${m-15*s}" width="${7*s}" height="${2*s}" rx="${s}" fill="#fff" opacity=".22"/>`}
+  else{const cx=fim+20*s;o+=`<rect x="${cx}" y="${m-12*s}" width="${10*s}" height="${24*s}" rx="${2*s}" fill="#6b7179"/><rect x="${cx+8*s}" y="${m-14*s}" width="${14*s}" height="${4.5*s}" rx="${2*s}" fill="#6b7179" transform="rotate(-38 ${cx+8*s} ${m-12*s})"/>`}
+  return o+`</svg>`;
+}
+/* Ficha carregada: uma anilha por treino da ficha, 40×96, letra gravada no tom molde (fio escuro em cima, fio claro embaixo). */
+function fichaCarregada({letras=['A','B','C'],W=326,H=104,s=1}){
+  const [id,g]=grad();const pw=40*s,gap=6*s,x0=Math.round(W*.22),m=H/2,ph=96*s,fs=28*s,d=Math.min(2,Math.max(1,.8*s));
+  let o=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Ficha com ${letras.length} treinos: ${letras.join(', ')}"><defs>${g}</defs>`;
+  o+=`<rect x="0" y="${m-4*s}" width="${x0-14*s}" height="${8*s}" rx="${2*s}" fill="url(#${id})"/><rect x="${x0-16*s}" y="${m-18*s}" width="${9*s}" height="${36*s}" rx="${2*s}" fill="#5b6169"/><rect x="${x0-7*s}" y="${m-9*s}" width="${W-x0+7*s-4*s}" height="${18*s}" rx="${3*s}" fill="url(#${id})"/><rect x="${W-8*s}" y="${m-11*s}" width="${8*s}" height="${22*s}" rx="${3*s}" fill="url(#${id})"/>`;
+  letras.forEach((t,i)=>{const x=x0+i*(pw+gap),hh=ph*ALT[t],y=m-hh/2,cx=x+pw/2,by=m+10*s;
+    o+=`<rect x="${x}" y="${y}" width="${pw}" height="${hh}" rx="${4*s}" fill="${COR[t]}" stroke="${t==='C'?'rgb(18 21 26/.55)':'rgb(0 0 0/.35)'}" stroke-width="${s}"/><rect x="${x+3*s}" y="${y+3*s}" width="${pw-6*s}" height="${2.5*s}" rx="${s}" fill="#fff" opacity=".22"/>`;
+    const tx=(dy,fill,op)=>`<text x="${cx}" y="${by+dy}" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="${fs}" fill="${fill}" opacity="${op}">${t}</text>`;
+    o+=tx(0,t==='C'?'#12151a':'#fff',1);}); /* revisão: letra na tinta da anilha (branca em A e B, iron em C), legível também na prévia pequena */
+  const fim=x0+letras.length*(pw+gap)-gap;
+  o+=`<rect x="${fim+2*s}" y="${m-17*s}" width="${11*s}" height="${34*s}" rx="${2*s}" fill="#5b6169"/>`;
+  return o+`</svg>`;
+}
+const pl=(t,cls="pl40")=>`<span class="pl ${cls} ${t==='C'?'ink clara':''}" style="background:${COR[t]}" aria-label="Treino ${t}">${t}</span>`;
+
+const F=[]; // [id, png, legenda, classes, estilo, html]
+
+/* ---------- 01 Folha de finalizar ---------- */
+{
+const linhas=[1,2,3].map(n=>`<div class="row"><span class="sn">${n}</span><span class="ult">40 s</span><span class="cel" style="color:var(--apagado);font-weight:600">—</span><span class="cel">40 s</span><span class="ck">${I.check}</span></div>`).join("");
+const tiles=[1,2,3,4,5,6,7,8].map(n=>`<span class="lad">${n}${I.check}</span>`).join("");
+const esf=k=>`<span class="esf" aria-hidden="true">${[5,8,12,16].map((h,i)=>`<b class="${i<k?'f':''}" style="height:${h}px"></b>`).join("")}</span>`;
+const chip=(t,k,on)=>`<button class="chip ${on?'on':''}" role="radio" aria-checked="${on}">${esf(k)}${t}${on?I.check.replace('class="i"','class="i ok"'):''}</button>`;
+const risq=[3,4,3,3,3,3,3,3].map(n=>`<span class="g">${'<i></i>'.repeat(n)}</span>`).join("");
+F.push(["f01","01-folha-finalizar","01 · Folha de finalizar sobre a Sessão escurecida · 390×844","", "", `
+<header class="s-top">
+  <div class="s-l1"><span class="ib">${I.back}</span>${pl('B','pl36')}<h2 class="placa s-tit">Treino B · Costas</h2><span class="placa clk22">${digs('52:04')}</span><span class="ib">${I.mais}</span></div>
+  <nav class="s-ex">${tiles}</nav>
+</header>
+<section class="blk">
+  <div class="b-tit"><span class="b-num">8</span><h2 class="placa">Prancha</h2></div>
+  <div class="meta" style="margin:8px 0 6px">3 × 40 s · 3 de 3 feitas</div>
+  ${linhas}
+</section>
+<div class="s-rod"><button class="fin">Finalizar</button><button class="vez">Finalizar treino B</button></div>
+<div class="veu"></div>
+<section class="fb" role="dialog" aria-labelledby="fb-t">
+  <div class="alca"></div>
+  <div class="fb-tit">${pl('B')}<div><h2 class="placa" id="fb-t">Finalizar treino B</h2><div class="meta">Costas e bíceps · 52 min</div></div></div>
+  <div class="series">
+    <div class="series-l"><span class="series-n">25 de 25 <span>séries</span></span><span class="meta">8 de 8 exercícios</span></div>
+    <div class="risquinhos" aria-hidden="true">${risq}</div>
+  </div>
+  <fieldset class="comofoi">
+    <legend>Como foi?</legend>
+    <div class="meta">Opcional · vai junto quando você enviar para a Camila.</div>
+    <div class="chips" role="radiogroup" aria-label="Como foi o treino">${chip('Leve',1)}${chip('Normal',2)}${chip('Puxado',3,true)}${chip('Muito puxado',4)}</div>
+  </fieldset>
+  <button class="acao56 iron" style="margin-top:20px">Finalizar</button>
+  <div style="text-align:center;margin-top:4px"><a class="lnk">Voltar ao treino</a></div>
+</section>`]);
+}
+
+/* ---------- 02 / 03 Capas ---------- */
+const ENVIO=`<div class="envio">
+  <button class="acao56 zap">${I.conversa}Enviar para a Camila no WhatsApp</button>
+  <div class="r2"><button class="acao56 contorno">${I.share}Compartilhar imagem</button><a class="lnk">Concluir sem enviar</a></div>
+</div>`;
+function capaB(w){return `
+<section class="capa b" style="bottom:149px">
+  <span class="molde" aria-hidden="true">B</span>
+  <div class="capa-topo">
+    <h1 class="carimbo placa"><span class="l1">Treino B</span><span class="l2">Pago</span></h1>
+    <p class="capa-sub">Costas e bíceps · sexta, 11/12 · 52 min</p>
+  </div>
+  <div class="baixo">
+  <div class="piso">
+    <div class="piso-l"><h2 class="placa">Semana: 2 de 3</h2><span class="q">07 a 13/12</span></div>
+    ${barraSemana({feitos:['A','B'],meta:3,W:w-32,H:64,dias:['seg','hoje']})}
+  </div>
+  <div class="nums" style="grid-template-columns:repeat(3,1fr)">
+    <div><span class="placa v">${digs('25')}<span class="u">séries</span></span></div>
+    <div><span class="placa v">${digs('52')}<span class="u">min</span></span></div>
+    <div><span class="placa v">${digs('1')}<span class="u">recorde</span></span></div>
+  </div>
+  <p class="vol">${I.sobe}<span><b>Volume: 6.330 kg</b><br>+410 kg desde o último treino B (04/12)</span></p>
+  <div class="recorde"><span class="tr">${I.trofeu}</span><div style="flex:1;min-width:0"><div class="k">Recorde</div><div class="t">Remada curvada com barra</div><div class="kg">52,5 kg × 6<span class="sr"> antes </span><span class="antes">50 kg × 6</span></div></div></div>
+  </div>
+</section>${ENVIO}`}
+F.push(["f02","02-capa-treino-b","02 · Capa do treino B (campo azul) · 390×844","","",capaB(390)]);
+
+F.push(["f03","03-capa-treino-c","03 · Capa do treino C · campo amarelo sem borracha dentro (decisão 1) · 390×844","","",`
+<section class="capa c" style="bottom:149px">
+  <span class="molde" aria-hidden="true">C</span>
+  <div class="capa-topo">
+    <h1 class="carimbo placa"><span class="l1">Treino C</span><span class="l2">Pago</span></h1>
+    <p class="capa-sub">Pernas e glúteos · domingo, 13/12 · 47 min</p>
+  </div>
+  <div class="baixo">
+  <div class="piso">
+    <div class="piso-l"><h2 class="placa">Semana fechada · 3 de 3</h2><span class="q">07 a 13/12</span></div>
+    ${barraSemana({feitos:['A','B','C'],meta:3,W:358,H:64,fundo:'giz',fechada:true,dias:['seg','sex','hoje']})}
+  </div>
+  <p class="linha-semana"><b>Primeira semana fechada.</b><br>Segunda tem treino A.</p>
+  <div class="nums" style="grid-template-columns:repeat(3,1fr)">
+    <div><span class="placa v">${digs('18')}<span class="u">séries</span></span></div>
+    <div><span class="placa v">${digs('47')}<span class="u">min</span></span></div>
+  </div>
+  </div>
+</section>${ENVIO}`]);
+
+/* ---------- 04 / 05 Cartões em tamanho real ---------- */
+function carimboG({letra,cor,pago,x,y}){return `<div class="placa" style="position:absolute;left:${x}px;top:${y}px;transform:rotate(-6deg);transform-origin:0 100%;color:${cor};border:12px solid ${cor};outline:4px solid ${cor};outline-offset:12px;border-radius:14px;padding:28px 44px 14px 40px"><span style="display:block;font:800 44px/1 'Archivo Variable';letter-spacing:.16em;text-transform:uppercase;margin-bottom:6px">Treino ${letra}</span><span style="display:block;font-size:${pago}px;line-height:.86;margin-top:10px;letter-spacing:.01em">Pago</span></div>`}
+const logoG=(cor,ponto)=>`<span class="placa" style="font-size:76px;line-height:.9;color:${cor}">Shape<span style="color:${ponto}">·</span>Real</span>`;
+const numG=(v,u,cor)=>`<div><div class="placa" style="font-size:160px;line-height:.86;color:${cor}">${v}</div><div style="font:700 34px/1 'Archivo Variable';font-stretch:112%;letter-spacing:.08em;margin-top:14px;color:${cor}">${u}</div></div>`;
+const S=76/24;
+function cartaoB(){return `
+<span class="molde" style="font-size:1500px;right:-170px;top:150px;color:#1a45b8" aria-hidden="true">B</span>
+<p style="position:absolute;left:90px;top:250px;font:600 40px/1.2 'Archivo Variable'">Sexta, 11 de dezembro de 2026</p>
+<p class="placa" style="position:absolute;left:90px;top:312px;font-size:76px;line-height:.9">Treino B · Costas e bíceps</p>
+${carimboG({letra:'B',cor:'#fff',pago:260,x:104,y:474})}
+<div style="position:absolute;left:0;right:0;top:880px;background:#161616;color:#f1f2ee;padding:34px 90px 30px">
+  <p class="placa" style="font-size:76px;line-height:.9">Semana: 2 de 3</p>
+  <div style="margin-top:24px">${barraSemana({feitos:['A','B'],meta:3,W:900,H:170,s:S})}</div>
+</div>
+<div style="position:absolute;left:90px;right:90px;top:1250px;display:grid;grid-template-columns:repeat(3,1fr)">${numG('52','MIN','#fff')}${numG('25','SÉRIES','#fff')}${numG('1','RECORDE','#fff')}</div>
+<div style="position:absolute;left:90px;right:90px;top:1470px;height:100px;background:#161616;border-radius:16px;display:flex;align-items:center;gap:26px;padding:0 34px;color:#fff;font:700 44px/1 'Archivo Variable'">${I.trofeu.replace('class="i"','width="52" height="52" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"')}Recorde na remada curvada</div>
+<div style="position:absolute;left:90px;top:1602px">${logoG('#fff','#fff')}</div>`}
+F.push(["f04","04-cartao-stories-treino-b","04 · Cartão stories 1080×1920 do treino B · cargas desligadas, sem nome da personal","real cartao","width:1080px;height:1920px;background:#1e4fd0;color:#fff",cartaoB()]);
+
+function cartaoC(){return `
+<span class="molde" style="font-size:1100px;right:-150px;top:-10px;color:#e2ab00" aria-hidden="true">C</span>
+<p style="position:absolute;left:80px;top:96px;font:600 40px/1.2 'Archivo Variable'">Domingo, 13 de dezembro de 2026</p>
+<p class="placa" style="position:absolute;left:80px;top:156px;font-size:76px;line-height:.9">Treino C · Pernas e glúteos</p>
+${carimboG({letra:'C',cor:'#12151a',pago:236,x:94,y:306})}
+<div style="position:absolute;left:0;right:0;top:680px;background:#f1f2ee;color:#12151a;padding:32px 80px 28px">
+  <p class="placa" style="font-size:76px;line-height:.9">Semana fechada · 3 de 3</p>
+  <div style="margin-top:24px">${barraSemana({feitos:['A','B','C'],meta:3,W:920,H:170,fundo:'giz',fechada:true,s:S})}</div>
+</div>
+<div style="position:absolute;left:80px;right:80px;top:1060px;display:grid;grid-template-columns:repeat(3,1fr);align-items:end">${numG('47','MIN','#12151a')}${numG('18','SÉRIES','#12151a')}<div style="justify-self:end;margin-bottom:-6px">${logoG('#12151a','#d3241c')}</div></div>`}
+F.push(["f05","05-cartao-feed-4x5-treino-c","05 · Cartão 4:5 (1080×1350) do treino C","real cartao","width:1080px;height:1350px;background:#f3b905;color:#12151a",cartaoC()]);
+
+/* ---------- 06 / 07 / 08 /abrir ---------- */
+const placa=`<header class="placa-p"><div><div class="placa nome">Camila Duarte</div><div class="cref" aria-label="CREF informado por Camila Duarte">CREF 000000-G/SP</div></div></header>`;
+const pe=`<footer class="pe">${marca(24)}<span class="placa">Shape<span style="color:#d3241c">·</span>Real</span><span class="beta">beta</span></footer>`;
+const recado=`<div class="folha recado"><div class="k">Recado da Camila</div><p>Começa leve na segunda, depois a gente sobe.</p></div>`;
+function abrir({estado,w}){
+  const ficha=`<div class="folha ficha">${fichaCarregada({W:w-64})}</div>`;
+  const prog=`<p class="prog">Hipertrofia ABC · <b>3 treinos: A, B e C</b></p>`;
+  const salvar=`<p class="aut">Ao salvar, você autoriza guardar neste celular seus dados de treino e saúde enviados por Camila Duarte.</p>
+  <button class="acao56 iron" data-medir>Salvar no meu celular</button>
+  <p class="semcad">Sem cadastro. Fica tudo neste celular.</p>`;
+  if(estado==='aqui') return `${placa}<main class="ab h32">
+  <h1 class="placa">Beatriz,<br>sua ficha já está aqui.</h1>
+  <p class="nada">Nada mudou desde a última vez que você abriu.</p>
+  ${ficha}${prog}
+  <button class="acao56 iron" style="margin-top:22px" data-medir>Começar treino B</button>
+  <div style="text-align:center;margin-top:4px"><a class="lnk">Ver a ficha completa</a></div>
+  ${recado}${pe}</main>`;
+  const colar=estado==='safari'?`<section class="colar"><span class="ic">${I.cel}</span><div><h2>Usa o Shape Real pela tela de início?</h2><p>No WhatsApp, toque e segure o link e copie. Depois, abra o app e toque em <b>Colar aqui</b>.</p></div></section>`:'';
+  return `${placa}<main class="ab${estado==='safari'?' h32':''}">
+  <h1 class="placa">Beatriz,<br>sua ficha chegou.</h1>
+  ${colar}${ficha}${prog}${salvar}${recado}${pe}</main>`;
+}
+F.push(["f06","06-abrir-chegada","06 · /abrir, primeira chegada · 390×844","","",abrir({estado:'chegou',w:390})]);
+F.push(["f07","07-abrir-ja-esta-aqui-360","07 · /abrir, “já está aqui” · 360×780 · h1 de 32 px","w360","",abrir({estado:'aqui',w:360})]);
+F.push(["f08","08-abrir-safari-iphone","08 · /abrir no Safari do iPhone (9º estado) · 390×844","","",abrir({estado:'safari',w:390})]);
+F.push(["f08b","08b-abrir-safari-iphone-360","08b · o mesmo 9º estado a 360×780 (para medir o botão)","w360","",abrir({estado:'safari',w:360})]);
+
+/* ---------- 09 Prévia do link ---------- */
+function og(){return `<div class="cartao" style="width:1200px;height:630px;background:#f1f2ee;color:#12151a">
+  <p class="placa" style="position:absolute;left:72px;top:120px;font-size:100px;line-height:.92">Sua ficha<br>de treino<br>chegou</p>
+  <p style="position:absolute;left:76px;top:428px;font:600 36px/1.2 'Archivo Variable';color:#535b67">Abra no celular. Sem cadastro.</p>
+  <div style="position:absolute;left:72px;top:520px;display:flex;align-items:center;gap:16px">${marca(52)}<span class="placa" style="font-size:56px;line-height:1">Shape<span style="color:#d3241c">·</span>Real</span></div>
+  <div style="position:absolute;left:630px;top:205px">${fichaCarregada({W:500,H:220,s:2})}</div>
+</div>`}
+F.push(["f09","09-previa-link-1200x630","09 · Prévia do link (opengraph-image.png estática) · 1200×630","real","width:1200px;height:630px",og()]);
+F.push(["f09b","09b-previa-na-conversa","09b · Como a prévia aparece numa conversa (balão genérico, sem marca do app de mensagens) · 390×640","","height:640px",`
+<div class="chat">
+  <div class="chat-top"><span class="ib">${I.back}</span><span class="avc">CD</span><div><b>Camila Duarte</b><span>personal</span></div></div>
+  <div class="chat-msgs">
+    <div class="bal"><p>Oi, Beatriz! Montei sua ficha de treino.</p></div>
+    <div class="bal">
+      <div class="prev"><div class="img"><div>${og()}</div></div><div class="tx"><b>Sua ficha de treino chegou</b><span>Abra no celular. Sem cadastro.</span><i>app.shapereal.com.br</i></div></div>
+      <p><span class="url">https://app.shapereal.com.br/abrir#…</span></p>
+    </div>
+  </div>
+  <div class="chat-bot"><span class="in">Mensagem</span><span class="env">${I.mic}</span></div>
+</div>`]);
+
+/* ---------- montagem ---------- */
+const root=document.getElementById("frames");
+for(const [id,png,cap,cls,style,html] of F){
+  const w=document.createElement("div");
+  w.innerHTML=`<p class="cap">${cap}</p><div class="frame ${cls}" id="${id}" data-png="${png}" style="${style}">${html}</div>`;
+  root.appendChild(w);
+}
+/* cópias de conferência das áreas seguras */
+function conf(srcId,id,png,cap,marcas){
+  const src=document.getElementById(srcId);const w=document.createElement("div");
+  w.innerHTML=`<p class="cap">${cap}</p>`;const c=src.cloneNode(true);c.id=id;c.dataset.png=png;
+  c.insertAdjacentHTML("beforeend",marcas);w.appendChild(c);root.appendChild(w);
+}
+conf("f04","f04b","04b-cartao-stories-conferencia","04b · Conferência: 250 px livres em cima e embaixo (interface dos stories)",
+ `<div class="conf-linha" style="top:250px"></div><div class="conf-linha" style="top:1670px"></div><span class="conf-rot" style="right:24px;top:204px">250 px · interface dos stories</span><span class="conf-rot" style="right:24px;top:1684px">250 px · interface dos stories</span>`);
+conf("f05","f05b","05b-cartao-feed-conferencia-3x4","05b · Conferência: área segura 3:4 (1012×1350) da grade do perfil",
+ `<div class="conf-ret" style="left:34px;top:0;width:1012px;height:1350px;border-top:0;border-bottom:0"></div><span class="conf-rot" style="left:46px;top:1290px">área segura 3:4 · 1012 × 1350</span>`);
+</script>
+
+</body></html>
