@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chão de academia · aluno</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+.palco{display:flex;flex-wrap:wrap;gap:56px;padding:48px}
+/* ---------- HOJE ---------- */
+.hoje-hero{position:absolute;inset:0 0 auto 0;height:520px;background:radial-gradient(120% 80% at 10% 0%,rgba(255,255,255,.18),transparent 55%),linear-gradient(180deg,var(--cor) 0%,var(--cor) 70%,var(--cor-esc) 100%);color:var(--tinta);overflow:hidden}
+.hoje-hero .topo{position:absolute;top:58px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center}
+.chip-personal{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px 0 4px;border-radius:99px;background:rgba(0,0,0,.22);font-size:13px;font-weight:700}
+.chip-personal .av{width:28px;height:28px;font-size:11px;background:#fff;color:#111;box-shadow:none}
+.hoje-hero .data{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.86}
+.hoje-hero .corpo{position:absolute;right:-6px;top:112px;width:190px;height:330px}
+.hoje-hero .medalha{position:absolute;left:22px;top:112px;width:84px;height:84px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.hoje-hero h1{position:absolute;left:24px;top:212px;font-size:58px;width:210px}
+.hoje-hero .resumo{position:absolute;left:24px;top:338px;width:180px;font-size:14px;line-height:1.45;font-weight:600;opacity:.92}
+.hoje-hero .resumo b{font-weight:800}
+.hoje-hero .btn{position:absolute;left:20px;right:20px;bottom:24px;width:auto;color:var(--b);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.secao{padding:0 20px}
+.secao-tit{display:flex;justify-content:space-between;align-items:baseline;margin:22px 0 12px}
+.secao-tit h2{font-size:24px}
+.semana-num{display:flex;align-items:baseline;gap:6px}
+.semana-num .placa{font-size:30px}
+.linha-recado{display:flex;gap:12px;align-items:center;padding:14px 16px}
+.linha-recado p{font-size:14px;line-height:1.35}
+.linha-recado .quem{font-size:12px;font-weight:800;color:var(--texto-2);margin-bottom:2px}
+
+/* ---------- SESSÃO ---------- */
+.ses-topo{display:flex;align-items:center;gap:10px;padding:2px 12px 10px 8px}
+.ses-topo .tit{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.ses-topo .tit .p{width:34px;height:34px;flex:none}
+.ses-topo .tit .placa{font-size:22px}
+.ses-topo .tit .meta{font-size:12px;margin-top:2px}
+.relogio-led{background:#000;border-radius:10px;padding:8px 10px;box-shadow:inset 0 0 0 1px var(--linha-2);color:#ff4a3d;font-size:17px}
+.trilho{display:flex;gap:4px;padding:0 16px 14px}
+.trilho span{flex:1;height:5px;border-radius:3px;background:var(--piso-3)}
+.trilho .f{background:var(--texto)} .trilho .v{background:var(--cor)}
+.exe{padding:6px 20px 0;display:grid;grid-template-columns:1fr 112px;gap:6px;align-items:start}
+.exe .n{display:flex;gap:6px;flex-wrap:wrap}
+.exe .n>span{height:28px;padding:0 10px;border-radius:99px;background:var(--piso-2);box-shadow:inset 0 0 0 1px var(--linha);display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--texto-2)}
+.exe .n>span b{color:var(--texto)}
+.exe .n .ico{width:15px;height:15px}
+.exe h1{font-size:34px;margin:10px 0 4px}
+.exe .corpo-m{width:104px;height:150px;margin-top:-2px}
+.carga{margin:6px 16px 0;padding:14px 8px 12px 16px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 6px}
+.carga .kg{font-size:46px}
+.carga .kg small{font-size:20px;color:var(--texto-2);margin-left:2px}
+.carga .bar{grid-column:2;grid-row:1/3;height:100px}
+.carga .div{font-size:13px;color:var(--texto-2);line-height:1.35;margin-top:4px}
+.carga .div b{color:var(--texto)}
+.dica{display:flex;gap:10px;align-items:flex-start;margin:12px 20px 4px;font-size:14px;line-height:1.4;color:var(--texto-2)}
+.dica .ico{color:var(--c);margin-top:-1px}
+.dica b{color:var(--texto)}
+.series{margin:10px 16px 0}
+.s-cab,.s-lin{display:grid;grid-template-columns:34px 64px 1fr 1fr 56px;align-items:center;gap:8px}
+.s-cab{font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--texto-3);padding:0 4px 8px}
+.s-cab span:nth-child(3),.s-cab span:nth-child(4){text-align:center}
+.s-lin{height:62px;padding:0 4px;border-radius:14px}
+.s-lin .i{font-family:"Big Shoulders";font-weight:900;font-size:22px;color:var(--texto-3);text-align:center}
+.s-lin .ult{font-size:13px;color:var(--texto-3)}
+.s-lin .cx{height:52px;border-radius:12px;background:var(--piso-2);display:grid;place-items:center;font-size:22px;font-weight:800;box-shadow:inset 0 0 0 1px var(--linha)}
+.s-lin .ok{width:56px;height:56px;border-radius:14px;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--linha-2);color:var(--texto-3)}
+.s-lin.feita .cx{background:transparent;box-shadow:none;color:var(--texto-2)}
+.s-lin.feita .ok{background:var(--texto);color:#111;box-shadow:none}
+.s-lin.feita .i{color:var(--texto)}
+.s-lin.vez{background:var(--piso);box-shadow:inset 0 0 0 1.5px var(--cor)}
+.s-lin.vez .i{color:var(--texto)}
+.s-lin.vez .cx{background:var(--piso-2);box-shadow:inset 0 0 0 1px var(--linha-2)}
+.extras{display:flex;gap:8px;margin:8px 16px 0}
+.extras button{height:44px;padding:0 14px;border-radius:12px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--texto-2);background:var(--piso);box-shadow:inset 0 0 0 1px var(--linha)}
+.extras .ico{width:18px;height:18px}
+.extras .dor .ico{color:var(--perigo)}
+.rodape{position:absolute;left:0;right:0;bottom:0;padding:12px 16px 30px;display:flex;gap:10px;background:linear-gradient(180deg,rgba(12,13,14,0),var(--borracha) 26%)}
+.rodape .fin{width:108px;flex:none}
+.rodape .btn-cor{flex:1}
+.rodape .btn-cor small{display:block;font-size:12px;font-weight:700;opacity:.8}
+.rodape .btn-cor span{text-align:left;line-height:1.15}
+
+/* ---------- DESCANSO ---------- */
+.veu{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:6}
+.folha-desc{position:absolute;left:0;right:0;bottom:0;height:420px;z-index:7;border-radius:28px 28px 0 0;background:radial-gradient(90% 70% at 50% 0%,rgba(255,255,255,.16),transparent 60%),var(--cor);color:var(--tinta);padding:14px 20px 30px;display:flex;flex-direction:column;align-items:center}
+.folha-desc .puxa{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.4);margin-bottom:18px}
+.folha-desc .rot{color:rgba(255,255,255,.82)}
+.folha-desc .led{font-size:104px;margin:22px 0 18px;color:#fff}
+.folha-desc .prog{width:100%;height:6px;border-radius:3px;background:rgba(0,0,0,.25);overflow:hidden}
+.folha-desc .prog i{display:block;height:100%;width:6%;background:#fff;border-radius:3px}
+.folha-desc .prox{margin:14px 0 18px;font-size:16px;font-weight:700}
+.folha-desc .acoes{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;width:100%}
+.folha-desc .acoes button{height:56px;border-radius:14px;background:rgba(0,0,0,.24);font-weight:800;font-size:17px;color:#fff}
+.folha-desc .acoes .pular{background:#fff;color:var(--b)}
+
+/* ---------- RECORDE AO VIVO ---------- */
+.recorde-faixa{position:absolute;left:12px;right:12px;top:52px;z-index:8;border-radius:20px;background:#0a0a0a;box-shadow:0 0 0 1.5px var(--c),0 20px 40px rgba(0,0,0,.6);padding:16px 18px;display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:center}
+.recorde-faixa .p{width:64px;height:64px}
+.recorde-faixa .rot{color:var(--c)}
+.recorde-faixa .v{font-size:40px;margin-top:4px}
+.recorde-faixa .v small{font-size:18px;color:var(--texto-2);font-family:Archivo;font-weight:700;text-transform:none;margin-left:6px}
+.recorde-faixa .antes{font-size:13px;color:var(--texto-2);margin-top:4px}
+.recorde-faixa .antes s{text-decoration-thickness:2px}
+.recorde-faixa .mais{grid-column:1/-1;display:flex;gap:8px;margin-top:2px}
+.recorde-faixa .mais span{height:28px;padding:0 10px;border-radius:99px;background:rgba(255,194,26,.14);color:var(--c);font-size:13px;font-weight:800;display:inline-flex;align-items:center}
+
+/* ---------- FIM DO TREINO ---------- */
+.fim{background:radial-gradient(100% 60% at 50% 22%,rgba(255,255,255,.22),transparent 60%),linear-gradient(180deg,var(--cor) 0%,var(--cor) 62%,var(--cor-esc) 100%);color:var(--tinta)}
+.fim .data{text-align:center;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.86;margin-top:8px}
+.fim .disco{width:236px;height:236px;margin:22px auto 0;position:relative;filter:drop-shadow(0 24px 30px rgba(0,0,0,.4))}
+.fim .carimbo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-9deg);border:4px solid #fff;outline:2px solid #fff;outline-offset:3px;border-radius:10px;padding:4px 14px 2px;font-size:54px;color:#fff;background:rgba(10,20,60,.55);backdrop-filter:blur(2px);white-space:nowrap}
+.fim h1{text-align:center;font-size:44px;margin-top:22px}
+.fim .stats{display:grid;grid-template-columns:repeat(3,1fr);margin:22px 20px 0;border-top:1px solid rgba(255,255,255,.28);border-bottom:1px solid rgba(255,255,255,.28)}
+.fim .stats div{padding:14px 0;text-align:center}
+.fim .stats div+div{border-left:1px solid rgba(255,255,255,.28)}
+.fim .stats .placa{font-size:40px;display:block}
+.fim .stats .placa small{font-size:20px}
+.fim .stats span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.86}
+.fim .rec{margin:16px 20px 0;padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.28);display:flex;gap:12px;align-items:center;font-size:14px;font-weight:600}
+.fim .rec .ico{color:var(--c)}
+.fim .rec b{font-weight:800}
+.fim .sem{margin:18px 20px 0;display:flex;align-items:center;gap:10px}
+.fim .sem .p{width:40px;height:40px}
+.fim .sem .vz{width:40px;height:40px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45);display:grid;place-items:center;font-family:"Big Shoulders";font-weight:900;font-size:19px;color:rgba(255,255,255,.7)}
+.fim .sem p{margin-left:4px;font-size:14px;font-weight:600;line-height:1.3}
+.fim .sem p b{font-weight:800;display:block;font-size:16px}
+.fim .acoes{position:absolute;left:20px;right:20px;bottom:30px;display:grid;gap:10px}
+.fim .acoes .btn-piso{background:rgba(0,0,0,.25);box-shadow:none;color:#fff}
+
+/* ---------- SEMANA (corpo da semana) ---------- */
+.cab-pag{padding:6px 20px 0;display:flex;justify-content:space-between;align-items:flex-end}
+.cab-pag h1{font-size:44px}
+.abas{display:flex;gap:6px;margin:16px 20px 0;padding:4px;border-radius:14px;background:var(--piso)}
+.abas a{flex:1;height:40px;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:800;color:var(--texto-3)}
+.abas a.on{background:var(--piso-3);color:var(--texto)}
+.corpos{display:grid;grid-template-columns:1fr 1fr;margin:14px 16px 0;padding:18px 6px 8px;position:relative}
+.corpos .c{height:330px}
+.corpos .lado{text-align:center;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--texto-3);margin-top:6px}
+.leg{margin:10px 16px 0}
+.leg .l{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:10px 4px}
+.leg .l+.l{border-top:1px solid var(--linha)}
+.leg .p{width:48px;height:48px}
+.leg .vazio{width:48px;height:48px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--linha-2);display:grid;place-items:center;font-family:"Big Shoulders";font-weight:900;font-size:22px;color:var(--texto-3)}
+.leg .t{font-weight:800;font-size:15px}
+.leg .m{font-size:13px;color:var(--texto-2);margin-top:2px}
+.leg .q{font-family:"Big Shoulders";font-weight:900;font-size:26px;text-align:right}
+.leg .q small{display:block;font-family:Archivo;font-size:11px;font-weight:700;color:var(--texto-3);letter-spacing:.06em;text-transform:uppercase}
+
+/* ---------- /ABRIR ---------- */
+.abrir .cartao-p{margin:4px 16px 0;padding:14px;display:flex;gap:12px;align-items:center}
+.abrir .cartao-p .av{width:52px;height:52px;font-size:17px}
+.abrir .cartao-p b{display:block;font-size:16px}
+.abrir .cartao-p span{font-size:13px;color:var(--texto-2)}
+.abrir h1{font-size:46px;padding:22px 20px 6px}
+.abrir .sub{padding:0 20px;font-size:15px;color:var(--texto-2);line-height:1.4}
+.ficha3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 16px 0}
+.ficha3 .t{background:var(--piso);border-radius:18px;box-shadow:inset 0 0 0 1px var(--linha);padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center}
+.ficha3 .p{width:64px;height:64px}
+.ficha3 .c{width:100%;height:112px;margin-top:8px}
+.ficha3 .n{font-size:12.5px;font-weight:800;text-align:center;line-height:1.25;margin-top:8px}
+.abrir .autoriza{margin:18px 20px 10px;font-size:13px;line-height:1.45;color:var(--texto-2)}
+.abrir .autoriza b{color:var(--texto)}
+.abrir .btn-branco{margin:0 16px;width:calc(100% - 32px)}
+.abrir .nota{text-align:center;font-size:13px;color:var(--texto-3);margin-top:10px;display:flex;gap:6px;justify-content:center;align-items:center}
+
+/* 360 px */
+.s360 .hoje-hero h1{font-size:50px;width:190px}
+.s360 .hoje-hero .corpo{right:-22px;width:176px}
+.s360 .ses-topo .meta .x{display:none}
+.s360 .relogio-led{font-size:15px;padding:7px 8px}
+.s360.fim .disco{width:196px;height:196px;margin-top:16px}
+.s360.fim .carimbo{font-size:46px}
+.s360.fim h1{margin-top:16px}
+</style></head>
+<body><div class="palco">
+
+<!-- 01 HOJE -->
+<section class="tela chao dia-b" id="t01-hoje">
+  <div class="hoje-hero">
+    <div class="barra-sis"><span>9:41</span><i></i></div>
+    <div class="topo"><span class="data">Sexta · 11/12</span><span class="chip-personal"><span class="av">CD</span>Ficha da Camila</span></div>
+    <div class="medalha" data-placa data-letra="b" data-kg="20"></div>
+    <h1 class="placa">Costas e bíceps</h1>
+    <p class="resumo"><b>8 exercícios</b> · 25 séries<br>cerca de 55 min</p>
+    <div class="corpo" data-corpo data-sexo="fem" data-lado="back" data-base="rgba(0,10,60,.30)" data-cabelo="rgba(0,10,60,.42)" data-contorno="rgba(0,20,90,.55)" data-acesas="upper-back:#fff,trapezius:#fff,lower-back:#fff,biceps:#fff,forearm:#ffffffc0,deltoids:#ffffffa0"></div>
+    <button class="btn btn-branco">Começar treino B <span class="ico" data-i="seta"></span></button>
+  </div>
+  <div style="height:520px"></div>
+  <div class="secao">
+    <div class="secao-tit"><h2 class="placa">Sua semana</h2><span class="semana-num"><span class="placa">1</span><span class="meta">de 3 treinos</span></span></div>
+    <div class="dias">
+      <div class="dia"><span class="q" style="background:var(--a);box-shadow:none;color:#fff">A</span>seg</div>
+      <div class="dia"><span class="q"></span>ter</div>
+      <div class="dia"><span class="q"></span>qua</div>
+      <div class="dia"><span class="q"></span>qui</div>
+      <div class="dia hoje"><span class="q" style="color:var(--b)">B</span>hoje</div>
+      <div class="dia"><span class="q"></span>sáb</div>
+      <div class="dia"><span class="q"></span>dom</div>
+    </div>
+  </div>
+  <div class="secao" style="margin-top:16px"><div class="bloco linha-recado"><span class="av">CD</span><div style="flex:1"><div class="quem">Recado da Camila · ontem</div><p>Foco na postura da remada hoje. Costas retas!</p></div></div></div>
+  <nav class="nav"><a class="on"><span class="ico" data-i="hoje"></span>Hoje</a><a><span class="ico" data-i="ficha"></span>Ficha</a><a><span class="ico" data-i="evol"></span>Evolução</a><a><span class="ico" data-i="dieta"></span>Dieta</a><a><span class="ico" data-i="conta"></span>Conta</a></nav>
+</section>
+
+<!-- 02 SESSÃO -->
+<section class="tela chao dia-b" id="t02-sessao">
+  <div class="barra-sis"><span>10:23</span><i></i></div>
+  <div class="ses-topo">
+    <button class="alvo" style="display:grid;place-items:center"><span class="ico" data-i="volta"></span></button>
+    <div class="tit"><span class="p" data-placa data-letra="b"></span><div><div class="placa">Treino B</div><div class="meta">2 de 8<span class="x"> · 4 séries feitas</span></div></div></div>
+    <span class="relogio-led led">18:42</span>
+    <button class="alvo" style="display:grid;place-items:center"><span class="ico" data-i="mais"></span></button>
+  </div>
+  <div class="trilho"><span class="f"></span><span class="v"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="exe">
+    <div>
+      <div class="n"><span><b>4 × 6 a 8</b></span><span><span class="ico" data-i="relogio"></span>1:30</span></div>
+      <h1 class="placa">Remada curvada com barra</h1>
+    </div>
+    <div class="corpo-m" data-corpo data-sexo="fem" data-lado="back" data-base="#24272c" data-acesas="upper-back:b,trapezius:#1f56f2a0,biceps:#1f56f2a0,deltoids:#1f56f270"></div>
+  </div>
+  <div class="carga bloco">
+    <div class="kg placa">52,5<small>kg</small></div>
+    <div class="div">barra de 20<br><b>15 + 1,25</b> de cada lado</div>
+    <div class="bar" data-barra data-anilhas="15:c,1.25:f" data-recorte="62 4 130 92"></div>
+  </div>
+  <div class="dica"><span class="ico" data-i="raio"></span><span><b>Subiu 2,5 kg.</b> Na última (04/12) você fez 6, 6 e 6 com 50 kg.</span></div>
+  <div class="series">
+    <div class="s-cab"><span></span><span>ÚLTIMA</span><span>KG</span><span>REPS</span><span></span></div>
+    <div class="s-lin feita"><span class="i">1</span><span class="ult">50 × 6</span><span class="cx num">52,5</span><span class="cx num">6</span><span class="ok"><span class="ico" data-i="check" data-w="3"></span></span></div>
+    <div class="s-lin vez"><span class="i">2</span><span class="ult">50 × 6</span><span class="cx num">52,5</span><span class="cx num">6</span><span class="ok"><span class="ico" data-i="check" data-w="3"></span></span></div>
+    <div class="s-lin"><span class="i">3</span><span class="ult">50 × 6</span><span class="cx num" style="color:var(--texto-3)">52,5</span><span class="cx num" style="color:var(--texto-3)">6</span><span class="ok"></span></div>
+  </div>
+  <div class="extras"><button><span class="ico" data-i="troca"></span>Trocar</button><button class="dor"><span class="ico" data-i="dor"></span>Senti dor</button><button><span class="ico" data-i="lapis"></span>Anotar</button></div>
+  <div class="rodape"><button class="btn btn-piso fin">Finalizar</button><button class="btn btn-cor"><span class="ico" data-i="check" data-w="3"></span><span><small>Série 2 de 4</small>Feita · 52,5 × 6</span></button></div>
+</section>
+
+<!-- 03 DESCANSO -->
+<section class="tela chao dia-b" id="t03-descanso">
+  <div class="barra-sis"><span>10:24</span><i></i></div>
+  <div class="ses-topo">
+    <button class="alvo" style="display:grid;place-items:center"><span class="ico" data-i="volta"></span></button>
+    <div class="tit"><span class="p" data-placa data-letra="b"></span><div><div class="placa">Treino B</div><div class="meta">2 de 8<span class="x"> · 5 séries feitas</span></div></div></div>
+    <span class="relogio-led led">19:51</span>
+    <button class="alvo" style="display:grid;place-items:center"><span class="ico" data-i="mais"></span></button>
+  </div>
+  <div class="trilho"><span class="f"></span><span class="v"></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+  <div class="exe">
+    <div><div class="n"><span><b>4 × 6 a 8</b></span><span><span class="ico" data-i="relogio"></span>1:30</span></div><h1 class="placa">Remada curvada com barra</h1></div>
+    <div class="corpo-m" data-corpo data-sexo="fem" data-lado="back" data-base="#24272c" data-acesas="upper-back:b,trapezius:#1f56f2a0,biceps:#1f56f2a0,deltoids:#1f56f270"></div>
+  </div>
+  <div class="veu"></div>
+  <div class="folha-desc">
+    <span class="puxa"></span>
+    <span class="rot">Descanso</span>
+    <span class="led">1:24</span>
+    <div class="prog"><i></i></div>
+    <p class="prox">Próxima: série 3 de 4 · 52,5 × 6</p>
+    <div class="acoes"><button>−15</button><button>+15</button><button class="pular">Pular</button></div>
+  </div>
+</section>
+
+<!-- 04 RECORDE AO VIVO -->
+<section class="tela chao dia-b" id="t04-recorde">
+  <div class="barra-sis"><span>10:26</span><i></i></div>
+  <div class="ses-topo" style="opacity:.35">
+    <button class="alvo"><span class="ico" data-i="volta"></span></button>
+    <div class="tit"><span class="p" data-placa data-letra="b"></span><div><div class="placa">Treino B</div><div class="meta">2 de 8</div></div></div>
+    <span class="relogio-led led">21:10</span>
+  </div>
+  <div class="recorde-faixa">
+    <span class="p" data-placa data-letra="c" data-kg="15"></span>
+    <div><div class="rot">Recorde · Remada curvada</div><div class="v placa">52,5 kg × 6<small></small></div><div class="antes">Antes: <s>50 kg × 6</s> em 04/12</div></div>
+    <div class="mais"><span>+2,5 kg</span><span>3º recorde do mês</span></div>
+  </div>
+  <div class="exe" style="margin-top:96px">
+    <div><div class="n"><span><b>4 × 6 a 8</b></span><span><span class="ico" data-i="relogio"></span>1:30</span></div><h1 class="placa">Remada curvada com barra</h1></div>
+    <div class="corpo-m" data-corpo data-sexo="fem" data-lado="back" data-base="#24272c" data-acesas="upper-back:b,trapezius:#1f56f2a0,biceps:#1f56f2a0,deltoids:#1f56f270"></div>
+  </div>
+  <div class="series">
+    <div class="s-lin feita"><span class="i">1</span><span class="ult">50 × 6</span><span class="cx num">52,5</span><span class="cx num">6</span><span class="ok"><span class="ico" data-i="check" data-w="3"></span></span></div>
+    <div class="s-lin feita"><span class="i">2</span><span class="ult">50 × 6</span><span class="cx num">52,5</span><span class="cx num">6</span><span class="ok"><span class="ico" data-i="check" data-w="3"></span></span></div>
+    <div class="s-lin feita"><span class="i">3</span><span class="ult">50 × 6</span><span class="cx num">52,5</span><span class="cx num">6</span><span class="ok"><span class="ico" data-i="check" data-w="3"></span></span></div>
+    <div class="s-lin vez"><span class="i">4</span><span class="ult">50 × 5</span><span class="cx num">52,5</span><span class="cx num">6</span><span class="ok"><span class="ico" data-i="check" data-w="3"></span></span></div>
+  </div>
+  <div class="rodape"><button class="btn btn-piso fin">Finalizar</button><button class="btn btn-cor"><span class="ico" data-i="check" data-w="3"></span><span><small>Série 4 de 4</small>Feita · 52,5 × 6</span></button></div>
+</section>
+
+<!-- 05 FIM DO TREINO -->
+<section class="tela fim dia-b" id="t05-fim">
+  <div class="barra-sis"><span>10:58</span><i></i></div>
+  <p class="data">Treino B · sexta, 11/12</p>
+  <div class="disco"><div data-placa data-letra="b" data-kg="20" style="width:100%;height:100%"></div><span class="carimbo placa">Pago</span></div>
+  <h1 class="placa">Costas e bíceps</h1>
+  <div class="stats"><div><span class="placa">52</span><span>min</span></div><div><span class="placa">25</span><span>séries</span></div><div><span class="placa">6.330</span><span>kg no total</span></div></div>
+  <div class="rec"><span class="ico" data-i="trofeu"></span><span><b>Recorde:</b> remada curvada, 52,5 kg × 6</span></div>
+  <div class="sem"><span class="p" data-placa data-letra="a"></span><span class="p" data-placa data-letra="b"></span><span class="vz">C</span><p><b>2 de 3 nesta semana</b>Falta o C: pernas e glúteos</p></div>
+  <div class="acoes"><button class="btn btn-whats"><span class="ico" data-i="whats"></span>Enviar para a Camila</button><button class="btn btn-piso"><span class="ico" data-i="partilha"></span>Compartilhar</button></div>
+</section>
+
+<!-- 06 SEMANA: CORPO -->
+<section class="tela chao dia-b" id="t06-semana">
+  <div class="barra-sis"><span>11:02</span><i></i></div>
+  <div class="cab-pag"><h1 class="placa">Evolução</h1><span class="meta">07 a 13/12</span></div>
+  <div class="abas"><a class="on">Semana</a><a>Cargas</a><a>Medidas</a></div>
+  <div class="corpos">
+    <div><div class="c" data-corpo data-sexo="fem" data-lado="front" data-base="#262a2f" data-acesas="chest:a,deltoids:a,triceps:a,biceps:b,forearm:b,trapezius:b"></div><div class="lado">FRENTE</div></div>
+    <div><div class="c" data-corpo data-sexo="fem" data-lado="back" data-base="#262a2f" data-acesas="upper-back:b,trapezius:b,lower-back:b,triceps:a,deltoids:a"></div><div class="lado">COSTAS</div></div>
+  </div>
+  <div class="leg">
+    <div class="l"><span class="p" data-placa data-letra="a"></span><div><div class="t">Peito, ombros e tríceps</div><div class="m">seg., 07/12 · 48 min</div></div><div class="q">22<small>séries</small></div></div>
+    <div class="l"><span class="p" data-placa data-letra="b"></span><div><div class="t">Costas e bíceps</div><div class="m">hoje · 52 min · 1 recorde</div></div><div class="q">25<small>séries</small></div></div>
+    <div class="l"><span class="vazio">C</span><div><div class="t" style="color:var(--texto-2)">Pernas e glúteos</div><div class="m">ainda esta semana</div></div><div class="q" style="color:var(--texto-3)">—</div></div>
+  </div>
+  <nav class="nav"><a><span class="ico" data-i="hoje"></span>Hoje</a><a><span class="ico" data-i="ficha"></span>Ficha</a><a class="on"><span class="ico" data-i="evol"></span>Evolução</a><a><span class="ico" data-i="dieta"></span>Dieta</a><a><span class="ico" data-i="conta"></span>Conta</a></nav>
+</section>
+
+<!-- 07 /ABRIR -->
+<section class="tela chao abrir" id="t07-abrir">
+  <div class="barra-sis"><span>20:14</span><i></i></div>
+  <div class="cartao-p bloco"><span class="av foto">CD</span><div><b>Camila Duarte</b><span>Personal · CREF 000000-G/SP</span></div></div>
+  <h1 class="placa">Beatriz, sua ficha chegou.</h1>
+  <p class="sub">Hipertrofia ABC · 3 treinos por semana · até 15/01</p>
+  <div class="ficha3">
+    <div class="t"><span class="p" data-placa data-letra="a"></span><div class="c" data-corpo data-sexo="fem" data-lado="front" data-base="#2a2e33" data-acesas="chest:a,deltoids:a,triceps:a"></div><span class="n">Peito, ombros e tríceps</span></div>
+    <div class="t"><span class="p" data-placa data-letra="b"></span><div class="c" data-corpo data-sexo="fem" data-lado="back" data-base="#2a2e33" data-acesas="upper-back:b,trapezius:b,lower-back:b,biceps:b"></div><span class="n">Costas e bíceps</span></div>
+    <div class="t"><span class="p" data-placa data-letra="c"></span><div class="c" data-corpo data-sexo="fem" data-lado="back" data-base="#2a2e33" data-acesas="gluteal:c,hamstring:c,calves:c,adductors:c"></div><span class="n">Pernas e glúteos</span></div>
+  </div>
+  <p class="autoriza">Ao salvar, você autoriza guardar <b>neste celular</b> seus dados de treino e saúde enviados por Camila Duarte.</p>
+  <button class="btn btn-branco">Salvar no meu celular</button>
+  <p class="nota"><span class="ico" data-i="cadeado" style="width:16px;height:16px"></span>Sem cadastro. Fica tudo neste celular.</p>
+</section>
+
+</div>
+<script src="corpo.js"></script><script src="kit.js"></script>
+</body></html>

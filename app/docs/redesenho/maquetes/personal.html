@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chão de academia · personal</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+.palco{display:flex;flex-wrap:wrap;gap:56px;padding:48px;align-items:flex-start}
+.p-n{--cor:#f2f3f1;--tinta:#111316}
+/* anilha mini (placar) */
+.mp{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;font-family:"Big Shoulders";font-weight:900;font-size:14px;color:#fff;background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.28),transparent 58%),var(--x);box-shadow:inset 0 0 0 2px rgba(0,0,0,.22),inset 0 0 0 7px rgba(0,0,0,.0)}
+.mp.a{--x:var(--a)}.mp.b{--x:var(--b)}.mp.c{--x:var(--c);color:#15171a}.mp.d{--x:var(--d)}
+.mp.v{background:none;box-shadow:none}
+.mp.v::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--linha-2)}
+.mp.f::after{background:transparent;box-shadow:inset 0 0 0 1px var(--linha)}
+/* cabeçalho */
+.cab{padding:4px 20px 0;display:flex;align-items:flex-end;justify-content:space-between}
+.cab .data{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--texto-2);margin-bottom:6px}
+.cab h1{font-size:48px}
+.cab .acts{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.sino{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--piso-2);box-shadow:inset 0 0 0 1px var(--linha);position:relative}
+.sino::after{content:"";position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:var(--perigo);box-shadow:0 0 0 2px var(--piso-2)}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 20px 0;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.numeros div{padding:12px 0 10px}
+.numeros div+div{padding-left:14px;border-left:1px solid var(--linha)}
+.numeros .placa{font-size:40px;display:block}
+.numeros span:last-child{font-size:12px;font-weight:700;color:var(--texto-2)}
+.st{display:flex;align-items:center;justify-content:space-between;margin:20px 20px 10px}
+.st .tot{font-size:13px;color:var(--texto-2);font-weight:600}
+.st .tot b{font-family:"Big Shoulders";font-weight:900;font-size:20px;color:var(--texto);margin-right:3px}
+.st h2{font-size:24px;display:flex;align-items:center;gap:10px}
+.st h2 .qt{font-family:Archivo;font-size:13px;font-weight:800;height:24px;min-width:24px;padding:0 7px;border-radius:99px;background:var(--perigo);color:#2a0705;display:inline-grid;place-items:center}
+.st a{font-size:14px;font-weight:700;color:var(--texto-2)}
+/* fila */
+.fila{margin:0 16px;padding:4px 0}
+.fi{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:9px 10px 9px 14px}
+.fi+.fi{border-top:1px solid var(--linha)}
+.fi .sinal{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.fi .sinal .ico{width:20px;height:20px}
+.fi .s-dor{background:rgba(255,107,94,.14);color:var(--perigo)}
+.fi .s-tempo{background:rgba(255,194,26,.13);color:var(--c)}
+.fi .s-sumiu{background:var(--piso-3);color:var(--texto-2)}
+.fi .s-novo{background:rgba(31,86,242,.18);color:#7fa0ff}
+.fi b{display:block;font-size:15px}
+.fi p{font-size:13px;color:var(--texto-2);margin-top:2px;line-height:1.3}
+.fi-mais{display:flex;align-items:center;height:44px;padding:0 14px;border-top:1px solid var(--linha);font-size:13.5px;font-weight:700;color:var(--texto-2)}
+.fi .btn-s{height:44px;font-size:14px;padding:0 14px}
+/* placar */
+.placar{margin:0 16px;padding:10px 10px 6px}
+.pl-cab,.pl-lin{display:grid;grid-template-columns:88px repeat(7,1fr) 36px;align-items:center;gap:2px}
+.pl-cab{font-size:11px;font-weight:800;color:var(--texto-3);text-align:center;padding-bottom:6px}
+.pl-cab .hj{color:var(--texto)}
+.pl-lin{height:44px}
+.pl-lin+.pl-lin{border-top:1px solid var(--linha)}
+.pl-lin .q{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;min-width:0}
+.pl-lin .q .av{width:28px;height:28px;font-size:10.5px}
+.pl-lin .c{display:grid;place-items:center}
+.pl-lin .t{font-family:"Big Shoulders";font-weight:900;font-size:19px;text-align:right}
+.pl-lin .t.mal{color:var(--perigo)}
+.col-hj{position:relative}
+.placar{position:relative}
+.placar .faixa-hj{position:absolute;top:6px;bottom:6px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--linha-2)}
+.nav a.on .ico{color:var(--texto)}
+
+/* ----- página do aluno ----- */
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 8px}
+.top .alvo{display:grid;place-items:center}
+.hero-al{padding:6px 20px 0;display:grid;grid-template-columns:72px 1fr;gap:14px;align-items:center}
+.hero-al .av{width:72px;height:72px;font-size:22px}
+.hero-al h1{font-size:38px}
+.hero-al p{font-size:13.5px;color:var(--texto-2);margin-top:6px;line-height:1.35}
+.acoes-al{display:grid;grid-template-columns:1.2fr 1fr 44px;gap:8px;margin:16px 16px 0}
+.acoes-al .btn{height:48px;font-size:15px;border-radius:12px}
+.acoes-al .ic{width:auto}
+.sem-al{margin:14px 16px 0;padding:14px 12px 12px 16px;display:grid;grid-template-columns:1fr 128px;gap:8px}
+.sem-al .rot{margin-bottom:8px}
+.sem-al .grande{font-size:64px}
+.sem-al .grande small{font-size:28px;color:var(--texto-3)}
+.sem-al .pls{display:flex;gap:6px;margin-top:10px}
+.sem-al .corpinhos{display:grid;grid-template-columns:1fr 1fr;height:150px}
+.sem-al .ult{font-size:13px;color:var(--texto-2);margin-top:10px}
+.cargas{margin:0 16px;padding:2px 14px}
+.cg{display:grid;grid-template-columns:1fr 86px 70px;gap:10px;align-items:center;height:62px}
+.cg+.cg{border-top:1px solid var(--linha)}
+.cg b{font-size:14.5px;display:block}
+.cg span.m{font-size:12.5px;color:var(--texto-2)}
+.cg svg{width:86px;height:34px}
+.cg .v{text-align:right;font-family:"Big Shoulders";font-weight:900;font-size:24px;line-height:1}
+.cg .v small{display:block;font-family:Archivo;font-size:11.5px;font-weight:800;color:#5fd38a;margin-top:2px}
+.trs{margin:0 16px;padding:2px 14px}
+.tr{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0}
+.tr+.tr{border-top:1px solid var(--linha)}
+.tr .p{width:40px;height:40px}
+.tr b{font-size:14.5px}
+.tr .m{font-size:12.5px;color:var(--texto-2);margin-top:2px}
+.tr q{display:block;margin-top:8px;font-size:13.5px;line-height:1.35;padding:8px 10px;border-radius:10px;background:var(--piso-2);quotes:none}
+.tr q.dor{background:rgba(255,107,94,.12);color:#ffb3ab}
+
+/* ----- desktop: montar ficha ----- */
+.tela.desk{width:1280px;height:800px;border-radius:16px;display:grid;grid-template-columns:216px 1fr 336px}
+.lat{background:var(--borracha);border-right:1px solid var(--linha);padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.marca{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
+.marca .p{width:34px;height:34px}
+.marca .placa{font-size:22px;line-height:.9}
+.lat a{height:44px;border-radius:10px;display:flex;align-items:center;gap:12px;padding:0 12px;font-size:14.5px;font-weight:700;color:var(--texto-2)}
+.lat a.on{background:var(--piso-2);color:var(--texto)}
+.lat a .n{margin-left:auto;font-size:12px;font-weight:800;background:var(--perigo);color:#2a0705;border-radius:99px;padding:2px 7px}
+.lat .eu{margin-top:auto;display:flex;align-items:center;gap:10px;padding:12px 8px 0;border-top:1px solid var(--linha);font-size:13px;color:var(--texto-2)}
+.lat .eu b{display:block;color:var(--texto);font-size:14px}
+.meio{padding:22px 28px 0;overflow:hidden;position:relative}
+.trilha{font-size:13px;color:var(--texto-3);display:flex;gap:8px;align-items:center}
+.trilha b{color:var(--texto-2)}
+.meio-cab{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px}
+.meio-cab h1{font-size:44px}
+.meio-cab .meta{margin-top:6px}
+.salvo{font-size:13px;color:var(--texto-3);display:flex;gap:6px;align-items:center}
+.salvo i{width:8px;height:8px;border-radius:50%;background:#5fd38a}
+.abas-t{display:flex;gap:8px;margin-top:18px}
+.abas-t button{flex:1;text-align:left;min-width:0;height:56px;border-radius:12px;padding:0 12px 0 8px;display:flex;align-items:center;gap:10px;background:var(--piso);box-shadow:inset 0 0 0 1px var(--linha);font-weight:800;font-size:14px;color:var(--texto-2)}
+.abas-t button .p{width:36px;height:36px}
+.abas-t .tx{min-width:0}
+.abas-t .tx b{display:block;font-size:14px;color:var(--texto)}
+.abas-t .tx small{display:block;font-size:12px;font-weight:600;color:var(--texto-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.abas-t button.on{background:var(--piso-2);box-shadow:inset 0 0 0 2px var(--b);color:var(--texto)}
+.abas-t .novo{flex:none;padding:0 16px;border:1.5px dashed var(--linha-2);box-shadow:none;background:none}
+.treino{margin-top:16px;display:grid;grid-template-columns:1fr 116px;gap:14px}
+.treino .nome{display:flex;align-items:center;gap:12px}
+.treino .nome .placa{font-size:30px}
+.treino .nome .edt{color:var(--texto-3)}
+.lista{margin-top:12px}
+.ex{display:grid;grid-template-columns:14px 20px 1fr 50px 62px 54px 58px;gap:8px;align-items:center;height:50px;padding:0 10px;border-radius:12px}
+.ex+.ex{margin-top:5px}
+.ex{background:var(--piso);box-shadow:inset 0 0 0 1px var(--linha)}
+.ex .pega{color:var(--texto-3);font-size:14px;letter-spacing:-2px;line-height:.5}
+.ex .i{font-family:"Big Shoulders";font-weight:900;font-size:20px;color:var(--texto-3);text-align:center}
+.ex b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex>div{min-width:0}
+.ex .mus{font-size:12px;color:var(--texto-2);margin-top:2px}
+.ex .cx{height:36px;border-radius:9px;background:var(--piso-2);box-shadow:inset 0 0 0 1px var(--linha-2);display:grid;place-items:center;font-weight:800;font-size:15px}
+.ex .cx small{font-size:10px;font-weight:800;color:var(--texto-3);letter-spacing:.06em;display:block;text-align:center;line-height:1;margin-top:-1px}
+.ex.foco{box-shadow:inset 0 0 0 2px var(--b);background:var(--piso-2)}
+.lista-cab{display:grid;grid-template-columns:14px 20px 1fr 50px 62px 54px 58px;gap:8px;padding:0 10px 6px;font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--texto-3)}
+.lista-cab span:nth-child(n+4){text-align:center}
+.busca{margin-top:10px;height:52px;border-radius:12px;border:1.5px dashed var(--linha-2);display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--texto-3);font-size:14.5px;font-weight:600}
+.busca kbd{margin-left:auto;font:700 12px Archivo;border-radius:6px;padding:3px 7px;background:var(--piso-2);color:var(--texto-3)}
+.corpo-auto{text-align:center}
+.corpo-auto .c{height:236px;margin-top:22px}
+.corpo-auto p{font-size:12px;color:var(--texto-3);line-height:1.35;margin-top:6px}
+.dir{background:var(--borracha);border-left:1px solid var(--linha);padding:22px 24px;display:flex;flex-direction:column;align-items:center}
+.dir .rot{align-self:flex-start}
+.mini-tel{width:232px;height:503px;border-radius:34px;overflow:hidden;margin-top:14px;box-shadow:0 0 0 7px #1a1c1f,0 0 0 8px #33373c,0 20px 40px rgba(0,0,0,.5)}
+.mini-tel img{width:100%;height:100%;display:block}
+.dir .envio{width:100%;margin-top:auto;display:grid;gap:8px}
+.dir .envio p{font-size:12.5px;color:var(--texto-3);text-align:center;line-height:1.35}
+</style></head>
+<body><div class="palco">
+
+<!-- P1 ALUNOS -->
+<section class="tela chao p-n" id="p1-alunos">
+  <div class="barra-sis"><span>21:07</span><i></i></div>
+  <div class="cab">
+    <div><div class="data">Sexta · 11/12</div><h1 class="placa">Alunos</h1></div>
+    <div class="acts"><span class="sino"><span class="ico" data-i="sino"></span></span><button class="btn btn-branco btn-s"><span class="ico" data-i="mais" style="display:none"></span>+ Aluno</button></div>
+  </div>
+    <div class="st"><h2 class="placa">Precisa de você <span class="qt">4</span></h2></div>
+  <div class="fila bloco">
+    <div class="fi"><span class="sinal s-dor"><span class="ico" data-i="dor"></span></span><div><b>Júlia Ramos</b><p>Sentiu dor no joelho no agachamento</p></div><button class="btn btn-piso btn-s">Ver</button></div>
+    <div class="fi"><span class="sinal s-tempo"><span class="ico" data-i="relogio"></span></span><div><b>Rafael Lima</b><p>A ficha vence em 2 dias</p></div><button class="btn btn-piso btn-s">Renovar</button></div>
+    <div class="fi"><span class="sinal s-sumiu"><span class="ico" data-i="olho"></span></span><div><b>Marcos Teixeira</b><p>9 dias sem mandar treino</p></div><button class="btn btn-whats btn-s"><span class="ico" data-i="whats" style="width:18px;height:18px"></span>Chamar</button></div>
+    <a class="fi-mais">+ 1: Ana Paula respondeu a anamnese</a>
+    </div>
+  <div class="st"><h2 class="placa">Placar da semana</h2><span class="tot"><b>31</b>treinos · 9 de 12</span></div>
+  <div class="placar bloco">
+    <span class="faixa-hj" style="left:calc(10px + 88px + 2px + 4*((100% - 20px - 88px - 36px - 16px)/7 + 2px));width:calc((100% - 20px - 88px - 36px - 16px)/7)"></span>
+    <div class="pl-cab"><span></span><span>S</span><span>T</span><span>Q</span><span>Q</span><span class="hj">S</span><span>S</span><span>D</span><span></span></div>
+    <div class="pl-lin"><span class="q"><span class="av">PN</span>Pedro</span><span class="c"><span class="mp a">A</span></span><span class="c"><span class="mp b">B</span></span><span class="c"><span class="mp c">C</span></span><span class="c"><span class="mp d">D</span></span><span class="c"><span class="mp a">A</span></span><span class="c"><span class="mp v f"></span></span><span class="c"><span class="mp v f"></span></span><span class="t">5/5</span></div>
+    <div class="pl-lin"><span class="q"><span class="av">RL</span>Rafael</span><span class="c"><span class="mp a">A</span></span><span class="c"><span class="mp b">B</span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp c">C</span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v f"></span></span><span class="c"><span class="mp v f"></span></span><span class="t">3/4</span></div>
+    <div class="pl-lin"><span class="q"><span class="av">BS</span>Beatriz</span><span class="c"><span class="mp a">A</span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp b">B</span></span><span class="c"><span class="mp v f"></span></span><span class="c"><span class="mp v f"></span></span><span class="t">2/3</span></div>
+    <div class="pl-lin"><span class="q"><span class="av">JR</span>Júlia</span><span class="c"><span class="mp a">A</span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp b">B</span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v f"></span></span><span class="c"><span class="mp v f"></span></span><span class="t">2/3</span></div>
+    <div class="pl-lin"><span class="q"><span class="av">MT</span>Marcos</span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v"></span></span><span class="c"><span class="mp v f"></span></span><span class="c"><span class="mp v f"></span></span><span class="t mal">0/3</span></div>
+  </div>
+  <nav class="nav"><a class="on"><span class="ico" data-i="alunos"></span>Alunos</a><a><span class="ico" data-i="modelos"></span>Modelos</a><a><span class="ico" data-i="baixar"></span>Recebidos</a><a><span class="ico" data-i="conta"></span>Conta</a></nav>
+</section>
+
+<!-- P2 PÁGINA DA ALUNA -->
+<section class="tela chao p-n" id="p2-aluna">
+  <div class="barra-sis"><span>21:09</span><i></i></div>
+  <div class="top"><button class="alvo"><span class="ico" data-i="volta"></span></button><button class="alvo"><span class="ico" data-i="mais"></span></button></div>
+  <div class="hero-al"><span class="av foto">BS</span><div><h1 class="placa">Beatriz Souza</h1><p>Hipertrofia ABC · semana 3 de 6<br>Ficha vence em 15/01</p></div></div>
+  <div class="acoes-al"><button class="btn btn-whats"><span class="ico" data-i="whats"></span>WhatsApp</button><button class="btn btn-piso"><span class="ico" data-i="lapis"></span>Editar ficha</button><button class="btn btn-piso ic" aria-label="Copiar link"><span class="ico" data-i="colar"></span></button></div>
+  <div class="sem-al bloco">
+    <div><div class="rot">Esta semana</div><div class="grande placa">2<small>/3</small></div>
+      <div class="pls"><span class="mp a">A</span><span class="mp b">B</span><span class="mp v f" style="box-shadow:inset 0 0 0 1.5px var(--linha-2)"></span></div>
+      <p class="ult">Último treino hoje, 10:58</p></div>
+    <div class="corpinhos"><div data-corpo data-sexo="fem" data-lado="front" data-base="#2a2e33" data-acesas="chest:a,deltoids:a,triceps:a,biceps:b,forearm:b"></div><div data-corpo data-sexo="fem" data-lado="back" data-base="#2a2e33" data-acesas="upper-back:b,trapezius:b,lower-back:b,triceps:a,deltoids:a"></div></div>
+  </div>
+  <div class="st"><h2 class="placa">Cargas</h2><a>6 semanas</a></div>
+  <div class="cargas bloco">
+    <div class="cg"><div><b>Remada curvada</b><span class="m">treino B</span></div><svg viewBox="0 0 86 34"><polyline points="2,28 16,28 30,22 44,22 58,15 72,15 84,6" fill="none" stroke="#1f56f2" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="6" r="3.5" fill="#1f56f2"/></svg><div class="v">52,5<small>+7,5 kg</small></div></div>
+    <div class="cg"><div><b>Supino reto</b><span class="m">treino A</span></div><svg viewBox="0 0 86 34"><polyline points="2,26 16,26 30,26 44,18 58,18 72,12 84,12" fill="none" stroke="#d92b24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="12" r="3.5" fill="#d92b24"/></svg><div class="v">35<small>+5 kg</small></div></div>
+    <div class="cg"><div><b>Agachamento livre</b><span class="m">treino C</span></div><svg viewBox="0 0 86 34"><polyline points="2,30 16,24 30,24 44,18 58,12 72,12 84,8" fill="none" stroke="#ffc21a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="84" cy="8" r="3.5" fill="#ffc21a"/></svg><div class="v">60<small>+10 kg</small></div></div>
+  </div>
+  <div class="st"><h2 class="placa">O que ela mandou</h2></div>
+  <div class="trs bloco">
+    <div class="tr"><span class="p" data-placa data-letra="b"></span><div><b>Treino B · hoje</b><div class="m">52 min · 25 séries · 1 recorde</div><q>Remada bem mais firme hoje!</q></div></div>
+  </div>
+</section>
+
+<!-- P3 DESKTOP: MONTAR FICHA -->
+<section class="tela desk chao p-n" id="p3-editor">
+  <aside class="lat">
+    <div class="marca"><span class="p" data-placa data-letra="a"></span><span class="placa">Shape<br>Real</span></div>
+    <a class="on"><span class="ico" data-i="alunos"></span>Alunos<span class="n">4</span></a>
+    <a><span class="ico" data-i="modelos"></span>Modelos</a>
+    <a><span class="ico" data-i="baixar"></span>Recebidos</a>
+    <a><span class="ico" data-i="conta"></span>Conta</a>
+    <div class="eu"><span class="av foto">CD</span><div><b>Camila Duarte</b>12 alunos</div></div>
+  </aside>
+  <main class="meio">
+    <div class="trilha">Alunos <span>›</span> <b>Beatriz Souza</b> <span>›</span> Ficha</div>
+    <div class="meio-cab"><div><h1 class="placa">Hipertrofia ABC</h1><p class="meta">3 treinos por semana · de 04/12 a 15/01 · treino B: 8 exercícios, 25 séries</p></div><span class="salvo"><i></i>Salvo agora</span></div>
+    <div class="abas-t">
+      <button><span class="p" data-placa data-letra="a"></span><span class="tx"><b>Treino A</b><small>Peito, ombros e tríceps</small></span></button>
+      <button class="on"><span class="p" data-placa data-letra="b"></span><span class="tx"><b>Treino B</b><small>Costas e bíceps</small></span></button>
+      <button><span class="p" data-placa data-letra="c"></span><span class="tx"><b>Treino C</b><small>Pernas e glúteos</small></span></button>
+      <button class="novo">+ Treino</button>
+    </div>
+    <div class="treino">
+      <div>
+        <div class="lista-cab"><span></span><span></span><span>EXERCÍCIO</span><span>SÉRIES</span><span>REPS</span><span>CARGA</span><span>DESCANSO</span></div>
+        <div class="lista">
+          <div class="ex"><span class="pega">⋮⋮</span><span class="i">1</span><div><b>Puxada na frente</b><div class="mus">Dorsais · bíceps</div></div><span class="cx">4</span><span class="cx">8–10</span><span class="cx">40</span><span class="cx">1:30</span></div>
+          <div class="ex foco"><span class="pega">⋮⋮</span><span class="i" style="color:var(--texto)">2</span><div><b>Remada curvada com barra</b><div class="mus">Dorsais · trapézio · bíceps</div></div><span class="cx">4</span><span class="cx">6–8</span><span class="cx">50</span><span class="cx">1:30</span></div>
+          <div class="ex"><span class="pega">⋮⋮</span><span class="i">3</span><div><b>Remada unilateral com halter</b><div class="mus">Dorsais</div></div><span class="cx">3</span><span class="cx">10</span><span class="cx">16</span><span class="cx">1:00</span></div>
+          <div class="ex"><span class="pega">⋮⋮</span><span class="i">4</span><div><b>Pulldown com corda</b><div class="mus">Dorsais · core</div></div><span class="cx">3</span><span class="cx">12</span><span class="cx">25</span><span class="cx">1:00</span></div>
+          <div class="ex"><span class="pega">⋮⋮</span><span class="i">5</span><div><b>Rosca direta com barra W</b><div class="mus">Bíceps</div></div><span class="cx">3</span><span class="cx">10</span><span class="cx">20</span><span class="cx">1:00</span></div>
+          <div class="ex"><span class="pega">⋮⋮</span><span class="i">6</span><div><b>Rosca martelo</b><div class="mus">Bíceps · antebraço</div></div><span class="cx">3</span><span class="cx">12</span><span class="cx">10</span><span class="cx">0:45</span></div>
+          <div class="ex"><span class="pega">⋮⋮</span><span class="i">7</span><div><b>Encolhimento com halteres</b><div class="mus">Trapézio</div></div><span class="cx">3</span><span class="cx">12</span><span class="cx">18</span><span class="cx">1:00</span></div>
+          <div class="ex"><span class="pega">⋮⋮</span><span class="i">8</span><div><b>Face pull na polia</b><div class="mus">Ombro posterior · trapézio</div></div><span class="cx">2</span><span class="cx">15</span><span class="cx">15</span><span class="cx">0:45</span></div>
+        </div>
+        <div class="busca"><span class="ico" data-i="mais" style="display:none"></span>+ Adicionar exercício: digite “remada”, “glúteo”, “banco”…<kbd>/</kbd></div>
+      </div>
+      <div class="corpo-auto"><div class="c" data-corpo data-sexo="fem" data-lado="back" data-base="#262a2f" data-acesas="upper-back:b,trapezius:b,lower-back:#1f56f2a0,biceps:b,forearm:#1f56f2a0,deltoids:#1f56f270"></div><p>Acende sozinho conforme os exercícios do treino.</p></div>
+    </div>
+  </main>
+  <aside class="dir">
+    <span class="rot">Como a Beatriz vê</span>
+    <div class="mini-tel"><img src="img/al-t01-hoje.jpg" alt=""></div>
+    <div class="envio"><button class="btn btn-whats"><span class="ico" data-i="whats"></span>Enviar para a Beatriz</button><p>Ela abre pelo link, sem baixar app e sem cadastro.</p></div>
+  </aside>
+</section>
+
+</div>
+<script src="corpo.js"></script><script src="kit.js"></script>
+</body></html>

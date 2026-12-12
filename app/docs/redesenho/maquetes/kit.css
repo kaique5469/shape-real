@@ -1,0 +1,87 @@
+/* Shape Real · "Chão de academia" · kit da direção nova (maquete) */
+@font-face{font-family:"Archivo";src:url(../../../public/fonts/archivo-ptbr-v1.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%}
+@font-face{font-family:"Big Shoulders";src:url(../../../public/fonts/big-shoulders-ptbr-v1.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"LED";src:url(fonts/dseg7-bold.woff2) format("woff2");font-weight:700}
+
+:root{
+  /* chão */
+  --borracha:#0c0d0e; --piso:#15171a; --piso-2:#1d2024; --piso-3:#262a2f; --linha:#2a2e33; --linha-2:#363b41;
+  --texto:#f2f3f1; --texto-2:#a8aeb5; --texto-3:#8a9199;
+  /* anilhas */
+  --a:#d92b24; --b:#1f56f2; --c:#ffc21a; --d:#12843f; --e:#eceee9; --f:#a9afb6;
+  --a-esc:#8f1813; --b-esc:#10318f; --c-esc:#a87900; --d-esc:#0a4f25;
+  --tinta-a:#fff; --tinta-b:#fff; --tinta-c:#111316; --tinta-d:#fff;
+  --whats:#25d366; --perigo:#ff6b5e;
+  /* cor do dia (muda com o treino) */
+  --cor:var(--b); --cor-esc:var(--b-esc); --tinta:var(--tinta-b);
+  --raio:14px; --raio-s:10px;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+.dia-a{--cor:var(--a);--cor-esc:var(--a-esc);--tinta:var(--tinta-a)}
+.dia-b{--cor:var(--b);--cor-esc:var(--b-esc);--tinta:var(--tinta-b)}
+.dia-c{--cor:var(--c);--cor-esc:var(--c-esc);--tinta:var(--tinta-c)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:"Archivo",system-ui,sans-serif;color:var(--texto);background:#060707}
+::selection{background:var(--cor);color:var(--tinta)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--texto);outline-offset:3px;border-radius:8px}
+
+/* granulado de borracha: ruído bem leve */
+.chao{background-color:var(--borracha);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* tipografia */
+.placa{font-family:"Big Shoulders",sans-serif;font-weight:900;text-transform:uppercase;line-height:.86;letter-spacing:-.005em}
+.led{font-family:"LED",monospace;font-weight:700;font-style:normal;letter-spacing:.02em;position:relative;display:inline-block;line-height:1}
+.led::before{content:attr(data-fantasma);position:absolute;inset:0;opacity:.09}
+.num{font-variant-numeric:tabular-nums}
+.rot{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--texto-2)}
+.meta{font-size:13px;color:var(--texto-2)}
+.t-s{font-size:14px}.t-m{font-size:16px}
+
+/* tela */
+.tela{width:390px;height:844px;position:relative;overflow:hidden;border-radius:46px;box-shadow:0 0 0 10px #1a1c1f,0 0 0 11px #33373c,0 30px 60px rgba(0,0,0,.5);isolation:isolate}
+.tela.s360{width:360px;height:780px}
+.barra-sis{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font-size:15px;font-weight:700;position:relative;z-index:3}
+.barra-sis i{display:inline-block;width:25px;height:12px;border:1.5px solid currentColor;border-radius:4px;position:relative;opacity:.9}
+.barra-sis i::after{content:"";position:absolute;inset:2px 5px 2px 2px;background:currentColor;border-radius:1px}
+
+/* botões */
+.btn{height:56px;border-radius:var(--raio);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:.01em;width:100%;transition:transform .16s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-cor{background:var(--cor);color:var(--tinta)}
+.btn-branco{background:#fff;color:#111316}
+.btn-piso{background:var(--piso-2);color:var(--texto);box-shadow:inset 0 0 0 1px var(--linha-2)}
+.btn-whats{background:var(--whats);color:#0b2a17}
+.btn-s{height:44px;font-size:15px;border-radius:12px;padding:0 16px;width:auto}
+.ico{width:22px;height:22px;flex:none;display:inline-block}
+
+/* navegação de baixo */
+.nav{position:absolute;left:0;right:0;bottom:0;height:86px;padding:8px 14px 26px;display:flex;justify-content:space-around;background:rgba(12,13,14,.92);backdrop-filter:blur(12px);border-top:1px solid var(--linha);z-index:5}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--texto-3);width:64px;text-decoration:none}
+.nav a.on{color:var(--texto)}
+.nav a.on .ico{color:var(--cor)}
+.nav .pino{width:6px;height:6px;border-radius:50%;background:var(--cor);margin-top:1px}
+
+/* avatar */
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--piso-3);color:var(--texto);flex:none;box-shadow:inset 0 0 0 1.5px var(--linha-2)}
+.av.foto{background:linear-gradient(160deg,#3a3f46,#1c1f23)}
+
+/* cartões / linhas */
+.bloco{background:var(--piso);border-radius:18px;box-shadow:inset 0 0 0 1px var(--linha)}
+.sep{height:1px;background:var(--linha)}
+
+/* placa de anilha (frente) e anilha de lado */
+.anilha-lado{display:inline-block;border-radius:5px;position:relative;box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.28),inset 3px 0 0 rgba(255,255,255,.08)}
+
+/* dia da semana */
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dia{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--texto-3)}
+.dia .q{width:100%;aspect-ratio:1/1.18;border-radius:9px;background:var(--piso-2);display:grid;place-items:center;font-family:"Big Shoulders";font-weight:900;font-size:22px;box-shadow:inset 0 0 0 1px var(--linha)}
+.dia.hoje{color:var(--texto)}
+.dia.hoje .q{box-shadow:inset 0 0 0 2px var(--texto)}
+
+/* toque mínimo */
+.alvo{min-height:44px;min-width:44px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
