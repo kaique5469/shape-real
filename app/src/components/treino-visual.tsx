@@ -9,7 +9,8 @@ import { corPorPosicao, type CorDoTreino } from "@/lib/ui/cor-do-treino";
  * `cor-do-treino.ts`; aqui ficam só os desenhos. `data-plate`: a cor é código de anilha, não estado (U7 R1).
  */
 
-const TINTA = { white: "text-white", iron: "text-iron" } as const;
+/** Tinta fixa (não vira com o tema): carvão no amarelo, no branco e no cromo das anilhas. */
+const TINTA = { white: "text-white", iron: "text-carvao" } as const;
 
 /**
  * A letra do treino numa plaquinha chapada na cor do dia (sem brilho nem chanfro de mentira: a anilha desenhada mora na
@@ -194,7 +195,7 @@ export function SeletorDeDia({
             onClick={() => onChange(d.key)}
             className={cx(
               "grid min-h-11 min-w-11 shrink-0 place-items-center rounded-[7px] transition-[box-shadow,transform] duration-150 active:translate-y-px",
-              ativo ? cx("ring-[2.5px] ring-offset-2", tinta.tinta === "white" ? "ring-white" : "ring-iron") : "opacity-90 hover:opacity-100",
+              ativo ? cx("ring-[2.5px] ring-offset-2", tinta.tinta === "white" ? "ring-white" : "ring-carvao") : "opacity-90 hover:opacity-100",
             )}
             style={{ "--tw-ring-offset-color": tinta.hex } as CSSProperties}
           >

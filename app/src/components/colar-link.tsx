@@ -149,7 +149,7 @@ export function ColarLink({ className }: { className?: string }) {
               enterKeyHint="go"
               className={cx(
                 // 16 px (abaixo disso o iPhone amplia a tela ao tocar); borda `field`, `danger` com erro (U7 R9, U8 3.4).
-                "block min-h-24 w-full rounded-[var(--radius-ficha)] border bg-paper px-3 py-2.5 text-base leading-relaxed text-iron placeholder:text-suggest focus:border-iron focus:outline-none focus-visible:outline-2 focus-visible:outline-plate-blue",
+                "block min-h-24 w-full rounded-[var(--radius-ficha)] border bg-paper px-3 py-2.5 text-base leading-relaxed text-iron placeholder:text-suggest focus:border-iron focus:outline-none focus-visible:outline-2 focus-visible:outline-anel",
                 err ? "border-danger" : "border-field",
               )}
             />

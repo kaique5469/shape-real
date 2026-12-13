@@ -70,7 +70,7 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
 
   if (!ready || !user || !user.onboarded || wrongRole) {
     return (
-      <div className="mx-auto max-w-5xl space-y-4 px-safe py-10" aria-busy="true" aria-label="Carregando">
+      <div data-tema="chao" className="mx-auto max-w-5xl space-y-4 px-safe py-10" aria-busy="true" aria-label="Carregando">
         <Skeleton className="h-10 w-56" />
         <Skeleton className="h-40 w-full" />
         <Skeleton className="h-64 w-full" />
@@ -82,12 +82,12 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
   const active = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <div className="min-h-dvh">
+    <div data-tema="chao" className="min-h-dvh">
       <OfflineBar cloud={mode === "supabase"} />
       {!focus && isTester ? <TesterStrip /> : null}
       {!focus ? <ActingStrip /> : null}
       {isDemo && !isTester ? (
-        <div className="no-print flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-warn-fill px-4 py-2 text-center text-sm font-semibold text-iron">
+        <div data-surface="amarelo" className="no-print flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-warn-fill px-4 py-2 text-center text-sm font-semibold text-carvao">
           Demonstração com dados fictícios.
           <button
             onClick={async () => {
@@ -118,7 +118,7 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
                   aria-current={active(n.href) ? "page" : undefined}
                   className={cx(
                     "flex min-h-11 items-center gap-3 rounded-[6px] px-3 py-2.5 text-[0.9375rem] font-semibold transition-colors duration-150",
-                    active(n.href) ? "bg-plate-yellow text-iron" : "text-chalk/80 hover:bg-white/10 hover:text-white",
+                    active(n.href) ? "bg-plate-yellow text-carvao" : "text-chalk/80 hover:bg-white/10 hover:text-white",
                   )}
                 >
                   <n.icon className="size-[1.15rem]" aria-hidden />
@@ -160,7 +160,7 @@ export default function PainelLayout({ children }: { children: ReactNode }) {
                 aria-current={active(n.href) ? "page" : undefined}
                 className={cx("flex flex-col items-center gap-0.5 py-2.5 text-[0.6875rem] font-semibold", active(n.href) ? "text-white" : "text-chalk/70")}
               >
-                <span className={cx("grid h-7 w-12 place-items-center rounded-full transition-colors duration-150", active(n.href) && "bg-plate-yellow text-iron")}>
+                <span className={cx("grid h-7 w-12 place-items-center rounded-full transition-colors duration-150", active(n.href) && "bg-plate-yellow text-carvao")}>
                   <n.icon className="size-[1.15rem]" aria-hidden />
                 </span>
                 {n.label}

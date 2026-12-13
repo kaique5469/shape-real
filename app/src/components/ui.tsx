@@ -138,7 +138,7 @@ export function enterVaiPara(
  * Placeholder que parece dado (número, data) começa com "Ex.: ".
  */
 const inputBase =
-  "w-full rounded-[var(--radius-ficha)] border border-field bg-paper text-base text-iron placeholder:text-suggest transition-colors aria-[invalid=true]:border-danger focus:border-iron focus:outline-none focus-visible:outline-2 focus-visible:outline-plate-blue disabled:bg-chalk-2";
+  "w-full rounded-[var(--radius-ficha)] border border-field bg-paper text-base text-iron placeholder:text-suggest transition-colors aria-[invalid=true]:border-danger focus:border-iron focus:outline-none focus-visible:outline-2 focus-visible:outline-anel disabled:bg-chalk-2";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return <input ref={ref} className={cx(inputBase, "h-11 px-3", className)} {...rest} />;
@@ -233,7 +233,7 @@ export function Segmented<T extends string | number>({
               grid ? (size === "sm" ? "px-1 sm:px-3" : "px-1 sm:px-3.5") : size === "sm" ? "px-3" : "px-3.5",
               abas
                 ? active
-                  ? "bg-plate-yellow text-iron"
+                  ? "bg-plate-yellow text-carvao"
                   : "text-chalk/80 hover:bg-white/10 hover:text-white"
                 : active
                   ? "border-iron bg-iron text-chalk"
@@ -422,7 +422,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
         // passavam do teto do <dialog> e ele rolava junto com o corpo (duas rolagens, o "Fechar" sumia). Agora o corpo
         // ocupa o que sobra e só ele rola; no computador o teto continua ~75dvh + o cabeçalho. `open:flex`: com `flex`
         // fixo, o diálogo fechado apareceria (a folha do navegador perde para a nossa).
-        "m-auto max-h-[min(calc(100dvh-1.5rem),calc(75dvh+4.5rem))] w-[calc(100%-1.5rem)] flex-col rounded-[10px] border border-rule bg-paper p-0 text-iron shadow-lift backdrop:bg-iron/45 open:flex",
+        "m-auto max-h-[min(calc(100dvh-1.5rem),calc(75dvh+4.5rem))] w-[calc(100%-1.5rem)] flex-col rounded-[10px] border border-rule bg-paper p-0 text-iron shadow-lift backdrop:bg-carvao/45 open:flex",
         wide ? "max-w-2xl" : "max-w-lg",
       )}
     >

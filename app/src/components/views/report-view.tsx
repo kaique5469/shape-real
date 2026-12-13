@@ -270,7 +270,7 @@ function Sheet({
                       key={d.date}
                       className={cx(
                         "size-7 rounded-[4px] p-0 text-center align-middle [print-color-adjust:exact]",
-                        d.state === "treinou" ? "bg-done text-white" : d.state === "livre" ? "border border-rule-strong" : "",
+                        d.state === "treinou" ? "bg-done text-paper" : d.state === "livre" ? "border border-rule-strong" : "",
                       )}
                       aria-label={d.state === "fora" ? undefined : `${short(d.date)}: ${d.state === "treinou" ? cal.comTreino : cal.semTreino}`}
                     >

@@ -2773,3 +2773,30 @@ s4–s9 passaram; s2 e s3 falharam só porque comparavam o innerText de títulos
 ("PARTE DO TREINO NA CONTA." contra "Parte do treino na conta."). Com a leitura sem a transformação (a mesma correção
 do r4-ds), s2 e s3 passaram ao vivo, 34/34, sem erro de página e sem termo proibido no analytics.
 Volta, se precisar: dpl_98naPLZrC4kLMAdyZ4Lx9e8SAcPr (ac07b38).
+
+## 2026-12-13 · Redesenho "Chão de academia", fase R1a: o app no piso escuro
+
+Direção aprovada pelo dono em 13/12 ("vamos trabalhar nessa direção", docs/redesenho/direcao.md). Esta fase muda só a
+cor do app inteiro; as peças novas (anilha de frente, corpo, barra montada, LED) e as telas redesenhadas vêm nas
+fases seguintes.
+
+- **Os tokens mudam de valor, não de nome.** Um bloco `[data-tema="chao"]` em globals.css dá a cada token de papel o
+  valor do piso (chalk = chão #15171a, paper = folha #1d2024, iron = tinta #f2f3f1, steel = tinta secundária). Assim
+  ~1.000 classes do app viraram juntas, sem codemod. Alternativa recusada: renomear para papéis abstratos (surface,
+  ink…) num codemod em 24 mil linhas, com risco alto e ganho só de nome. Os nomes de material ficam com o papel
+  descrito no comentário do bloco.
+- **Preenchimento invertido vira claro.** Item escolhido e botão principal (bg-iron + text-chalk) passam a ser claros
+  com tinta escura no piso, que é o "botão branco" das maquetes.
+- **Três superfícies dentro do piso.** `data-surface="dark"` (blocos que já eram escuros) devolve chalk/iron/paper do
+  papel, então ficam como estavam; `data-surface="clara"` e `"amarelo"` (campos das anilhas branca, cromada e amarela,
+  e as faixas amarelas) devolvem a tinta do papel; `data-surface="light"` (diálogo) continua no piso. O campo das
+  anilhas claras deixou de usar "light" (era o mesmo nome do diálogo) e passou a "clara".
+- **Tintas fixas novas:** `carvao` (texto no amarelo, no branco e no cromo) e `giz` (texto na borracha), que não viram
+  com o tema; e `anel` para os anéis de foco desenhados nos campos (azul no papel, giz no piso).
+- **Recorde vira a placa clara** (#f2f3f1 com tinta escura), o inverso do chão, como a borracha era o inverso do
+  papel. A maquete tinha a faixa amarela, mas amarelo é o treino C (Regra da Cor que Não Julga).
+- **Fica no papel:** a página inicial (decisão R6 em aberto com o dono), a impressão (o bloco é `@media screen`), o
+  404 e a tela de erro geral.
+- **Contraste medido em teste** (tokens.test.ts, bloco "tema Chão de academia"): 23 pares de texto ≥ 4,5:1 e 10 de
+  não-texto ≥ 3:1 no piso; os blocos que devolvem o papel repetem exatamente os valores do @theme.
+- Tela de abertura do app instalado (manifest) passou a #15171a, para não piscar claro.

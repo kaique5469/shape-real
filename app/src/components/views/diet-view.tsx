@@ -769,7 +769,7 @@ export function DietView({ owner, mode, onDeliveryChange }: { owner: Profile; mo
         <StickySaveBar className="no-print sticky bottom-nav-safe z-10 flex flex-wrap items-center justify-end gap-2 lg:bottom-4">
           {dirty ? (
             <span className="flex w-full justify-end sm:w-auto">
-              <span className="rounded bg-warn-fill px-2 py-1 text-sm font-semibold text-iron">Alterações não salvas</span>
+              <span className="rounded bg-warn-fill px-2 py-1 text-sm font-semibold text-carvao">Alterações não salvas</span>
             </span>
           ) : null}
           {coach ? null : (

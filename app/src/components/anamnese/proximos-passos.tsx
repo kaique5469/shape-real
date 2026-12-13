@@ -225,7 +225,7 @@ export function ProximosPassos({
                     <Icon className="size-5" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h3 ref={todos && i === 4 ? primeiroNovo : undefined} tabIndex={todos && i === 4 ? -1 : undefined} className="font-semibold leading-snug focus:outline-none focus-visible:outline-2 focus-visible:outline-plate-blue">
+                    <h3 ref={todos && i === 4 ? primeiroNovo : undefined} tabIndex={todos && i === 4 ? -1 : undefined} className="font-semibold leading-snug focus:outline-none focus-visible:outline-2 focus-visible:outline-anel">
                       {p.titulo}
                     </h3>
                     {p.sub ? <p className="num mt-0.5 text-sm text-steel">{p.sub}</p> : null}

@@ -344,7 +344,7 @@ function Hoje() {
               <LinkButton
                 href={`/sessao?p=${program.id}&d=${encodeURIComponent(day.key)}`}
                 size="lg"
-                variant={corDia!.superficie === "light" ? "primary" : "inverse"}
+                variant={corDia!.superficie === "clara" ? "primary" : "inverse"}
                 className="w-full text-[1.0625rem] font-bold"
                 icon={<Play className="size-4 fill-current" />}
               >

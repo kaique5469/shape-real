@@ -795,7 +795,7 @@ export function ProgramEditor({ programId, onSaved, student, back }: Props) {
               </div>
             ) : null}
             <div className="flex items-center justify-end gap-3">
-              <span className="inline-flex items-center gap-1.5 rounded bg-warn-fill px-2 py-1 text-sm font-semibold text-iron">
+              <span className="inline-flex items-center gap-1.5 rounded bg-warn-fill px-2 py-1 text-sm font-semibold text-carvao">
                 <TriangleAlert className="size-4 shrink-0" aria-hidden /> Alterações não salvas
               </span>
               <Button size="lg" onClick={() => void save()} loading={saving} className="shadow-lift">

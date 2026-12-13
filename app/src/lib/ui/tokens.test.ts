@@ -151,3 +151,111 @@ describe("regras de foco", () => {
     }
   });
 });
+
+/**
+ * Tema "Chão de academia" (13/12): o bloco [data-tema="chao"] muda o VALOR dos tokens de papel; os contrastes do piso
+ * escuro valem com esses valores. Os blocos que devolvem o mundo claro (bloco escuro e placa clara) repetem os valores
+ * do @theme: o teste garante que continuam iguais (fonte única: o @theme).
+ */
+describe("tema Chão de academia", () => {
+  const screen = all.filter((b) => b.parents.includes("@media screen"));
+  const decl = (body: string) => {
+    const out: Record<string, string> = {};
+    for (const m of body.matchAll(/--color-([\w-]+)\s*:\s*(#[0-9a-fA-F]{6})\s*;/g)) out[m[1]!] = m[2]!.toLowerCase();
+    return out;
+  };
+  const piso = screen.find((b) => b.header.includes(':root:has([data-tema="chao"])'));
+  const escuroBloco = screen.find((b) => b.header === '[data-tema="chao"] [data-surface="dark"]');
+  const placaClara = screen.find((b) => b.header.includes('[data-tema="chao"] [data-surface="clara"]'));
+  const chao = { ...tokens, ...decl(piso?.body ?? "") };
+  const c = (a: string, b: string) => {
+    const [x, y] = [luminance(chao[a]!), luminance(chao[b]!)].sort((p, q) => q - p);
+    return (x! + 0.05) / (y! + 0.05);
+  };
+
+  it("o piso fica só na tela, leva o <html> junto e o diálogo volta ao piso", () => {
+    expect(piso, "bloco do piso").toBeDefined();
+    const sel = piso!.header.split(",").map((s) => s.trim());
+    expect(sel).toEqual([':root:has([data-tema="chao"])', '[data-tema="chao"]', '[data-tema="chao"] [data-surface="light"]']);
+    expect(piso!.body).toContain("color-scheme: dark");
+  });
+
+  it("as cores das anilhas são as mesmas nos dois mundos (só as tintas mudam)", () => {
+    for (const t of ["plate-red", "plate-blue", "plate-yellow", "plate-green", "plate-chrome", "plate-green-ink", "brand", "warn-fill", "carvao", "giz"]) {
+      expect(decl(piso!.body)[t], t).toBeUndefined();
+    }
+  });
+
+  it("igualdades com os primitivos continuam no piso", () => {
+    expect(chao.danger).toBe(chao["plate-red-ink"]);
+    expect(chao["info-ink"]).toBe(chao["plate-blue-ink"]);
+    expect(chao.done).toBe(chao.iron);
+    expect(chao["done-ink"]).toBe(chao.iron);
+    expect(chao.field).toBe(chao.pencil);
+    expect(tokens.anel).toBe(tokens["plate-blue"]);
+    expect(chao.anel).toBe(chao.giz);
+  });
+
+  const TEXTO: [string, string][] = [
+    ["iron", "chalk"],
+    ["iron", "paper"],
+    ["iron", "chalk-2"],
+    ["steel", "chalk"],
+    ["steel", "paper"],
+    ["steel", "chalk-2"],
+    ["pencil", "paper"],
+    ["suggest", "paper"],
+    ["chalk", "iron"],
+    ["paper", "iron"],
+    ["paper", "done"],
+    ["on-record", "record"],
+    ["danger", "paper"],
+    ["danger", "chalk"],
+    ["danger", "danger-surface"],
+    ["warn-ink", "paper"],
+    ["warn-ink", "warn-surface"],
+    ["iron", "warn-surface"],
+    ["done-ink", "done-surface"],
+    ["info-ink", "paper"],
+    ["info-ink", "info-surface"],
+    ["carvao", "warn-fill"],
+    ["giz", "borracha"],
+  ];
+  it.each(TEXTO)("texto %s sobre %s ≥ 4,5:1 no piso", (fg, bg) => {
+    expect(c(fg, bg)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  const NAO_TEXTO: [string, string][] = [
+    ["field", "paper"],
+    ["field", "chalk"],
+    ["danger-line", "paper"],
+    ["record", "paper"],
+    ["done", "paper"],
+    ["giz", "chalk"],
+    ["giz", "paper"],
+    ["anel", "paper"],
+    ["anel", "chalk"],
+    ["anel", "chalk-2"],
+  ];
+  it.each(NAO_TEXTO)("não-texto %s sobre %s ≥ 3:1 no piso", (fg, bg) => {
+    expect(c(fg, bg)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("bloco escuro e placa clara devolvem exatamente os valores do papel", () => {
+    expect(escuroBloco, "bloco escuro").toBeDefined();
+    expect(placaClara, "placa clara").toBeDefined();
+    for (const [t, v] of [...Object.entries(decl(escuroBloco!.body)), ...Object.entries(decl(placaClara!.body))]) {
+      expect(v, t).toBe(tokens[t]);
+    }
+    expect(Object.keys(decl(escuroBloco!.body)).sort()).toEqual(["chalk", "chalk-2", "iron", "iron-2", "paper"]);
+    expect(placaClara!.header).toContain('[data-tema="chao"] [data-surface="amarelo"]');
+  });
+
+  it("anel de foco no piso: giz em qualquer superfície; azul na placa clara e carvão no amarelo", () => {
+    const rule = (h: string) => screen.find((b) => b.header === h)?.body.replace(/\s+/g, " ") ?? "";
+    expect(rule('[data-tema="chao"] :focus-visible, [data-tema="chao"] [data-surface] :focus-visible')).toContain("outline-color: var(--color-giz)");
+    expect(rule('[data-tema="chao"] [data-surface="clara"] :focus-visible')).toContain("outline-color: var(--color-plate-blue)");
+    expect(rule('[data-tema="chao"] [data-surface="amarelo"] :focus-visible')).toContain("outline-color: var(--color-carvao)");
+    expect(c("giz", "chalk")).toBeGreaterThan(15);
+  });
+});

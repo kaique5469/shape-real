@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Piso } from "@/components/piso";
 
 // O pedido do questionário chega no "#d=": a página nunca entra em buscador, mesmo citada em outro lugar (spec §11.4).
 // A página continua de cliente; os metadados ficam neste layout (metadata só existe em componente de servidor).
@@ -16,7 +17,7 @@ export default function QuestionarioLayout({ children }: { children: React.React
   return (
     <>
       <style>{LETRA}</style>
-      {children}
+      <Piso>{children}</Piso>
     </>
   );
 }

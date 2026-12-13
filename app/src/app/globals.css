@@ -68,6 +68,15 @@
   --color-iron-2: #232830;
   /* Piso de borracha da página inicial (redesenho de 05/12): preto neutro, sem o azul do iron. Só a landing usa. */
   --color-borracha: #161616;
+  /*
+   * Tintas que não viram com o tema (Chão de academia, 13/12): carvão sobre o amarelo, o branco e o cromo das anilhas;
+   * giz sobre a borracha e as anilhas escuras. Os tokens de papel acima mudam de valor no tema escuro (bloco
+   * [data-tema="chao"] no fim deste arquivo); estes dois ficam iguais nos dois mundos.
+   */
+  --color-carvao: #12151a;
+  --color-giz: #f2f3f1;
+  /* Anel de foco desenhado à mão (outline-anel nos campos): azul no papel, giz no piso (bloco do tema). */
+  --color-anel: #1e4fd0;
   --color-steel: #535b67;
   --color-pencil: #858c96;
   --color-rule: #d9dcd5;
@@ -151,7 +160,7 @@ body {
 
 ::selection {
   background: var(--color-plate-yellow);
-  color: var(--color-iron);
+  color: var(--color-carvao);
 }
 :focus-visible {
   outline: 2px solid var(--color-plate-blue);
@@ -288,7 +297,7 @@ a {
 }
 /* Campo amarelo (anilha de 15): o anel de foco azul vira iron (o azul sobre o amarelo fica abaixo de 3:1 em telas ruins). */
 [data-surface="amarelo"] :focus-visible {
-  outline-color: var(--color-iron);
+  outline-color: var(--color-carvao);
 }
 /* Primeira dobra da página inicial (hero.tsx): do lg para cima, texto e ações à esquerda, barra à direita. */
 @media (width >= 64rem) {
@@ -349,4 +358,109 @@ a {
 @media print {
   body { background: #fff; }
   .no-print { display: none !important; }
+}
+
+/*
+ * ─── Tema "Chão de academia" (redesenho de 13/12, docs/redesenho/direcao.md) ───────────────────────────────────────────
+ * O app (painel do personal, telas do aluno e links) mora no piso escuro da academia; a página inicial e a impressão
+ * continuam no papel claro do @theme. Quem quer o piso marca o seu contêiner com data-tema="chao" (os layouts do app);
+ * o :root:has() leva o mesmo piso para o <html>/<body> (fundo ao rolar além da borda, portais). Navegador sem :has()
+ * pinta o conteúdo escuro com a margem clara: perde só a borda.
+ *
+ * Os tokens mudam de VALOR, não de nome: cada um guarda o seu papel (DESIGN.md). chalk = chão da tela, chalk-2 = chão
+ * afundado, paper = folha (cartão), iron = tinta principal (e o preenchimento invertido: botão e item escolhido viram
+ * claros com tinta escura), steel/pencil = tinta secundária, rule = linha. As cores das anilhas (plate-*) são as
+ * mesmas nos dois mundos; só as tintas (-ink, danger, info, warn) clareiam para ler sobre o piso. O recorde vira a placa
+ * clara (inverso do chão), como era a borracha sobre o papel. Contrastes em src/lib/ui/tokens.test.ts.
+ *
+ * Três superfícies dentro do piso:
+ *  - data-surface="dark" (cabeçalho da sessão, resumo do treino, campos vermelho/azul/verde): bloco escuro que já era
+ *    escuro no papel. Volta chalk/iron/paper ao mundo claro, então tudo dentro dele fica como sempre foi.
+ *  - data-surface="clara" e "amarelo" (campo das anilhas branca, cromada e amarela): placa clara; volta a tinta do papel.
+ *  - data-surface="light" (diálogo e caixa clara do resumo): no piso, volta ao piso (diálogo escuro sobre o app escuro).
+ * Só na tela: na impressão vale o papel do @theme.
+ */
+@media screen {
+  :root:has([data-tema="chao"]),
+  [data-tema="chao"],
+  [data-tema="chao"] [data-surface="light"] {
+    color-scheme: dark;
+    --color-chalk: #15171a;
+    --color-chalk-2: #23272c;
+    --color-paper: #1d2024;
+    --color-iron: #f2f3f1;
+    --color-iron-2: #d3d7d1;
+    --color-borracha: #0c0d0e;
+    --color-steel: #a8aeb5;
+    --color-pencil: #8d949c;
+    --color-rule: #2f343a;
+    --color-rule-strong: #484e56;
+    --color-suggest: #9aa1a9;
+    --color-plate-red-ink: #ff7b71;
+    --color-plate-blue-ink: #9db5ff;
+    --color-record: #f2f3f1;
+    --color-on-record: #0c0d0e;
+    --color-danger: #ff7b71;
+    --color-danger-surface: #2b1715;
+    --color-danger-line: #b04a42;
+    --color-warn-ink: #ffc21a;
+    --color-warn-surface: #2a2310;
+    --color-warn-line: #7a5f14;
+    --color-done: #f2f3f1;
+    --color-done-ink: #f2f3f1;
+    --color-done-surface: #262a2f;
+    --color-info-ink: #9db5ff;
+    --color-info-surface: #18213a;
+    --color-field: #8d949c;
+    --color-anel: #f2f3f1;
+    --shadow-lift: 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 28px -16px rgb(0 0 0 / 0.9);
+  }
+  /* Bloco escuro dentro do piso: o mundo claro de volta só para os papéis invertidos (texto chalk, fundo iron). */
+  [data-tema="chao"] [data-surface="dark"] {
+    --color-chalk: #f1f2ee;
+    --color-chalk-2: #e7e9e3;
+    --color-paper: #ffffff;
+    --color-iron: #12151a;
+    --color-iron-2: #232830;
+  }
+  /* Placa clara (anilhas amarela, branca e cromada): a tinta do papel de volta. */
+  [data-tema="chao"] [data-surface="clara"],
+  [data-tema="chao"] [data-surface="amarelo"] {
+    color-scheme: light;
+    --color-chalk: #f1f2ee;
+    --color-chalk-2: #e7e9e3;
+    --color-paper: #ffffff;
+    --color-iron: #12151a;
+    --color-iron-2: #232830;
+    --color-steel: #535b67;
+    --color-pencil: #858c96;
+    --color-rule: #d9dcd5;
+    --color-rule-strong: #b8bcb4;
+    --color-suggest: #676e78;
+    --color-field: #858c96;
+    --color-done: #12151a;
+    --color-done-ink: #12151a;
+    --color-done-surface: #e7e9e3;
+    --color-record: #161616;
+    --color-on-record: #ffffff;
+    --color-danger: #a8160f;
+    --color-plate-blue-ink: #173ea6;
+    --color-info-ink: #173ea6;
+    --color-warn-ink: #8a5a00;
+    --color-anel: #1e4fd0;
+  }
+  [data-tema="chao"] [data-surface="amarelo"] {
+    --color-anel: #12151a;
+  }
+  /* Anel de foco no piso: giz (16,6:1 no chão); nas placas claras, azul (no branco) e carvão (no amarelo). */
+  [data-tema="chao"] :focus-visible,
+  [data-tema="chao"] [data-surface] :focus-visible {
+    outline-color: var(--color-giz);
+  }
+  [data-tema="chao"] [data-surface="clara"] :focus-visible {
+    outline-color: var(--color-plate-blue);
+  }
+  [data-tema="chao"] [data-surface="amarelo"] :focus-visible {
+    outline-color: var(--color-carvao);
+  }
 }

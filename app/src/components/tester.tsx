@@ -116,7 +116,7 @@ export function ActingStrip() {
   const viewingId = user.id;
   const solo = user.id === SOLO_TESTER_ID;
   return (
-    <div className="no-print flex items-center justify-between gap-3 bg-plate-yellow px-safe py-1.5 text-iron">
+    <div data-surface="amarelo" className="no-print flex items-center justify-between gap-3 bg-plate-yellow px-safe py-1.5 text-carvao">
       <p className="min-w-0 truncate text-[0.8125rem] font-semibold">{solo ? "Modo aluno sem personal" : `Vendo como ${user.name.trim().split(/\s+/)[0]}`}</p>
       <button
         onClick={async () => {

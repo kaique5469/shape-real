@@ -35,7 +35,7 @@ const domId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, "-");
 
 /** Cartão de opção (48 px de altura). Largura e recuo ficam com quem usa (`cx` não resolve conflito de classes). */
 const CARTAO =
-  "flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ficha)] border py-2.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-plate-blue";
+  "flex min-h-12 cursor-pointer items-center gap-3 rounded-[var(--radius-ficha)] border py-2.5 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-anel";
 /** Opção de largura total, texto à esquerda. */
 const LINHA = "w-full px-3.5 text-left";
 /** Opção curta e centralizada (escala, lado). */

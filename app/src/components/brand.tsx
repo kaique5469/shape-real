@@ -31,7 +31,7 @@ export function Logo({ className, compact }: { className?: string; compact?: boo
           SHAPE<span className="text-brand">·</span>REAL
         </span>
       )}
-      {BETA && !compact ? <span className="col-head rounded-[4px] bg-warn-fill px-1.5 py-[3px] leading-none text-iron">beta</span> : null}
+      {BETA && !compact ? <span className="col-head rounded-[4px] bg-warn-fill px-1.5 py-[3px] leading-none text-carvao">beta</span> : null}
     </span>
   );
 }

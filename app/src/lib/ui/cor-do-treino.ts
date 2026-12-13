@@ -21,8 +21,11 @@ export interface CorDoTreino {
   molde: string;
   /** Tinta do texto sobre o fundo. */
   tinta: "white" | "iron";
-  /** `data-surface` do campo: decide a cor do anel de foco (globals.css). */
-  superficie: "dark" | "amarelo" | "light";
+  /**
+   * `data-surface` do campo: decide a cor do anel de foco e, no tema escuro, a tinta de dentro (globals.css). "clara" e não
+   * "light": "light" é o diálogo, que no piso escuro continua escuro.
+   */
+  superficie: "dark" | "amarelo" | "clara";
   /** Anilha clara (branca, cromada): precisa de contorno para não sumir no papel. */
   clara: boolean;
 }
@@ -32,8 +35,8 @@ export const CORES_DOS_TREINOS: readonly CorDoTreino[] = [
   { kg: 20, rotulo: "20", fundo: "var(--plate-blue)", hex: "#1e4fd0", molde: "#1a45b8", tinta: "white", superficie: "dark", clara: false },
   { kg: 15, rotulo: "15", fundo: "var(--plate-yellow)", hex: "#f3b905", molde: "#e2ab00", tinta: "iron", superficie: "amarelo", clara: false },
   { kg: 10, rotulo: "10", fundo: "var(--plate-green)", hex: "#12843f", molde: "#0e7136", tinta: "white", superficie: "dark", clara: false },
-  { kg: 5, rotulo: "5", fundo: "var(--plate-white)", hex: "#fbfbf9", molde: "#ebebe6", tinta: "iron", superficie: "light", clara: true },
-  { kg: 1.25, rotulo: "1,25", fundo: "var(--plate-chrome)", hex: "#a9afb6", molde: "#9ca2a9", tinta: "iron", superficie: "light", clara: true },
+  { kg: 5, rotulo: "5", fundo: "var(--plate-white)", hex: "#fbfbf9", molde: "#ebebe6", tinta: "iron", superficie: "clara", clara: true },
+  { kg: 1.25, rotulo: "1,25", fundo: "var(--plate-chrome)", hex: "#a9afb6", molde: "#9ca2a9", tinta: "iron", superficie: "clara", clara: true },
 ];
 
 /** Cor de quem não tem dia na ficha (treino livre, ficha antiga): o cromo da barra. */

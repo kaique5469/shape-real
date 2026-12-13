@@ -11,7 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#f1f2ee",
+    // Tela de abertura do app instalado no piso escuro (tema "Chão de academia", 13/12): o app abre escuro, sem clarão.
+    background_color: "#15171a",
     theme_color: "#12151a",
     lang: "pt-BR",
     categories: ["health", "fitness", "sports"],

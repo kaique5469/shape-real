@@ -158,13 +158,13 @@ export function RestoreBackupButton({ origin, className }: { origin: "entrar" | 
   return (
     <>
       {origin === "conta" ? (
-        <label className={cx("inline-flex h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-4 text-[0.9375rem] font-semibold text-iron hover:border-iron focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-plate-blue", className)}>
+        <label className={cx("inline-flex h-11 cursor-pointer items-center gap-2 rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-4 text-[0.9375rem] font-semibold text-iron hover:border-iron focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-anel", className)}>
           <Upload className="size-4" aria-hidden /> Restaurar cópia
           {input}
         </label>
       ) : (
         <div className={className}>
-          <label className="inline-flex min-h-11 cursor-pointer flex-wrap items-center gap-x-1.5 rounded-[var(--radius-ficha)] text-[0.9375rem] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-plate-blue">
+          <label className="inline-flex min-h-11 cursor-pointer flex-wrap items-center gap-x-1.5 rounded-[var(--radius-ficha)] text-[0.9375rem] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-anel">
             <span className="text-steel">Já usava o Shape Real?</span>
             <span className="font-semibold text-plate-blue-ink underline underline-offset-2">Restaurar cópia</span>
             {input}

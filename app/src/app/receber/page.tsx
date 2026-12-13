@@ -767,7 +767,7 @@ function ReceberTreinos({
     </Beco>
   ) : done && result ? (
     <div className="space-y-5">
-      <div className="grid size-12 place-items-center rounded-full bg-done text-white">
+      <div className="grid size-12 place-items-center rounded-full bg-done text-paper">
         <Check className="size-6" aria-hidden />
       </div>
       <h1 className="plate-type text-[2rem] leading-[1.05]">{result.title}</h1>

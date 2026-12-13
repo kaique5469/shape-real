@@ -292,7 +292,7 @@ export function StudentForm({
           {modos.map((m) => (
             <label key={m} className="block">
               <input type="radio" name={radioName} value={m} checked={modo === m} onChange={() => setModoTocado(m)} className="peer sr-only" />
-              <span className="flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-3 py-2 text-center text-[0.9375rem] font-semibold text-iron transition-colors hover:border-iron peer-checked:border-iron peer-checked:bg-iron peer-checked:text-chalk peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-plate-blue">
+              <span className="flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--radius-ficha)] border border-rule-strong bg-paper px-3 py-2 text-center text-[0.9375rem] font-semibold text-iron transition-colors hover:border-iron peer-checked:border-iron peer-checked:bg-iron peer-checked:text-chalk peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-anel">
                 {MODO_ROTULO[m]}
               </span>
             </label>

@@ -1101,7 +1101,7 @@ function Sessao() {
             </div>
           </div>
         ) : phase.phase === "ended" ? (
-          <div className="bg-warn-fill text-iron">
+          <div data-surface="amarelo" className="bg-warn-fill text-carvao">
             <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-2.5">
               <p className="min-w-0 flex-1 leading-tight">
                 <span className="block font-bold">{late ? restEndedAgoText(phase.overSec) : "Descanso acabou"}</span>
@@ -1520,7 +1520,7 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
                       className={cx(
                         "relative grid h-12 place-items-center rounded-[6px] border-2 transition-colors",
                         // No mouse, o hover só tinge o fundo: escurecer a borda faria a pendente parecer preenchida.
-                        state === "concluida" ? "animate-stamp border-done bg-done text-white" : state === "preenchida" ? "border-iron bg-paper hover:bg-chalk" : "border-field bg-paper hover:bg-chalk",
+                        state === "concluida" ? "animate-stamp border-done bg-done text-paper" : state === "preenchida" ? "border-iron bg-paper hover:bg-chalk" : "border-field bg-paper hover:bg-chalk",
                       )}
                     >
                       {s.done ? <Check className="size-5" aria-hidden /> : null}
