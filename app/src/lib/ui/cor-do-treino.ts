@@ -28,15 +28,17 @@ export interface CorDoTreino {
   superficie: "dark" | "amarelo" | "clara";
   /** Anilha clara (branca, cromada): precisa de contorno para não sumir no papel. */
   clara: boolean;
+  /** Aro e sombra da anilha desenhada de frente (Chão de academia): a borracha da borda, bem mais escura que a face. */
+  aro: string;
 }
 
 export const CORES_DOS_TREINOS: readonly CorDoTreino[] = [
-  { kg: 25, rotulo: "25", fundo: "var(--plate-red)", hex: "#d3241c", molde: "#bd1f18", tinta: "white", superficie: "dark", clara: false },
-  { kg: 20, rotulo: "20", fundo: "var(--plate-blue)", hex: "#1e4fd0", molde: "#1a45b8", tinta: "white", superficie: "dark", clara: false },
-  { kg: 15, rotulo: "15", fundo: "var(--plate-yellow)", hex: "#f3b905", molde: "#e2ab00", tinta: "iron", superficie: "amarelo", clara: false },
-  { kg: 10, rotulo: "10", fundo: "var(--plate-green)", hex: "#12843f", molde: "#0e7136", tinta: "white", superficie: "dark", clara: false },
-  { kg: 5, rotulo: "5", fundo: "var(--plate-white)", hex: "#fbfbf9", molde: "#ebebe6", tinta: "iron", superficie: "clara", clara: true },
-  { kg: 1.25, rotulo: "1,25", fundo: "var(--plate-chrome)", hex: "#a9afb6", molde: "#9ca2a9", tinta: "iron", superficie: "clara", clara: true },
+  { kg: 25, rotulo: "25", fundo: "var(--plate-red)", hex: "#d3241c", molde: "#bd1f18", tinta: "white", superficie: "dark", clara: false, aro: "#7d140f" },
+  { kg: 20, rotulo: "20", fundo: "var(--plate-blue)", hex: "#1e4fd0", molde: "#1a45b8", tinta: "white", superficie: "dark", clara: false, aro: "#0d2a7d" },
+  { kg: 15, rotulo: "15", fundo: "var(--plate-yellow)", hex: "#f3b905", molde: "#e2ab00", tinta: "iron", superficie: "amarelo", clara: false, aro: "#9a6f00" },
+  { kg: 10, rotulo: "10", fundo: "var(--plate-green)", hex: "#12843f", molde: "#0e7136", tinta: "white", superficie: "dark", clara: false, aro: "#084420" },
+  { kg: 5, rotulo: "5", fundo: "var(--plate-white)", hex: "#fbfbf9", molde: "#ebebe6", tinta: "iron", superficie: "clara", clara: true, aro: "#9a9d98" },
+  { kg: 1.25, rotulo: "1,25", fundo: "var(--plate-chrome)", hex: "#a9afb6", molde: "#9ca2a9", tinta: "iron", superficie: "clara", clara: true, aro: "#5d636a" },
 ];
 
 /** Cor de quem não tem dia na ficha (treino livre, ficha antiga): o cromo da barra. */

@@ -46,6 +46,19 @@
 }
 
 /*
+ * LED de box (redesenho "Chão de academia", 13/12): DSEG7 Classic Bold (keshikan, OFL 1.1, public/fonts/DSEG-LICENSE.txt),
+ * 5,1 KB. Só nos relógios (componente Led). Arquivo com versão no nome (-v1): o service worker guarda as fontes citadas
+ * aqui. Sem preload; enquanto não chega, a reserva monoespaçada mantém a largura.
+ */
+@font-face {
+  font-family: "LED";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/dseg7-bold-v1.woff2") format("woff2");
+}
+
+/*
  * Shape Real — sistema visual
  * Mundo: a ficha de treino de papel das academias brasileiras (grade, colunas
  * séries × reps × carga, carga antiga riscada a lápis) + o código de cores das
@@ -304,6 +317,23 @@ a {
   .hero-areas {
     grid-template-areas: "h1 fig" "p fig" "ctas ctl" "solo ctl";
   }
+}
+/* Relógio de 7 segmentos (components/pecas/led.tsx): os segmentos apagados ao fundo, a 10%. */
+.led {
+  position: relative;
+  display: inline-block;
+  font-family: "LED", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.led-apagado {
+  position: absolute;
+  inset: 0;
+  opacity: 0.1;
+  pointer-events: none;
 }
 /* Trilho cromado entre seções claras da página inicial: 4 px de cromo sobre 1 px de aço. */
 .trilho {

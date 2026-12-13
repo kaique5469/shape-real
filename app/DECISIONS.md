@@ -2800,3 +2800,30 @@ fases seguintes.
 - **Contraste medido em teste** (tokens.test.ts, bloco "tema Chão de academia"): 23 pares de texto ≥ 4,5:1 e 10 de
   não-texto ≥ 3:1 no piso; os blocos que devolvem o papel repetem exatamente os valores do @theme.
 - Tela de abertura do app instalado (manifest) passou a #15171a, para não piscar claro.
+
+## 2026-12-13 · Redesenho "Chão de academia", fase R1b: as peças (anilha, corpo, LED)
+
+Peças da direção aprovada, ainda sem uso nas telas (entram a partir da R2, pela sessão).
+
+- **Anilha** (`components/pecas/anilha.tsx`): SVG desenhado (aro de borracha, face na cor do treino, cubo de aço, letra
+  e peso em relevo). Sem foto e sem arquivo externo: pesa menos que uma imagem e troca de cor por prop. Decorativa
+  (`aria-hidden`): letra e peso vão sempre escritos fora dela. `cor-do-treino.ts` ganhou `aro`, o tom escuro da borda
+  de cada anilha.
+- **Corpo** (`components/pecas/corpo.tsx` + `public/corpo/{fem,mas}-v1.svg`): desenho do react-muscle-highlighter 1.2.0
+  (MIT; licença inteira no comentário do arquivo), convertido para um sprite com `<symbol>` frente/costas. Arquivo
+  externo referenciado por `<use>`, e não SVG inline, porque o desenho tem ~44 KB (16 KB comprimido): inline entraria
+  no HTML de toda tela que o mostra; externo é baixado uma vez e o service worker guarda (cache-first de .svg). Cada
+  parte pinta por variável CSS (`--m-<parte>`), que atravessa o `<use>`. O nome leva versão (`-v1`) porque o service
+  worker guarda pelo endereço: desenho novo = nome novo.
+  - Mapa grupo do app → partes do desenho em `lib/ui/corpo.ts`, com teste: todo exercício da biblioteca que não é
+    cardio acende alguma parte; o principal vence o secundário (secundário em meio tom); a vista (frente ou costas) é
+    escolhida por voto dos exercícios do treino.
+  - Dois defeitos achados na prova visual e travados em teste: (1) `--` dentro de comentário XML invalida o arquivo e
+    o navegador descarta tudo sem erro no console; (2) várias partes juntam trechos que começavam com `m` relativo, e
+    num `<path>` só o segundo trecho passa a contar do fim do primeiro (o desenho feminino saiu deslocado). O gerador
+    agora lê cada comando do path (arcos e números colados inclusive) e abre cada trecho com `M` absoluto; a
+    comparação pixel a pixel com o original deu no máximo 18 px de serrilhado de borda por parte.
+- **LED** (`components/pecas/led.tsx`): relógio de 7 segmentos com a fonte DSEG7 Classic Bold (OFL, 5 KB,
+  `public/fonts`, licença junto). Só para tempo (relógio da sessão e descanso), nunca para carga, que fica na fonte de
+  números do app. Os segmentos apagados ("8:88") ficam num span `aria-hidden`; em `::before` entrariam no nome lido
+  pelo leitor de tela.
