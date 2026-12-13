@@ -2863,6 +2863,15 @@ não desfazem uma decisão medida. Função, textos, eventos e privacidade não 
   com aluno antes), a coluna "última vez" por série (aperta a 320 px), a folha de ± ao tocar no peso, a semana com as
   anilhas no fim e o botão verde do WhatsApp (o botão abre a escolha do envio, não o WhatsApp direto).
 
+**No ar (13/12): 572a7c1 (R1a + R1b + R2), dpl_7RtToWmBFMGmn2RLdUBFenUtuGyi.** Antes, contra o build de produção local:
+roteiros antigos 433 conferências sem regressão. Ao vivo, com a guarda que aborta o envio ao analytics: r4-ds 238/239,
+caronas 102/102, leitor de tela 18/18, tester 10/10, tester2 7/7, beta 9/9, restaurar dois contextos 15/15, leitor telas
+novas 34/34. A única falha, nas duas pontas, é o cenário "compat", que abre links numa cópia da versão antiga (148293e)
+na porta 3570 e não foi montada nesta rodada; as duas conferências dele que rodam contra a versão nova passaram. (A
+primeira passada ao vivo do r4-ds marcou 3 falhas por falta de `APP_BUILD=572a7c1` no disparo: os eventos levavam o sha
+certo; repetida com a variável, só a "compat".) Tela do treino conferida ao vivo a 390 px: LED com a fonte, corpo,
+barra montada, descanso no campo azul e fim com o carimbo, sem erro de página.
+
 ## 2026-12-13 · Redesenho "Chão de academia", fase R3: o Hoje
 
 O campo do dia do Hoje com as peças da R1b, seguindo a maquete al-t01. Função, textos de aviso, eventos e privacidade
