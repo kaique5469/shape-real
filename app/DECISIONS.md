@@ -2912,3 +2912,15 @@ maquete al-t06. As outras abas não mudaram.
 - **Por que primeira:** é a tela que mostra o treino feito como recompensa (o aluno) e a cobertura muscular da semana
   num relance (o personal), e usa a peça do corpo que a R1b preparou. Cargas, medidas, fotos, volume e resumo continuam
   a um toque. A ficha ativa entra na leitura só para dar a cor de cada dia; sem ela, a cor vem da letra do treino.
+
+## 2026-12-13 · Redesenho "Chão de academia", fase R3 (cont.): o /abrir mostra os dias como anilhas
+
+- **O que muda:** no link que o aluno recebe, a linha da ficha deixa de ser "3 treinos: A, B, C" e passa a mostrar as
+  plaquinhas coloridas de cada dia (as mesmas cores do Hoje e da sessão), seguidas de "3 treinos". As letras continuam
+  em texto para o leitor de tela; as plaquinhas são decorativas. O esqueleto reserva a altura nova (sem salto de layout).
+- **O que fica de fora, e por quê:** a maquete tinha cartões de dia com o corpo aceso. Eles empurram o "Salvar no meu
+  celular" para baixo da dobra a 360×667, e esse botão é a única conversão da tela (M-B). Medido no build de
+  desenvolvimento: base do "Salvar" a 629 de 667 (antes 611); a 390×844, 596. A 320×568 o botão já ficava abaixo da
+  dobra antes desta mudança (651 → 669); o grupo é pequeno e fica anotado, sem mexer agora.
+- **Sem custo de pacote:** as cores vêm de `cor-do-treino.ts`; o /abrir continua sem `progression.ts` e sem a base de
+  exercícios (teste de grafo).
