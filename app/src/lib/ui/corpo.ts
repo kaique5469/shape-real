@@ -148,3 +148,24 @@ export function rotuloDoCorpo(letra: string, exercicios: readonly { group: Muscl
   const lista = grupos.length === 1 ? grupos[0]! : `${grupos.slice(0, -1).join(", ")} e ${grupos[grupos.length - 1]}`;
   return `Músculos do treino ${letra}: ${lista}`;
 }
+
+/**
+ * Corpo da semana (Evolução, aba Semana): cada parte acende na cor do treino que a trabalhou. Principal vence
+ * secundário; entre dois do mesmo tipo, vale o treino mais recente (a lista vem na ordem em que foram feitos).
+ * Secundários em meio tom sobre a pele, como no corpo do exercício. Serve às duas vistas (as variáveis são as mesmas).
+ */
+export function corpoDaSemana(
+  treinos: readonly { cor: string; exercicios: readonly { group: MuscleGroup; secondary?: readonly MuscleGroup[] }[] }[],
+  pele: string = PELE_NO_PISO,
+): Record<string, string> {
+  const melhor = new Map<ParteDoCorpo, { cor: string; i: Intensidade }>();
+  for (const t of treinos) {
+    for (const [parte, i] of partesAcesas(t.exercicios)) {
+      const atual = melhor.get(parte);
+      if (!atual || i === "principal" || atual.i === "secundario") melhor.set(parte, { cor: t.cor, i });
+    }
+  }
+  const out: Record<string, string> = {};
+  for (const [parte, { cor, i }] of melhor) out[`--m-${parte}`] = i === "principal" ? cor : misturar(cor, pele, 0.45);
+  return out;
+}

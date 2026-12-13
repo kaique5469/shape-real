@@ -7,6 +7,7 @@ import type { MuscleGroup } from "@/lib/domain/types";
 import {
   CAIXA_DO_CORPO,
   coresDoCorpo,
+  corpoDaSemana,
   corpoNoCampo,
   misturar,
   PARTES_DA_VISTA,
@@ -109,6 +110,23 @@ describe("corpo do treino", () => {
     expect(rotuloDoCorpo("A", [ex("biceps")])).toBe("Músculos do treino A: bíceps");
     expect(rotuloDoCorpo("C", [ex("cardio")])).toBeNull();
     expect(rotuloDoCorpo("C", [])).toBeNull();
+  });
+
+  it("corpo da semana: cada parte na cor do treino que a trabalhou; principal vence secundário; empate, o mais recente", () => {
+    const A = { cor: "#d3241c", exercicios: [{ group: "peito" as const, secondary: ["triceps" as const, "ombros" as const] }] };
+    const B = { cor: "#1e4fd0", exercicios: [{ group: "costas" as const, secondary: ["biceps" as const] }, { group: "triceps" as const }] };
+    const c = corpoDaSemana([A, B], "#000000");
+    expect(c["--m-chest"]).toBe("#d3241c");
+    expect(c["--m-deltoids"]).toBe(misturar("#d3241c", "#000000", 0.45));
+    // Tríceps: secundário no A, principal no B → azul cheio.
+    expect(c["--m-triceps"]).toBe("#1e4fd0");
+    expect(c["--m-upper-back"]).toBe("#1e4fd0");
+    // Principal depois não perde para secundário que vem depois.
+    const c2 = corpoDaSemana([B, A], "#000000");
+    expect(c2["--m-triceps"]).toBe("#1e4fd0");
+    // Dois principais: o mais recente.
+    expect(corpoDaSemana([A, { cor: "#12843f", exercicios: [{ group: "peito" }] }], "#000000")["--m-chest"]).toBe("#12843f");
+    expect(corpoDaSemana([])).toEqual({});
   });
 
   it("o arquivo do desenho leva a licença MIT de origem", () => {

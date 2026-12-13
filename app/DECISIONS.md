@@ -2887,3 +2887,19 @@ não mudaram; a ordem dos cartões (RM-06) também não.
   altas e a barra da semana fica centralizada.
 - **Fora desta fase:** o cartão "registrado hoje" e o estado sem ficha seguem como na R1a; o recado do personal no
   topo (maquete) muda a ordem decidida na rodada 4 e fica para uma conversa com o dono.
+
+## 2026-12-13 · Redesenho "Chão de academia", fase R3 (cont.): a Evolução abre na Semana
+
+Nova aba **Semana**, a primeira da Evolução (para o aluno e na Evolução do aluno no painel do personal), seguindo a
+maquete al-t06. As outras abas não mudaram.
+
+- **O corpo da semana**, de frente e de costas: cada músculo na cor do treino que o trabalhou de segunda a domingo
+  (`corpoDaSemana`: principal vence secundário; entre dois iguais, vale o treino mais recente; secundários em meio
+  tom). A figura é decorativa; o resumo em texto ("Músculos do treino A: peito, ombros e tríceps; …") vai como legenda
+  para o leitor de tela. Só exercícios com série feita contam; exercício fora da biblioteca não acende.
+- **A lista da semana:** cada treino com a anilha dele, o nome do dia, quando, os minutos (mesmo texto do Histórico) e
+  os recordes, e as séries feitas em número grande. Dias da ficha ativa ainda sem registro na semana aparecem com a
+  anilha vazia e "Sem registro nesta semana", sem cor e sem cobrança.
+- **Por que primeira:** é a tela que mostra o treino feito como recompensa (o aluno) e a cobertura muscular da semana
+  num relance (o personal), e usa a peça do corpo que a R1b preparou. Cargas, medidas, fotos, volume e resumo continuam
+  a um toque. A ficha ativa entra na leitura só para dar a cor de cada dia; sem ela, a cor vem da letra do treino.

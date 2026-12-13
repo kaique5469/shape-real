@@ -5,23 +5,28 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Camera, Trash2 } from "lucide-react";
 import { BarChart, HBars, LineChart } from "@/components/charts";
 import { RecordMark } from "@/components/record-mark";
+import { Anilha } from "@/components/pecas/anilha";
+import { Corpo } from "@/components/pecas/corpo";
 import { Alert, Button, Dialog, Empty, Field, Input, Panel, Segmented, Select, Skeleton, cx } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { fmtDate, fmtNum, useLoad } from "@/lib/hooks";
-import { GROUP_LABEL } from "@/lib/domain/exercises";
+import { GROUP_LABEL, getExercise } from "@/lib/domain/exercises";
+import { corDaSessao } from "@/lib/ui/cor-do-treino";
+import { corpoDaSemana, rotuloDoCorpo, sexoDoCorpo } from "@/lib/ui/corpo";
+import { duracaoDoTreino, duracaoTexto } from "@/lib/domain/session-time";
 import { comparisonDates, comparisonLabels, deltaLine, exerciseProgress, progressExercises, strengthIndicator, E1RM_MAX_REPS, type ExerciseChart, type ExerciseProgress, type NoChartReason, type SessionMark } from "@/lib/domain/evolution";
 import { firstName, fmtDayMonth } from "@/lib/domain/format";
-import { fmtMark, setsPerGroup, weeklyVolume } from "@/lib/domain/progression";
+import { fmtMark, setsPerGroup, weekStart, weeklyVolume } from "@/lib/domain/progression";
 import { TEXTO_VOLUME } from "@/lib/domain/volume";
 import { todayISO, uid } from "@/lib/domain/ids";
 import { PLANS } from "@/lib/domain/plans";
 import { consentConfirmed, consentFromCheckbox } from "@/lib/domain/transfer";
 import { track } from "@/lib/analytics";
-import type { BodyMetric, MuscleGroup, PhotoPose, Profile, ProgressPhoto, Session } from "@/lib/domain/types";
+import type { BodyMetric, MuscleGroup, PhotoPose, Profile, Program, ProgressPhoto, Session } from "@/lib/domain/types";
 import { compressImage } from "./photo-tools";
 import { ReportView } from "./report-view";
 
-type Tab = "cargas" | "corpo" | "fotos" | "volume" | "resumo";
+type Tab = "semana" | "cargas" | "corpo" | "fotos" | "volume" | "resumo";
 
 /**
  * Evolução de cargas, medidas, fotos e volume.
@@ -47,10 +52,12 @@ export function EvolutionView({
   onStudentChange?: (p: Profile) => void;
 }) {
   const { repo } = useApp();
-  const [tab, setTab] = useState<Tab>("cargas");
+  // R3 do "Chão de academia": a aba Semana abre primeiro (o corpo da semana na cor de cada treino).
+  const [tab, setTab] = useState<Tab>("semana");
   const { data, loading, error, reload } = useLoad(async () => {
-    const [sessions, metrics] = await Promise.all([repo.listSessions(userId), repo.listMetrics(userId)]);
-    return { sessions, metrics };
+    // A ficha ativa só dá a cor de cada dia (e os dias ainda sem registro); sem ela, a cor vem da letra do treino.
+    const [sessions, metrics, programs] = await Promise.all([repo.listSessions(userId), repo.listMetrics(userId), repo.listPrograms(userId).catch(() => [] as Program[])]);
+    return { sessions, metrics, program: programs.find((p) => p.active) ?? null };
   }, [userId, repo]);
 
   return (
@@ -68,6 +75,7 @@ export function EvolutionView({
         className="sm:w-max"
         abas
         options={[
+          { value: "semana", label: "Semana" },
           { value: "cargas", label: "Cargas" },
           { value: "corpo", label: "Peso e medidas" },
           { value: "fotos", label: "Fotos" },
@@ -78,6 +86,7 @@ export function EvolutionView({
       </div>
       {loading && !data ? <Skeleton className="h-80" /> : error ? <Alert tone="error">{error}</Alert> : data ? (
         <>
+          {tab === "semana" && <Semana sessions={data.sessions} program={data.program} byCoach={byCoach} perfil={student ?? subject ?? null} />}
           {tab === "cargas" && <Loads sessions={data.sessions} byCoach={byCoach} student={student} />}
           {tab === "corpo" && <Body userId={userId} metrics={data.metrics} editable={editable} byCoach={byCoach} student={student} onStudentChange={onStudentChange} onChange={reload} />}
           {tab === "fotos" && <Photos userId={userId} editable={editable} byCoach={byCoach} student={student} onStudentChange={onStudentChange} />}
@@ -86,6 +95,133 @@ export function EvolutionView({
         </>
       ) : null}
     </div>
+  );
+}
+
+/** "hoje" ou "seg., 07/12", no fuso do aparelho. */
+function diaDoTreino(iso: string, agora: Date): string {
+  const d = new Date(iso);
+  if (d.toDateString() === agora.toDateString()) return "hoje";
+  const wd = d.toLocaleDateString("pt-BR", { weekday: "short" });
+  return `${wd} ${d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}`;
+}
+
+/**
+ * Aba Semana (R3 do "Chão de academia", maquete al-t06): de segunda a domingo, o corpo de frente e de costas com cada
+ * músculo na cor do treino que o trabalhou, e a lista dos treinos da semana com a anilha de cada um. Dias da ficha sem
+ * registro na semana aparecem com a anilha vazia, sem cobrança. A figura é decorativa: o resumo em texto vai junto.
+ */
+function Semana({ sessions, program, byCoach, perfil }: { sessions: Session[]; program: Program | null; byCoach: boolean; perfil: Profile | null }) {
+  const agora = new Date();
+  const inicio = weekStart(agora.toISOString());
+  const treinos = sessions
+    .filter((s) => weekStart(s.startedAt) === inicio)
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+    .map((s) => {
+      const feitos = s.exercises.filter((e) => e.sets.some((x) => x.done));
+      const exercicios = feitos.map((e) => getExercise(e.exerciseId)).filter((e) => e !== undefined);
+      const letra = s.dayKey ? s.dayKey.slice(0, 2) : "L";
+      return {
+        s,
+        cor: corDaSessao(s, program),
+        letra,
+        exercicios,
+        series: feitos.reduce((n, e) => n + e.sets.filter((x) => x.done).length, 0),
+        rotulo: rotuloDoCorpo(s.dayKey ? `${s.dayKey}` : "livre", exercicios),
+      };
+    });
+  const cores = corpoDaSemana(treinos.map((t) => ({ cor: t.cor.hex, exercicios: t.exercicios })));
+  const feitosDaFicha = new Set(treinos.filter((t) => program && t.s.programId === program.id).map((t) => t.s.dayKey));
+  const pendentes = program ? program.days.filter((d) => d.exercises.length && !feitosDaFicha.has(d.key)) : [];
+  const fim = new Date(inicio + "T12:00:00");
+  fim.setDate(fim.getDate() + 6);
+  const periodo = `${fmtDayMonth(inicio)} a ${fmtDayMonth(fim.toISOString().slice(0, 10))}`;
+  const resumo = treinos.length
+    ? treinos.map((t) => t.rotulo).filter(Boolean).join("; ") || "Treinos sem músculo da biblioteca nesta semana."
+    : "Nenhum músculo aceso: ainda não há treino nesta semana.";
+  const sexo = sexoDoCorpo(perfil?.sex);
+  return (
+    <section aria-labelledby="semana-titulo" className="space-y-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="semana-titulo" className="plate-type text-[1.375rem] leading-none">
+          Semana de {periodo}
+        </h2>
+        <p className="num text-sm font-semibold text-steel">
+          {treinos.length} {treinos.length === 1 ? "treino" : "treinos"} · {treinos.reduce((n, t) => n + t.series, 0)} séries
+        </p>
+      </div>
+      <figure className="rounded-[10px] folha px-3 pb-3 pt-5">
+        <div className="grid grid-cols-2 gap-2">
+          {(["frente", "costas"] as const).map((lado) => (
+            <div key={lado} className="text-center">
+              <Corpo sexo={sexo} lado={lado} cores={cores} className="mx-auto h-64 w-auto sm:h-80" />
+              <p aria-hidden className="mt-2 text-[0.6875rem] font-bold uppercase tracking-[0.14em] text-steel">
+                {lado === "frente" ? "Frente" : "Costas"}
+              </p>
+            </div>
+          ))}
+        </div>
+        <figcaption className="sr-only">{resumo}</figcaption>
+      </figure>
+      {treinos.length || pendentes.length ? (
+        <ul className="ruled rounded-[10px] folha px-4">
+          {treinos.map((t) => {
+            const dur = duracaoTexto(duracaoDoTreino(t.s));
+            const prs = t.s.prs?.length ?? 0;
+            return (
+              <li key={t.s.id} className="flex items-center gap-3 py-3">
+                <Anilha cor={t.cor} letra={t.letra} comPeso={false} className="size-12" />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[1rem] font-bold leading-snug">
+                    {t.s.dayKey ? (
+                      <>
+                        <span className="sr-only">Treino {t.s.dayKey}: </span>
+                        {t.s.dayTitle || `Treino ${t.s.dayKey}`}
+                      </>
+                    ) : (
+                      "Treino livre"
+                    )}
+                  </p>
+                  <p className="num text-sm text-steel">
+                    {diaDoTreino(t.s.startedAt, agora)}
+                    {dur ? ` · ${dur}` : ""}
+                    {prs ? ` · ${prs} ${prs === 1 ? "recorde" : "recordes"}` : ""}
+                  </p>
+                </div>
+                <p className="shrink-0 text-right">
+                  <span className="num plate-type block text-[1.75rem] leading-none">{t.series}</span>
+                  <span className="text-[0.6875rem] font-bold uppercase tracking-[0.1em] text-steel">{t.series === 1 ? "série" : "séries"}</span>
+                </p>
+              </li>
+            );
+          })}
+          {pendentes.map((d) => (
+            <li key={`p-${d.key}`} className="flex items-center gap-3 py-3">
+              <span aria-hidden className="plate-type grid size-12 shrink-0 place-items-center rounded-full border-2 border-rule-strong text-[1.375rem] text-steel">
+                {d.key.slice(0, 2)}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-[1rem] font-bold leading-snug">
+                  <span className="sr-only">Treino {d.key}: </span>
+                  {d.title || `Treino ${d.key}`}
+                </p>
+                <p className="text-sm text-steel">Sem registro nesta semana</p>
+              </div>
+              <span aria-hidden className="plate-type shrink-0 text-[1.75rem] leading-none text-steel">
+                —
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {!treinos.length ? (
+        <p className="text-sm text-steel">
+          {byCoach
+            ? "O aluno ainda não registrou treino nesta semana. Quando registrar, os músculos acendem aqui na cor de cada treino."
+            : "Quando você registrar o primeiro treino da semana, os músculos acendem aqui na cor de cada treino."}
+        </p>
+      ) : null}
+    </section>
   );
 }
 
