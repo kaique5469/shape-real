@@ -15,7 +15,11 @@ import { TargetsList } from "@/components/views/diet-read";
 import { estimateDayMinutes } from "@/lib/domain/duracao";
 import { Alert, Button, Empty, LinkButton, Panel, Skeleton, cx } from "@/components/ui";
 import { BarraDaSemana, CampoDoTreino, LetraDoTreino, SeletorDeDia } from "@/components/treino-visual";
+import { Anilha } from "@/components/pecas/anilha";
+import { Corpo } from "@/components/pecas/corpo";
 import { corDaSessao, corDoDia, type CorDoTreino } from "@/lib/ui/cor-do-treino";
+import { corpoNoCampo, partesAcesas, rotuloDoCorpo, sexoDoCorpo, vistaDoTreino } from "@/lib/ui/corpo";
+import { getExercise } from "@/lib/domain/exercises";
 import { track } from "@/lib/analytics";
 import { useApp } from "@/lib/app-context";
 import {
@@ -144,6 +148,17 @@ function Hoje() {
   const fromCoach = program && program.createdBy !== user!.id ? (coachName ? `ficha de ${coachName}` : "ficha do seu personal") : null;
   const validity = program ? programValidity(program.createdAt, program.durationWeeks) : null;
   const corDia = program && day ? corDoDia(program.days, day.key) : null;
+  // R3 do "Chão de academia": o corpo do dia, com os músculos do treino acesos na tinta do campo (exercícios da
+  // biblioteca; os criados pela pessoa sem grupo conhecido ficam de fora). Sem músculo que acenda (só cardio, dia
+  // vazio): sem figura, e a letra moldada volta ao fundo do campo.
+  const exerciciosDoDia = day ? day.exercises.map((e) => getExercise(e.exerciseId)).filter((e) => e !== undefined) : [];
+  const acesasDoDia = partesAcesas(exerciciosDoDia);
+  const rotuloCorpo = day ? rotuloDoCorpo(day.key, exerciciosDoDia) : null;
+  const corpoDia =
+    corDia && day && acesasDoDia.size && rotuloCorpo
+      ? { lado: vistaDoTreino(exerciciosDoDia), ...corpoNoCampo(acesasDoDia, corDia), rotulo: rotuloCorpo }
+      : null;
+  const veuDoCampo = corDia?.tinta === "white" ? "bg-black/20" : "bg-black/[0.07]";
   const vIcon = validityIcon(validity);
   const VIcon = vIcon === "CalendarX" ? CalendarX : vIcon === "CalendarClock" ? CalendarClock : null;
   // Meta da semana: a mesma conta de /alunos (segunda a domingo ÷ dias da ficha ativa ou do perfil).
@@ -218,11 +233,15 @@ function Hoje() {
   return (
     <div className="space-y-6">
       {/* Sem sobretítulo: o título primeiro, a data embaixo (revisão final de 11/12). */}
-      <header>
-        <h1 className="plate-type text-[2.5rem] leading-[0.98] text-balance sm:text-[3.25rem]">
+      {/* R3: saudação numa linha só, com a data ao lado: o topo é do campo do treino (o "Começar treino" continua acima
+          da dobra nos celulares baixos, RM-06). */}
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <h1 className="plate-type text-[1.875rem] leading-none text-balance sm:text-[2.75rem]">
           {hello}, {first}.
         </h1>
-        <p className="mt-1.5 text-sm font-semibold text-steel first-letter:uppercase">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</p>
+        <p className="text-sm font-semibold text-steel first-letter:uppercase">
+          {new Date().toLocaleDateString("pt-BR", { weekday: "long" })}, {new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}
+        </p>
       </header>
 
       {/* Computador (fase 2, 11/12): duas colunas. À esquerda, o treino e logo embaixo a semana (a barra que recebe a anilha
@@ -303,41 +322,83 @@ function Hoje() {
       {hojeReg && program && day ? null : program && day ? (
         <CampoDoTreino
           cor={corDia!}
-          molde={day.key.slice(0, 3)}
+          molde={corpoDia ? undefined : day.key.slice(0, 3)}
           ref={backInCard ? proximoRef : undefined}
           tabIndex={backInCard ? -1 : undefined}
           aria-labelledby="proximo"
           className="-mx-4 space-y-4 px-4 pb-5 pt-4 sm:mx-0 sm:rounded-[10px] sm:px-5"
         >
-          {/* Sem sobretítulo: o seletor de dia abre o campo e o título é o próprio treino ("Treino B — Costas…", o mesmo
-              da tela da sessão). "Próximo treino" fica para o leitor de tela, dentro do título. */}
-          {program.days.length > 1 ? <SeletorDeDia dias={program.days} valor={day.key} onChange={setChosen} tinta={corDia!} /> : null}
-          <div className="min-w-0">
-            <h2 id="proximo" className="plate-type text-[2.25rem] leading-[0.98] text-balance break-words sm:text-[2.5rem]">
-              <span className="sr-only">Próximo treino: </span>
-              Treino {day.key}
-              {day.title ? <span className="opacity-90"> — {day.title}</span> : null}
-            </h2>
-            <p className="mt-2 text-[0.9375rem] font-medium opacity-90">
-              {program.name}
-              {fromCoach ? ` · ${fromCoach}` : ""}
-              {day.exercises.length ? (
-                <span className="num">
-                  {" · "}
-                  {day.exercises.length} {day.exercises.length === 1 ? "exercício" : "exercícios"} · cerca de {estimateDayMinutes(day)} min
-                </span>
+          {/* R3 do "Chão de academia" (13/12, maquete al-t01): a anilha do dia, o nome do treino grande e, à direita, o
+              corpo com os músculos do treino acesos na tinta do campo. O título continua "Próximo treino: Treino B — Costas…"
+              para o leitor de tela (o mesmo da sessão). O seletor de dia desce para logo depois do botão: o próximo treino
+              da ficha vem primeiro e trocar de dia continua a um toque. */}
+          {/* O corpo ocupa a coluna da direita na altura do texto (posição absoluta): nunca empurra o botão para baixo nos
+              celulares baixos; nos altos (700 px ou mais de tela), a figura ganha altura mínima. */}
+          <div className={cx("grid gap-x-1", corpoDia && "grid-cols-[minmax(0,1fr)_5.5rem] min-[360px]:grid-cols-[minmax(0,1fr)_6.5rem] sm:grid-cols-[minmax(0,1fr)_8.5rem] [@media(min-height:700px)]:min-h-[13.5rem]")}>
+            <div className="min-w-0">
+              {/* A anilha ao lado da letra e da ficha; o nome do treino, grande, logo embaixo. */}
+              <div className="flex items-center gap-3">
+                <Anilha cor={corDia!} letra={day.key} className="size-16 drop-shadow-[0_6px_10px_rgb(0_0_0/0.3)] sm:size-20 [@media(min-height:700px)]:size-20" />
+                <div className="min-w-0">
+                  <h2 id="proximo" className="text-balance">
+                    <span className="sr-only">Próximo treino: </span>
+                    <span className={day.title ? "block text-[0.9375rem] font-extrabold uppercase tracking-[0.08em]" : "plate-type block text-[2.5rem] leading-[0.95] sm:text-[2.75rem]"}>
+                      Treino {day.key}
+                    </span>
+                    {day.title ? (
+                      <>
+                        <span className="sr-only"> — </span>
+                        <span className="sr-only">{day.title}</span>
+                      </>
+                    ) : null}
+                  </h2>
+                  <p className="text-sm font-semibold leading-snug opacity-90">
+                    {program.name}
+                    {fromCoach ? <span className="block">{fromCoach}</span> : null}
+                  </p>
+                </div>
+              </div>
+              {/* O nome do treino em tamanho de placa; o mesmo texto já está no título acima, para o leitor de tela. */}
+              {day.title ? (
+                <p aria-hidden className="plate-type mt-2.5 text-[2rem] leading-[0.95] text-balance [overflow-wrap:anywhere] min-[360px]:text-[2.25rem] sm:text-[2.75rem] min-[360px]:[@media(min-height:700px)]:text-[2.625rem]">
+                  {day.title}
+                </p>
               ) : null}
-              {validity && validity.state !== "ok" ? (
-                <>
-                  {" · "}
-                  {/* Sobre o campo, o ícone vai na tinta do campo (o âmbar some no amarelo e no vermelho). */}
-                  <span className="whitespace-nowrap font-semibold">
-                    {VIcon ? <VIcon className="mr-1 inline-block size-4 align-[-0.1875rem]" aria-hidden /> : null}
-                    {validity.label}
-                  </span>
-                </>
+              {day.exercises.length || (validity && validity.state !== "ok") ? (
+                <p className="mt-2 text-[0.9375rem] font-medium opacity-90">
+                  {day.exercises.length ? (
+                    <span className="num">
+                      {day.exercises.length} {day.exercises.length === 1 ? "exercício" : "exercícios"} ·{" "}
+                      <span className="whitespace-nowrap">cerca de {estimateDayMinutes(day)} min</span>
+                    </span>
+                  ) : null}
+                  {validity && validity.state !== "ok" ? (
+                    <>
+                      {day.exercises.length ? " · " : null}
+                      {/* Sobre o campo, o ícone vai na tinta do campo (o âmbar some no amarelo e no vermelho). */}
+                      <span className="whitespace-nowrap font-semibold">
+                        {VIcon ? <VIcon className="mr-1 inline-block size-4 align-[-0.1875rem]" aria-hidden /> : null}
+                        {validity.label}
+                      </span>
+                    </>
+                  ) : null}
+                </p>
               ) : null}
-            </p>
+            </div>
+            {corpoDia ? (
+              <div className="relative -mr-2 sm:mr-0">
+                <Corpo
+                  sexo={sexoDoCorpo(user!.sex)}
+                  lado={corpoDia.lado}
+                  cores={corpoDia.cores}
+                  pele={corpoDia.pele}
+                  contorno={corpoDia.contorno}
+                  rotulo={corpoDia.rotulo}
+                  alinhar="xMidYMax meet"
+                  className="absolute inset-0 size-full"
+                />
+              </div>
+            ) : null}
           </div>
           {day.exercises.length ? (
             <>
@@ -350,6 +411,14 @@ function Hoje() {
               >
                 Começar treino {day.key}
               </LinkButton>
+              {program.days.length > 1 ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span aria-hidden className="text-sm font-semibold opacity-90">
+                    Escolher dia
+                  </span>
+                  <SeletorDeDia dias={program.days} valor={day.key} onChange={setChosen} tinta={corDia!} />
+                </div>
+              ) : null}
               {stats.parcial || stats.back || convite ? (
                 <div className="space-y-2 rounded-[6px] bg-paper px-3 py-3 text-iron">
                   {/* R3-8: último treino parcial (menos da metade das séries planejadas). "Escolher dia" já permite repetir. */}
@@ -358,19 +427,23 @@ function Hoje() {
                   {convite}
                 </div>
               ) : null}
-              <div className="overflow-hidden rounded-[6px] bg-paper text-iron">
-                <details className="group">
+              {/* Fechados, véus no tom do campo (as duas folhas brancas pesavam mais que o botão); abertos, folha de papel. */}
+              <div className="space-y-2">
+                <details className={cx("group overflow-hidden rounded-[8px] open:bg-paper open:text-iron", veuDoCampo)}>
                   <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 text-[0.9375rem] font-semibold">
                     Ver os exercícios
-                    <ChevronDown className="size-4 text-steel transition-transform group-open:rotate-180" aria-hidden />
+                    <ChevronDown className="size-4 opacity-75 transition-transform group-open:rotate-180" aria-hidden />
                   </summary>
                   <div className="border-t border-rule p-2">
                     <FichaDay day={day} />
                   </div>
                 </details>
                 {program.notes?.trim() ? (
-                  <details className="border-t border-rule px-3 text-[0.9375rem]">
-                    <summary className="flex min-h-12 cursor-pointer items-center font-semibold">Orientações da ficha</summary>
+                  <details className={cx("group rounded-[8px] px-3 text-[0.9375rem] open:bg-paper open:text-iron", veuDoCampo)}>
+                    <summary className="flex min-h-12 cursor-pointer items-center justify-between gap-2 font-semibold">
+                      Orientações da ficha
+                      <ChevronDown className="size-4 opacity-75 transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
                     <p className="whitespace-pre-wrap pb-3 text-steel">{program.notes}</p>
                   </details>
                 ) : null}
@@ -382,14 +455,17 @@ function Hoje() {
               </div>
             </>
           ) : (
-            <Alert tone="info">
+            <>
+              {program.days.length > 1 ? <SeletorDeDia dias={program.days} valor={day.key} onChange={setChosen} tinta={corDia!} /> : null}
+              <Alert tone="info">
               O treino {day.key} ainda não tem exercícios.{" "}
               {fromCoach ? "Seu personal ainda está montando esta parte da ficha." : (
                 <Link href={hrefTreino(program.id)} className="font-semibold underline">
                   Adicionar exercícios
                 </Link>
               )}
-            </Alert>
+              </Alert>
+            </>
           )}
         </CampoDoTreino>
       ) : (
@@ -603,11 +679,20 @@ function Hoje() {
             const feito = stats.diaDaSemana.get(i);
             return (
               <li key={w} className="text-center">
-                <span className={cx("block text-[0.6875rem] font-bold uppercase", i === today ? "text-iron" : "text-steel")}>{w}</span>
+                {/* R3: a coluna de hoje diz "Hoje" (maquete al-t01); o dia da semana fica para o leitor de tela. */}
+                <span className={cx("block text-[0.6875rem] font-bold uppercase", i === today ? "text-iron" : "text-steel")}>
+                  {i === today ? (
+                    <>
+                      Hoje<span className="sr-only">, {w}</span>
+                    </>
+                  ) : (
+                    w
+                  )}
+                </span>
                 {feito ? (
-                  <LetraDoTreino cor={feito.cor} letra={feito.letra} tamanho="sm" className="mt-1.5 h-10 w-full text-[1.375rem]" />
+                  <LetraDoTreino cor={feito.cor} letra={feito.letra} tamanho="sm" className="mt-1.5 h-12 w-full rounded-[6px] text-[1.5rem]" />
                 ) : (
-                  <span className={cx("mt-1.5 grid h-10 place-items-center rounded-[4px] bg-chalk", i === today && "ring-2 ring-inset ring-iron")} />
+                  <span className={cx("mt-1.5 grid h-12 place-items-center rounded-[6px] bg-chalk", i === today && "ring-2 ring-inset ring-iron")} />
                 )}
                 {/* R3-20 (correção da revisão): o estado em texto para o leitor de tela (aria-label num <span> sem papel
                     não é lido de forma confiável); o dia já está escrito logo acima. */}

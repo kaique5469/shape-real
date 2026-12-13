@@ -2862,3 +2862,28 @@ não desfazem uma decisão medida. Função, textos, eventos e privacidade não 
 - **Fora desta fase, de propósito:** o botão "Feita · 52,5 × 6" no rodapé (muda o jeito de marcar a série: pede teste
   com aluno antes), a coluna "última vez" por série (aperta a 320 px), a folha de ± ao tocar no peso, a semana com as
   anilhas no fim e o botão verde do WhatsApp (o botão abre a escolha do envio, não o WhatsApp direto).
+
+## 2026-12-13 · Redesenho "Chão de academia", fase R3: o Hoje
+
+O campo do dia do Hoje com as peças da R1b, seguindo a maquete al-t01. Função, textos de aviso, eventos e privacidade
+não mudaram; a ordem dos cartões (RM-06) também não.
+
+- **O campo vira a apresentação do treino:** a anilha do dia desenhada ao lado de "TREINO B" e do nome da ficha; o nome
+  do treino logo embaixo, em tamanho de placa; à direita, o **corpo do dia** com os músculos do treino acesos na tinta
+  do campo (`corpoNoCampo`: pele no meio do caminho entre a face e o aro da anilha; músculos em branco no vermelho, no
+  azul e no verde, em carvão no amarelo, no branco e no cromo; secundários em meio tom). A figura tem rótulo para o
+  leitor de tela ("Músculos do treino B: costas, bíceps e abdômen", `rotuloDoCorpo`) e some quando nada acende (dia só
+  de cardio ou vazio), e aí a letra moldada volta ao fundo. O título continua "Próximo treino: Treino B — Costas…" para
+  o leitor de tela; o nome grande ao lado é o mesmo texto, escondido dele.
+- **O corpo não empurra o botão:** fica numa coluna fixa, em posição absoluta, na altura do texto. Só em telas com 700
+  px ou mais de altura a figura ganha altura mínima e o título cresce. Medido com a faixa da demonstração: o "Começar
+  treino" termina em 492 px a 320×568 (menu em 501), 458 a 360×612 e a 375×548 (menu em 481); antes da R3, 509 a
+  320×568 e 486 a 375×548, os dois atrás do menu. A saudação ficou numa linha, com a data ao lado.
+- **O seletor de dia desce para depois do botão,** com "Escolher dia" escrito: o próximo treino da ficha vem primeiro e
+  trocar de dia continua a um toque.
+- **"Ver os exercícios" e "Orientações da ficha"** fechados são véus no tom do campo (as duas folhas brancas pesavam
+  mais que o botão); abertos, viram folha de papel.
+- **Sua semana:** a coluna de hoje diz "Hoje" (o dia da semana fica para o leitor de tela), as casas ficaram mais
+  altas e a barra da semana fica centralizada.
+- **Fora desta fase:** o cartão "registrado hoje" e o estado sem ficha seguem como na R1a; o recado do personal no
+  topo (maquete) muda a ordem decidida na rodada 4 e fica para uma conversa com o dono.

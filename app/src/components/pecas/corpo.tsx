@@ -19,6 +19,7 @@ export function Corpo({
   pele,
   contorno,
   rotulo,
+  alinhar,
   className,
 }: {
   sexo: SexoDoCorpo;
@@ -30,6 +31,8 @@ export function Corpo({
   contorno?: string;
   /** Com rótulo, a figura vira imagem para o leitor de tela ("Músculos do treino B: costas e bíceps"). */
   rotulo?: string;
+  /** `preserveAspectRatio` quando a caixa não tem a proporção do desenho (padrão: centralizado). */
+  alinhar?: string;
   className?: string;
 }) {
   const caixa = CAIXA_DO_CORPO[sexo][lado];
@@ -38,6 +41,7 @@ export function Corpo({
   return (
     <svg
       viewBox={caixa}
+      preserveAspectRatio={alinhar}
       className={cx("block shrink-0", className)}
       style={style}
       role={rotulo ? "img" : undefined}

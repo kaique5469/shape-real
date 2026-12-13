@@ -51,7 +51,7 @@ export function LetraDoTreino({
 }
 
 /**
- * Campo de anilha do treino: a superfície inteira na cor do dia, com a letra moldada ao fundo, um tom abaixo do campo
+ * Campo de anilha do treino: a superfície inteira na cor do dia, com (opcional) a letra moldada ao fundo, um tom abaixo do campo
  * (decorativa e escondida do leitor de tela). `data-surface` leva o anel de foco certo (globals.css).
  */
 export function CampoDoTreino({
@@ -64,7 +64,8 @@ export function CampoDoTreino({
   ...rest
 }: {
   cor: CorDoTreino;
-  molde: string;
+  /** Letra moldada ao fundo. Sem ela (o Hoje com o corpo do dia ocupando a direita), o campo fica liso. */
+  molde?: string;
   as?: "section" | "div";
   className?: string;
   children: ReactNode;
@@ -79,13 +80,15 @@ export function CampoDoTreino({
       className={cx("relative isolate overflow-hidden transition-[background-color] duration-200", TINTA[cor.tinta], className)}
       style={{ background: cor.fundo, ...(rest.style as CSSProperties | undefined) }}
     >
-      <span
-        aria-hidden
-        className="display-type pointer-events-none absolute -right-3 top-12 -z-10 select-none text-[12rem] leading-none sm:top-10 sm:text-[15rem]"
-        style={{ color: cor.molde }}
-      >
-        {molde}
-      </span>
+      {molde ? (
+        <span
+          aria-hidden
+          className="display-type pointer-events-none absolute -right-3 top-12 -z-10 select-none text-[12rem] leading-none sm:top-10 sm:text-[15rem]"
+          style={{ color: cor.molde }}
+        >
+          {molde}
+        </span>
+      ) : null}
       {children}
     </Tag>
   );
@@ -132,7 +135,7 @@ export function BarraDaSemana({
   const W = Math.max(fim + 46, 240);
   const meio = H / 2;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className={cx("h-[5.5rem] w-full", className)} role="img" aria-label={rotulo} data-plate preserveAspectRatio="xMinYMid meet">
+    <svg viewBox={`0 0 ${W} ${H}`} className={cx("h-[5.5rem] w-full", className)} role="img" aria-label={rotulo} data-plate preserveAspectRatio="xMidYMid meet">
       <defs>
         <linearGradient id="cromo-semana" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#d9dde1" />

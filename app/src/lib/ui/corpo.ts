@@ -1,3 +1,4 @@
+import { GROUP_LABEL } from "@/lib/domain/grupos";
 import type { MuscleGroup, Sex } from "@/lib/domain/types";
 
 /**
@@ -113,4 +114,37 @@ export function coresDoCorpo(acesas: ReadonlyMap<ParteDoCorpo, Intensidade>, cor
   const out: Record<string, string> = {};
   for (const [p, i] of acesas) out[`--m-${p}`] = i === "principal" ? cor : meio;
   return out;
+}
+
+/** Carvão fixo (o token `carvao`): a tinta dos campos claros, que não vira com o tema. */
+const CARVAO = "#12151a";
+
+/**
+ * Corpo desenhado sobre o campo do dia (Hoje, R3): a figura no tom do campo, como o número moldado na anilha. Pele = meio
+ * caminho entre a face e o aro da anilha; músculos do treino acesos na tinta do campo (branco no vermelho, no azul e no
+ * verde; carvão no amarelo, no branco e no cromo), secundários em meio tom; contorno no aro escurecido.
+ */
+export function corpoNoCampo(
+  acesas: ReadonlyMap<ParteDoCorpo, Intensidade>,
+  cor: { hex: string; aro: string; tinta: "white" | "iron" },
+): { cores: Record<string, string>; pele: string; contorno: string } {
+  const pele = misturar(cor.hex, cor.aro, 0.55);
+  const tinta = cor.tinta === "white" ? "#ffffff" : CARVAO;
+  return { cores: coresDoCorpo(acesas, tinta, pele), pele, contorno: misturar(cor.aro, "#000000", 0.7) };
+}
+
+/**
+ * Texto da figura para o leitor de tela: os grupos principais do treino, na ordem da ficha, sem repetir e sem cardio
+ * ("Músculos do treino B: costas, bíceps e abdômen"). Sem grupo que acenda: null (a figura nem aparece).
+ */
+export function rotuloDoCorpo(letra: string, exercicios: readonly { group: MuscleGroup }[]): string | null {
+  const grupos: string[] = [];
+  for (const ex of exercicios) {
+    if (!PARTES_DO_GRUPO[ex.group]?.length) continue;
+    const nome = (GROUP_LABEL[ex.group] ?? ex.group).toLowerCase();
+    if (!grupos.includes(nome)) grupos.push(nome);
+  }
+  if (!grupos.length) return null;
+  const lista = grupos.length === 1 ? grupos[0]! : `${grupos.slice(0, -1).join(", ")} e ${grupos[grupos.length - 1]}`;
+  return `Músculos do treino ${letra}: ${lista}`;
 }

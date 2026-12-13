@@ -7,10 +7,12 @@ import type { MuscleGroup } from "@/lib/domain/types";
 import {
   CAIXA_DO_CORPO,
   coresDoCorpo,
+  corpoNoCampo,
   misturar,
   PARTES_DA_VISTA,
   PARTES_DO_GRUPO,
   partesAcesas,
+  rotuloDoCorpo,
   sexoDoCorpo,
   vistaDoTreino,
   type LadoDoCorpo,
@@ -88,6 +90,25 @@ describe("corpo do treino", () => {
     expect(c["--m-chest"]).toBe("#1e4fd0");
     expect(c["--m-triceps"]).toBe(misturar("#1e4fd0", "#000000", 0.45));
     expect(Object.keys(c)).toHaveLength(2);
+  });
+
+  it("corpo sobre o campo do dia: pele entre a face e o aro, músculos na tinta do campo", () => {
+    const acesas = new Map([["upper-back", "principal"], ["biceps", "secundario"]] as const);
+    const azul = corpoNoCampo(acesas, { hex: "#1e4fd0", aro: "#0d2a7d", tinta: "white" });
+    expect(azul.pele).toBe(misturar("#1e4fd0", "#0d2a7d", 0.55));
+    expect(azul.cores["--m-upper-back"]).toBe("#ffffff");
+    expect(azul.cores["--m-biceps"]).toBe(misturar("#ffffff", azul.pele, 0.45));
+    const amarelo = corpoNoCampo(acesas, { hex: "#f3b905", aro: "#9a6f00", tinta: "iron" });
+    expect(amarelo.cores["--m-upper-back"]).toBe("#12151a");
+    expect(amarelo.contorno).toBe(misturar("#9a6f00", "#000000", 0.7));
+  });
+
+  it("rótulo da figura: grupos principais na ordem, sem repetir e sem cardio; só cardio, nenhum", () => {
+    const ex = (group: "costas" | "biceps" | "abdomen" | "cardio") => ({ group });
+    expect(rotuloDoCorpo("B", [ex("costas"), ex("costas"), ex("biceps"), ex("cardio"), ex("abdomen")])).toBe("Músculos do treino B: costas, bíceps e abdômen");
+    expect(rotuloDoCorpo("A", [ex("biceps")])).toBe("Músculos do treino A: bíceps");
+    expect(rotuloDoCorpo("C", [ex("cardio")])).toBeNull();
+    expect(rotuloDoCorpo("C", [])).toBeNull();
   });
 
   it("o arquivo do desenho leva a licença MIT de origem", () => {
