@@ -239,8 +239,8 @@ export default function AbrirPage() {
                   <Skeleton className="mt-0.5 size-5 shrink-0" />
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <Skeleton className="h-5 w-1/2" />
-                    {/* A linha da ficha leva as plaquinhas dos dias (32 px): o esqueleto já reserva a altura. */}
-                    <Skeleton className={i === 0 ? "h-8 w-1/2" : "h-4 w-5/6"} />
+                    {/* A linha da ficha leva as plaquinhas dos dias (24 px): o esqueleto já reserva a altura. */}
+                    <Skeleton className={i === 0 ? "h-6 w-1/2" : "h-4 w-5/6"} />
                   </div>
                 </div>
               ))}
@@ -279,10 +279,17 @@ export default function AbrirPage() {
                     <span className="block font-bold break-words">{packet.program.name}</span>
                     {/* Chão de academia (R3): cada dia na anilha dele, as mesmas cores do Hoje e da sessão. As letras
                         vão também em texto para o leitor de tela; as plaquinhas são decorativas. */}
-                    <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                      {/* Plaquinhas de 24 px: a linha cresce só 8 px e o "Salvar" segue na 1ª tela a 320×667 com recado longo. */}
                       <span aria-hidden className="flex gap-1">
                         {packet.program.days.slice(0, 7).map((d, i) => (
-                          <LetraDoTreino key={d.key} cor={corPorPosicao(i)} letra={d.key} tamanho="sm" />
+                          <LetraDoTreino
+                            key={d.key}
+                            cor={corPorPosicao(i)}
+                            letra={d.key}
+                            tamanho="sm"
+                            className="h-6! min-w-6! rounded-[3px]! text-[0.9375rem]!"
+                          />
                         ))}
                       </span>
                       <span className="ml-1 text-sm text-steel">
