@@ -2827,3 +2827,38 @@ Peças da direção aprovada, ainda sem uso nas telas (entram a partir da R2, pe
   `public/fonts`, licença junto). Só para tempo (relógio da sessão e descanso), nunca para carga, que fica na fonte de
   números do app. Os segmentos apagados ("8:88") ficam num span `aria-hidden`; em `::before` entrariam no nome lido
   pelo leitor de tela.
+
+## 2026-12-13 · Redesenho "Chão de academia", fase R2: a tela do treino
+
+A sessão, o descanso, o recorde ao vivo e o fim do treino com as peças da R1b, seguindo as maquetes t02–t05 onde elas
+não desfazem uma decisão medida. Função, textos, eventos e privacidade não mudaram.
+
+- **Cabeçalho:** a anilha do dia desenhada (no lugar da letra em bloco), "TREINO B" na voz das anilhas com o título do
+  dia ao lado (some abaixo de 360 px, onde sobrava só "C."), relógio do tempo ativo em LED num visor preto, e a
+  **trilha**: um segmento por exercício (feito = giz; o aberto na cor do dia, preenchido pelas séries feitas). A trilha
+  substitui a barra única de séries e a faixa de 4 px na cor do dia. O volume em kg saiu do cabeçalho abaixo de sm
+  (quebrava em 3 linhas a 390 px); o total aparece no fim.
+- **Exercício aberto vira o palco:** número na cor do dia, nome grande na voz das anilhas, o corpo com os músculos
+  daquele exercício acesos (principal na cor do dia, secundários em meio tom; sem desenho no cardio), e, nos exercícios
+  com barra a partir de 20 kg, o cartão da **barra montada** (`pecas/barra.tsx`): a carga da próxima série em número
+  grande, a meia barra desenhada e "Barra de 20 · 15 + 1,25 de cada lado" em texto (o desenho é decorativo). A próxima
+  série a fazer ganha um contorno na cor do dia ("você está aqui"); o estado continua na caixa ✓.
+- **Descanso no campo da cor do dia, com LED,** mas **sem a folha grande da maquete**: ela cobriria a próxima série,
+  e a barra baixa do RM-20 existe para a série seguinte caber acima dela, inclusive com o teclado aberto. Fica a barra
+  de uma linha, agora na cor da anilha do dia: −15s e +15s discretos na tinta do campo, "Pular" como o botão cheio (o
+  mesmo critério do "Começar" no Hoje: inverso nos campos escuros e no amarelo, escuro no branco e no cromo). O texto
+  "Descanso / Depois: Série N…" (visível a partir de sm) passou a usar a tinta do campo, porque o cinza `steel` não dá
+  contraste no azul. O fim do descanso continua na faixa de atenção de antes.
+- **Recorde ao vivo:** a marca na voz das anilhas; a faixa continua a placa clara da R1a.
+- **Fim do treino:** abre no campo da cor do dia, com a anilha do treino grande e, só com o treino inteiro feito, o
+  carimbo **"PAGO"** (gíria de academia para treino cumprido; decorativo, o título diz o resultado em texto). Treino
+  parcial não leva carimbo. Números maiores. Brilho só atrás da anilha: no alto, o branco por cima baixaria o
+  contraste do texto branco no verde e no vermelho para menos de 4,5:1.
+  - Correção achada na prova: o resumo troca a tela no mesmo endereço e abria na rolagem em que a sessão estava (no meio
+    do resumo, sem a abertura), com o foco no "Finalizar", que some. Agora vai ao topo e o foco vai para o título.
+- **Teste atualizado** (sessao-academia.b3): a estrutura da barra de descanso continua travada (linha que só quebra
+  sem espaço, texto só para o leitor de tela abaixo de sm, ícone só a partir de sm, `role="timer"` com o número
+  grande, botões de 44 px), com o LED, a tinta do campo e o campo da cor do dia no lugar das classes antigas.
+- **Fora desta fase, de propósito:** o botão "Feita · 52,5 × 6" no rodapé (muda o jeito de marcar a série: pede teste
+  com aluno antes), a coluna "última vez" por série (aperta a 320 px), a folha de ± ao tocar no peso, a semana com as
+  anilhas no fim e o botão verde do WhatsApp (o botão abre a escolha do envio, não o WhatsApp direto).

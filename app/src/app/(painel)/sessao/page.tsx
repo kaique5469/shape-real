@@ -1,17 +1,21 @@
 "use client";
 
-import { LetraDoTreino } from "@/components/treino-visual";
-import { corDaSessao } from "@/lib/ui/cor-do-treino";
+import { Anilha } from "@/components/pecas/anilha";
+import { BarraMontada } from "@/components/pecas/barra";
+import { Corpo } from "@/components/pecas/corpo";
+import { Led } from "@/components/pecas/led";
+import { corDaSessao, type CorDoTreino } from "@/lib/ui/cor-do-treino";
+import { coresDoCorpo, partesAcesas, sexoDoCorpo, vistaDoTreino, type SexoDoCorpo } from "@/lib/ui/corpo";
+import { platesFor } from "@/lib/domain/plates";
 import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarCheck, Check, ChevronDown, Info, Minus, MoreHorizontal, Play, Plus, Square, Timer, Trash2, TrendingUp, TriangleAlert, Trophy, Volume2, VolumeX, X } from "lucide-react";
-import { BarbellView } from "@/components/brand";
 import { ExercisePicker } from "@/components/exercise-picker";
 import { isStandaloneDisplay } from "@/components/pwa";
 import { ActionSheet, Alert, Button, Dialog, Field, IconButton, Input, Skeleton, Textarea, cx } from "@/components/ui";
 import { useApp } from "@/lib/app-context";
 import { UNIT_LABEL, getExercise, unitOf } from "@/lib/domain/exercises";
-import { firstName, fmtRest } from "@/lib/domain/format";
+import { firstName, fmtDayMonth, fmtRest } from "@/lib/domain/format";
 import { colunaDasReps, ehPorLado, fmtScheme } from "@/lib/domain/format-scheme";
 import { TECHNIQUE_LABEL } from "@/lib/domain/tecnicas";
 import { uid } from "@/lib/domain/ids";
@@ -914,7 +918,7 @@ function Sessao() {
     );
   }
   if (!draft) return <SessionSkeleton />;
-  if (summary) return <Summary session={summary} history={history} pausaMs={pausaNoFim} onDone={() => router.push("/hoje")} />;
+  if (summary) return <Summary session={summary} history={history} cor={corDaSessao(summary, program)} pausaMs={pausaNoFim} onDone={() => router.push("/hoje")} />;
 
   // Relógio do cabeçalho pelo tempo ativo (R3-4): o treino de ontem retomado não mostra horas de treino.
   const elapsed = segundosNaTela(tempo.current, draft.session.startedAt, now);
@@ -923,37 +927,47 @@ function Sessao() {
   // Antes do efeito registrar o fim, decide pelo próprio restPhase (mesma conta), para a barra não piscar.
   const late = phase.phase === "ended" ? (endInfo ? endInfo.late : !phase.justEnded) : false;
   const pausaTexto = textoPausa(pausaMs);
+  // Cor do dia (a anilha do treino): cabeçalho, trilha, exercício aberto e o campo do descanso.
+  const cor = corDaSessao(draft.session, program);
+  const sexo = sexoDoCorpo(user?.sex);
+  // −15s e +15s no campo da cor: botões discretos na tinta do campo; "Pular" é o botão cheio (como o "Começar" do Hoje).
+  const quieto = cor.tinta === "white" ? "bg-black/20! text-white! hover:bg-black/30!" : "bg-black/10! text-carvao! hover:bg-black/15!";
+  const relogio = elapsed !== null ? `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}` : null;
 
   return (
     <div className={cx("min-h-dvh", !footH && "pb-40")} style={footH ? { paddingBottom: footH + 16 } : undefined}>
       {/* Superfície escura: o anel de foco fica chalk (16,27:1), não o azul (2,69:1 sobre iron). */}
-      {/* Fase 2 do redesenho (11/12): cabeçalho em borracha, a letra do treino como a anilha do dia e uma faixa de 4 px
-          na cor dela embaixo (o treino B é azul aqui, no Hoje, na semana e no histórico). */}
-      <header ref={headRef} data-surface="dark" className="sticky top-0 z-20 bg-borracha text-chalk">
-        <div className="mx-auto flex max-w-2xl items-center gap-3 px-4 py-3">
-          <button onClick={() => setConfirmExit(true)} className="-ml-2 grid size-11 place-items-center rounded hover:bg-white/10" aria-label="Sair do treino">
+      {/* Chão de academia (R2, 13/12): a anilha do dia desenhada, "TREINO B" na voz das anilhas, o relógio de LED do box e
+          a trilha com um segmento por exercício (feito = giz; aberto = cor do dia), no lugar da barra única de séries. */}
+      <header ref={headRef} data-surface="dark" className="sticky top-0 z-20 border-b border-white/5 bg-borracha text-chalk">
+        <div className="mx-auto flex max-w-2xl items-center gap-2 px-4 pb-2 pt-2.5 sm:gap-3">
+          <button onClick={() => setConfirmExit(true)} className="-ml-2 grid size-11 shrink-0 place-items-center rounded hover:bg-white/10" aria-label="Sair do treino">
             <X className="size-5" />
           </button>
-          <LetraDoTreino cor={corDaSessao(draft.session, program)} letra={draft.session.dayKey ?? "L"} tamanho="sm" className="h-10 min-w-8 text-[1.375rem]" />
+          <Anilha cor={cor} letra={draft.session.dayKey ?? "L"} comPeso={false} className="size-9 sm:size-10" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-bold">{draft.session.dayKey ? `Treino ${draft.session.dayKey}${draft.session.dayTitle ? ` — ${draft.session.dayTitle}` : ""}` : "Treino livre"}</p>
-            <p className="num text-xs text-chalk/65">
+            <p className="flex min-w-0 items-baseline gap-2">
+              <span className="plate-type shrink-0 text-[1.375rem] leading-none">{draft.session.dayKey ? `Treino ${draft.session.dayKey}` : "Treino livre"}</span>
+              {draft.session.dayKey && draft.session.dayTitle ? <span className="min-w-0 truncate text-sm text-chalk/65 max-[359px]:hidden">{draft.session.dayTitle}</span> : null}
+            </p>
+            <p className="num mt-0.5 text-xs text-chalk/65">
               {/* Cada trecho inteiro na mesma linha: "320 kg" nunca quebra separado da unidade. */}
               <span className="whitespace-nowrap">
                 {stats.exDone}/{draft.session.exercises.length} exercícios
               </span>{" "}
               · <span className="whitespace-nowrap">{stats.done}/{stats.total} séries</span>
+              {/* O volume só a partir de sm: no celular quebrava o cabeçalho em 3 linhas; o total sai no fim do treino. */}
               {stats.volume ? (
-                <>
+                <span className="hidden sm:inline">
                   {" "}
                   · <span className="whitespace-nowrap">{fmtNum(stats.volume, 0)} kg</span>
-                </>
+                </span>
               ) : null}
             </p>
           </div>
-          {elapsed !== null ? (
-            <span className="num plate-type text-[1.5rem] leading-none" aria-label="Tempo ativo de treino">
-              {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}
+          {relogio ? (
+            <span className="shrink-0 rounded-[6px] bg-black px-1.5 py-1 text-[0.9375rem] text-giz ring-1 ring-white/10" aria-label="Tempo ativo de treino">
+              <Led>{relogio}</Led>
             </span>
           ) : null}
           <button
@@ -968,15 +982,12 @@ function Sessao() {
             aria-pressed={sound}
             aria-label={sound ? "Desligar aviso sonoro do descanso" : "Ligar aviso sonoro do descanso"}
             title={sound ? "Som ligado" : "Som desligado"}
-            className="-mr-2 grid size-11 place-items-center rounded hover:bg-white/10"
+            className="-mr-2 grid size-11 shrink-0 place-items-center rounded hover:bg-white/10"
           >
             {sound ? <Volume2 className="size-5" /> : <VolumeX className="size-5 text-chalk/60" />}
           </button>
         </div>
-        <div className="h-1 bg-white/10">
-          <div className="h-full bg-done transition-[width] duration-300" style={{ width: `${stats.total ? (stats.done / stats.total) * 100 : 0}%` }} />
-        </div>
-        <div aria-hidden className="h-1 transition-[background-color] duration-200" style={{ background: corDaSessao(draft.session, program).fundo }} />
+        <Trilha exercicios={draft.session.exercises} aberto={open} cor={cor} />
       </header>
 
       <main ref={mainRef} className="mx-auto max-w-2xl space-y-3 px-3 py-4 sm:px-4">
@@ -1012,6 +1023,8 @@ function Sessao() {
             onAddSet={() => update(log.uid, (l) => ({ ...l, sets: [...l.sets, { loadKg: l.sets[l.sets.length - 1]?.loadKg ?? null, reps: null, done: false }] }))}
             onNotes={(notes) => update(log.uid, (l) => ({ ...l, notes }))}
             onPain={(on) => setDraft((d) => (d ? marcarDorNoRascunho(d, log.uid, on) : d))}
+            cor={cor}
+            sexo={sexo}
           />
         ))}
 
@@ -1030,7 +1043,7 @@ function Sessao() {
                 {/* O troféu já diz "recorde" na tela; o leitor de tela ouve a frase inteira. Só o nome trunca, a marca nunca. */}
                 <span className="sr-only">Recorde: </span>
                 <span className="min-w-0 truncate">{liveRecord.name}</span>
-                <span className="num shrink-0 whitespace-nowrap">· {liveRecord.mark}</span>
+                <span className="plate-type num shrink-0 whitespace-nowrap text-[1.125rem] leading-none">· {liveRecord.mark}</span>
               </p>
             </div>
           ) : null}
@@ -1040,7 +1053,9 @@ function Sessao() {
           {phase.phase === "ended" ? (endInfo?.announce ?? "") : ""}
         </p>
         {phase.phase === "running" ? (
-          <div className="border-b border-rule">
+          // Chão de academia (R2): o descanso no campo da cor do dia, relógio de LED. Continua uma barra baixa (RM-20):
+          // a próxima série cabe acima dela, também com o teclado aberto; a folha grande da maquete taparia a série.
+          <div data-surface={cor.superficie} className={cx("border-b border-black/25", cor.tinta === "white" ? "text-white" : "text-carvao")} style={{ background: cor.fundo }}>
             {/* M-B, RM-20: abaixo de sm, o relógio e −15s, +15s e Pular ficam numa linha só (o rodapé no descanso desce de
                 ~194 para ~142 px e a série seguinte cabe acima dele, inclusive com o teclado aberto). "Descanso" e
                 "Depois: Série N…" continuam para o leitor de tela; o ícone volta a partir de sm. Sem espaço para tudo (letra
@@ -1049,23 +1064,23 @@ function Sessao() {
               {/* `grow` (base auto) abaixo de sm: a quebra de linha mede o relógio de verdade (com flex-1, base 0, a linha
                   nunca quebraria e o relógio passaria por cima dos botões). A partir de sm, flex-1 como antes. */}
               <div className="flex min-w-0 grow items-center gap-2.5 sm:flex-1">
-                <Timer className="hidden size-5 shrink-0 text-iron sm:block" aria-hidden />
+                <Timer className="hidden size-5 shrink-0 sm:block" aria-hidden />
                 <p className="sr-only leading-tight sm:not-sr-only sm:min-w-0 sm:flex-1">
-                  <span className="block text-sm font-semibold text-steel">Descanso</span>
+                  <span className="block text-sm font-semibold">Descanso</span>
                   {nextUp ? (
-                    <span className="block truncate text-xs text-steel">
+                    <span className="block truncate text-xs">
                       Depois: Série {nextUp.number} de {nextUp.of} · {nextUp.name}
                     </span>
                   ) : null}
                 </p>
-                <span role="timer" className="num plate-type shrink-0 text-[2.5rem] leading-none">
-                  {fmtClock(phase.leftSec)}
+                <span role="timer" className="shrink-0 text-[2.25rem] leading-none">
+                  <Led>{fmtClock(phase.leftSec)}</Led>
                 </span>
               </div>
               <div className="ml-auto flex shrink-0 gap-1.5 sm:gap-2">
                 <Button
-                  variant="secondary"
-                  className="max-sm:min-w-11 max-sm:px-2"
+                  variant="ghost"
+                  className={cx("max-sm:min-w-11 max-sm:px-2", quieto)}
                   aria-label="Menos 15 segundos de descanso"
                   onClick={() => {
                     setRest((r) => (r ? shiftRest(r, -15, Date.now()) : r));
@@ -1075,8 +1090,8 @@ function Sessao() {
                   −15s
                 </Button>
                 <Button
-                  variant="secondary"
-                  className="max-sm:min-w-11 max-sm:px-2"
+                  variant="ghost"
+                  className={cx("max-sm:min-w-11 max-sm:px-2", quieto)}
                   aria-label="Mais 15 segundos de descanso"
                   onClick={() => {
                     setRest((r) => (r ? shiftRest(r, 15, Date.now()) : r));
@@ -1086,7 +1101,7 @@ function Sessao() {
                   +15s
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant={cor.superficie === "clara" ? "primary" : "inverse"}
                   className="max-sm:min-w-11 max-sm:px-2"
                   aria-label="Pular descanso"
                   onClick={() => {
@@ -1358,11 +1373,15 @@ interface BlockProps {
   onNotes: (n: string) => void;
   /** "Senti dor" (R3-7): explícito e opcional; desmarcar tira a marca. Nunca vai para o analytics (o botão tem `ph-no-capture`). */
   onPain: (on: boolean) => void;
+  /** Cor do dia (Chão de academia): número do exercício aberto, corpo aceso e o contorno da próxima série. */
+  cor: CorDoTreino;
+  /** Desenho do corpo pelo sexo do perfil (feminino sem informação). */
+  sexo: SexoDoCorpo;
 }
 
 const clock = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
-function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated, falarCom, recordAt, link, dissolved, hold, onHoldStart, onHoldStop, swapLabel, swappable, onSwap, onSwapBlocked, onMore, onSet, onDone, onAddSet, onNotes, onPain }: BlockProps) {
+function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated, falarCom, recordAt, link, dissolved, hold, onHoldStart, onHoldStop, swapLabel, swappable, onSwap, onSwapBlocked, onMore, onSet, onDone, onAddSet, onNotes, onPain, cor, sexo }: BlockProps) {
   const ex = getExercise(log.exerciseId);
   const unit: Unit = log.unit ?? unitOf(log.exerciseId);
   const doneCount = log.sets.filter((s) => s.done).length;
@@ -1384,6 +1403,16 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
       ? rawTechnique.replace("com o próximo", "com o anterior").replace("com os próximos", "com os anteriores").replace("(antagonista)", "(com o anterior)")
       : rawTechnique;
   const nextPending = log.sets.findIndex((s) => !s.done);
+  // Corpo aceso só deste exercício (principal na cor do dia, secundários em meio tom), de frente ou de costas pelo
+  // principal. Cardio e exercício fora da biblioteca: sem desenho.
+  const corpo = useMemo(() => {
+    if (!ex) return null;
+    const acesas = partesAcesas([ex]);
+    return acesas.size ? { lado: vistaDoTreino([ex]), cores: coresDoCorpo(acesas, cor.hex) } : null;
+  }, [ex, cor.hex]);
+  // Barra montada (Chão de academia): a carga da próxima série em número grande, a meia barra desenhada e as anilhas
+  // por lado em texto. Abaixo de 20 kg (barra mais leve, ou carga a preencher), sem o cartão.
+  const montagem = barbell && currentLoad >= 20 ? platesFor(currentLoad) : null;
   // Correção da revisão (R4-11 b): o leitor de tela ouve "(cada lado)" no campo das repetições do unilateral, pela
   // descrição apontando para o cabeçalho da coluna (o nome do campo continua "Reps da série N").
   const colRepsId = useId();
@@ -1409,11 +1438,15 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
   return (
     <section data-uid={log.uid} className={cx("overflow-hidden rounded-[10px] folha transition-colors", open ? "border-iron" : complete && "border-rule-strong")}>
       <button onClick={onToggle} aria-expanded={open} className="flex w-full items-center gap-3 px-3 py-3 text-left sm:px-4">
-        <span className={cx("num plate-type grid h-9 w-8 shrink-0 place-items-center rounded-[4px] text-[1.375rem] leading-none", "bg-borracha text-white")}>
+        {/* Aberto: o número na cor do dia (a anilha do treino), o nome na voz das anilhas e o corpo aceso ao lado. */}
+        <span
+          className={cx("num plate-type grid h-9 w-8 shrink-0 place-items-center rounded-[4px] text-[1.375rem] leading-none", "bg-borracha text-white", open && "self-start")}
+          style={open && !complete ? { background: cor.hex, color: cor.tinta === "white" ? "#fff" : "#12151a" } : undefined}
+        >
           {complete ? <Check className="size-4" /> : index + 1}
         </span>
         <span className="min-w-0 flex-1">
-          <span className={cx("block font-bold", !open && "truncate")}>{log.name}</span>
+          <span className={cx("block", open ? "plate-type text-[1.625rem] leading-[0.95] [overflow-wrap:anywhere]" : "truncate font-bold")}>{log.name}</span>
           {/* Correção da revisão (R4-11 b): o subtítulo quebra linha em vez de cortar. Com "por lado", a 320 px (ou com a
               letra maior) o corte escondia "dor marcada" e "feitas". */}
           <span className="num block text-xs text-steel">
@@ -1422,7 +1455,8 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
             {pain ? " · dor marcada" : ""}
           </span>
         </span>
-        <ChevronDown className={cx("size-5 shrink-0 text-steel transition-transform", open && "rotate-180")} aria-hidden />
+        {open && corpo ? <Corpo sexo={sexo} lado={corpo.lado} cores={corpo.cores} className="-my-1 h-32 w-auto sm:h-36" /> : null}
+        <ChevronDown className={cx("size-5 shrink-0 text-steel transition-transform", open && "rotate-180 self-start")} aria-hidden />
       </button>
 
       {open ? (
@@ -1466,6 +1500,31 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
             ) : null}
           </div>
 
+          {montagem ? (
+            // A carga em número grande e a barra montada; o texto ("Barra de 20 · 15 + 1,25 de cada lado") é o que o
+            // leitor de tela lê: o desenho é decorativo.
+            <figure className="mt-3 rounded-[10px] border border-rule bg-chalk px-3 pb-2.5 pt-3">
+              <div className="flex items-center gap-3">
+                <p className="plate-type num shrink-0 text-[2.75rem] leading-[0.85]">
+                  {String(currentLoad).replace(".", ",")}
+                  <span className="unidade ml-0.5 text-xl">kg</span>
+                </p>
+                <BarraMontada totalKg={currentLoad} className="h-16 min-w-0 flex-1" />
+              </div>
+              <figcaption className="num mt-2 text-sm text-steel">
+                Barra de 20 ·{" "}
+                {montagem.perSide.length ? (
+                  <>
+                    <span className="font-bold text-iron">{montagem.perSide.map((x) => x.label).join(" + ")}</span> de cada lado
+                  </>
+                ) : (
+                  "só a barra"
+                )}
+                {montagem.remainder > 0 ? <span className="block text-xs font-semibold text-iron">faltam {String(montagem.remainder).replace(".", ",")} kg</span> : null}
+              </figcaption>
+            </figure>
+          ) : null}
+
           <div className={cx("mt-3 grid gap-1.5", cols)}>
             <span className="col-head text-steel">#</span>
             {showLoad ? <span className="col-head truncate text-steel">{optionalLoad ? "Extra (kg)" : "Carga (kg)"}</span> : null}
@@ -1484,7 +1543,8 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
               const desc = setRowDescription(state, record);
               const descId = `set-${log.uid}-${i}-desc`;
               return (
-                <li key={i} data-set={i}>
+                // A próxima série a fazer ganha o contorno na cor do dia ("você está aqui"); o estado continua na caixa ✓.
+                <li key={i} data-set={i} className={cx(i === nextPending && "rounded-[8px] outline-2 outline-offset-[3px]")} style={i === nextPending ? { outlineColor: cor.hex } : undefined}>
                   <div className={cx("grid items-center gap-1.5", cols)}>
                     <span className="num text-sm font-bold text-steel">{i + 1}</span>
                     {showLoad ? (
@@ -1595,8 +1655,6 @@ function ExerciseBlock({ index, log, open, onToggle, suggestion, last: lastDated
             </IconButton>
           </div>
           <div role="status">{showBlocked ? <p className="mt-2 text-sm text-steel">{SWAP_BLOCKED_NOTE}</p> : null}</div>
-
-          {barbell && currentLoad ? <BarbellView totalKg={currentLoad} className="mt-3 rounded-[6px] bg-chalk px-3 py-2" /> : null}
 
           {/* Dica e Anotação recolhidas lado a lado; a que abrir ocupa a linha inteira. */}
           <div className="mt-2 flex flex-wrap items-center gap-x-5">
@@ -1773,7 +1831,7 @@ function CompareLine({ line }: { line: string }) {
 
 const FEELINGS = ["Péssimo", "Ruim", "Ok", "Bom", "Ótimo"] as const;
 
-function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; history: Session[]; pausaMs?: number; onDone: () => void }) {
+function Summary({ session, history, cor, pausaMs = 0, onDone }: { session: Session; history: Session[]; cor: CorDoTreino; pausaMs?: number; onDone: () => void }) {
   const { repo, user, returnTo, mode } = useApp();
   const [feeling, setFeeling] = useState<Session["feeling"]>(session.feeling);
   const [note, setNote] = useState(session.note ?? "");
@@ -1800,6 +1858,13 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
   const [naoCoube, setNaoCoube] = useState<readonly ParteDoResumo[]>([]);
   const naoCoubeRef = useRef<readonly ParteDoResumo[]>([]);
   const retryBtn = useRef<HTMLButtonElement>(null);
+  // O resumo troca a tela no mesmo endereço: sem isto, abria na rolagem em que a sessão estava (no meio do resumo, sem
+  // a abertura) e o foco ficava no "Finalizar", que sumiu. Topo e foco no título (o leitor de tela ouve o resultado).
+  const tituloRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    tituloRef.current?.focus({ preventScroll: true });
+  }, []);
   // "{feitas} de {planejadas} séries · {min} min ativos" (R3-4): minutos e completude pelas regras únicas, nunca fim −
   // início nem `sets.length`; sem `plannedSets` (rascunho antigo), só as feitas.
   const dur = duracaoDoTreino(cur);
@@ -1931,13 +1996,39 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
     <div data-surface="dark" className="min-h-dvh bg-iron text-chalk">
       {/* R3-20 (correção da revisão): marco principal do resumo; o data-surface escuro fica no wrapper de fora. */}
       <main className="mx-auto max-w-xl px-5 pt-6">
-        {/* Parcial (C3, R4-05) pela mesma regra do Hoje (`completude`): "registrado (parcial)", nunca "concluído". */}
-        <p className="text-sm font-semibold text-chalk/70">{summaryHeadline({ mode, hasCoach: Boolean(coach), viewingAsStudent: Boolean(returnTo), parcial: comp.parcial })}</p>
-        <h1 className="plate-type mt-1 text-[2rem] leading-tight">{summaryTitle({ recorde: session.prs.length > 0, parcial: comp.parcial })}</h1>
+        {/* Chão de academia (R2): a abertura no campo da cor do dia, com a anilha do treino grande e, com o treino inteiro
+            feito, o carimbo "PAGO" (gíria de academia para treino cumprido). Parcial: sem carimbo, a anilha e o título dizem
+            "parte do treino". O carimbo é decorativo; o título e a linha de cima dizem o mesmo em texto. */}
+        <div
+          data-surface={cor.superficie}
+          className={cx("-mx-5 -mt-6 px-5 pb-7 pt-6 text-center", cor.tinta === "white" ? "text-white" : "text-carvao")}
+          // Brilho só atrás da anilha: no alto, branco por cima baixaria o contraste do texto branco no verde e no vermelho.
+          style={{ background: `radial-gradient(60% 38% at 50% 44%, rgb(255 255 255 / .14), transparent 70%), ${cor.fundo}` }}
+        >
+          {/* Parcial (C3, R4-05) pela mesma regra do Hoje (`completude`): "registrado (parcial)", nunca "concluído". */}
+          <p className="text-sm font-semibold">{summaryHeadline({ mode, hasCoach: Boolean(coach), viewingAsStudent: Boolean(returnTo), parcial: comp.parcial })}</p>
+          <p className="mt-0.5 text-xs font-bold uppercase tracking-[0.14em]">
+            {session.dayKey ? `Treino ${session.dayKey}` : "Treino livre"} · {fmtDayMonth(session.startedAt)}
+          </p>
+          <div className="relative mx-auto mt-4 size-44">
+            <Anilha cor={cor} letra={session.dayKey ?? "L"} className="size-full drop-shadow-[0_14px_24px_rgb(0_0_0/0.35)]" />
+            {!comp.parcial ? (
+              <span
+                aria-hidden
+                className="plate-type absolute left-1/2 top-[54%] animate-stamp rounded-[8px] border-[3px] border-white px-2.5 pb-0.5 pt-1 text-[1.875rem] leading-none text-white outline-3 outline-offset-3 outline-white"
+                style={{ background: cor.clara ? "#12151a" : cor.aro, translate: "-50% -50%", rotate: "-8deg" }}
+              >
+                Pago
+              </span>
+            ) : null}
+          </div>
+          <h1 ref={tituloRef} tabIndex={-1} className="plate-type mt-4 text-[2rem] leading-tight">{summaryTitle({ recorde: session.prs.length > 0, parcial: comp.parcial })}</h1>
+          {session.dayTitle ? <p className="text-[0.9375rem] font-semibold">{session.dayTitle}</p> : null}
+        </div>
         <dl className="mt-5 grid grid-cols-3 divide-x divide-white/15 border-y border-white/15 py-3 text-center">
           <div className="px-1">
             {/* Sem minutos para mostrar (treino de segundos, rascunho antigo longo): traço, nunca um número inventado. */}
-            <dd className="num plate-type text-2xl">
+            <dd className="num plate-type text-[2.25rem] leading-none">
               {dur ? (
                 dur.min
               ) : (
@@ -1953,18 +2044,18 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
             </dt>
           </div>
           <div className="px-1">
-            <dd className="num plate-type text-2xl">{comp.feitas}</dd>
+            <dd className="num plate-type text-[2.25rem] leading-none">{comp.feitas}</dd>
             <dt className="text-xs text-chalk/70">{comp.texto ? `de ${comp.planejadas} séries` : comp.feitas === 1 ? "série" : "séries"}</dt>
           </div>
           <div>
             {volume > 0 ? (
               <>
-                <dd className="num plate-type text-2xl">{volume >= 1000 ? fmtNum(volume / 1000, 1) : fmtNum(volume, 0)}</dd>
+                <dd className="num plate-type text-[2.25rem] leading-none">{volume >= 1000 ? fmtNum(volume / 1000, 1) : fmtNum(volume, 0)}</dd>
                 <dt className="text-xs text-chalk/70">{volume >= 1000 ? "toneladas" : "kg levantados"}</dt>
               </>
             ) : (
               <>
-                <dd className="num plate-type text-2xl">{exDone}</dd>
+                <dd className="num plate-type text-[2.25rem] leading-none">{exDone}</dd>
                 <dt className="text-xs text-chalk/70">{exDone === 1 ? "exercício" : "exercícios"}</dt>
               </>
             )}
@@ -2176,6 +2267,33 @@ function Summary({ session, history, pausaMs = 0, onDone }: { session: Session; 
           </div>
         </form>
       </Dialog>
+    </div>
+  );
+}
+
+/**
+ * Trilha do cabeçalho (Chão de academia, R2): um segmento por exercício, o mapa do treino. Feito = giz cheio; o aberto
+ * fica na cor do dia (trilho em meio tom, preenchido pelas séries feitas); os outros mostram as séries feitas em cinza.
+ * Decorativa: o "n/m exercícios · séries" ao lado diz o mesmo em texto.
+ */
+function Trilha({ exercicios, aberto, cor }: { exercicios: readonly ExerciseLog[]; aberto: string | null; cor: CorDoTreino }) {
+  if (!exercicios.length) return null;
+  return (
+    <div aria-hidden className="mx-auto flex max-w-2xl gap-1 px-4 pb-2.5">
+      {exercicios.map((l) => {
+        const feitas = l.sets.filter((x) => x.done).length;
+        const completo = l.sets.length > 0 && feitas === l.sets.length;
+        const atual = l.uid === aberto && !completo;
+        const fracao = completo ? 1 : l.sets.length ? feitas / l.sets.length : 0;
+        return (
+          <span key={l.uid} className="relative h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-white/12" style={atual ? { background: `${cor.hex}66` } : undefined}>
+            <span
+              className="absolute inset-y-0 left-0 rounded-full transition-[width] duration-300"
+              style={{ width: `${fracao * 100}%`, background: completo ? "var(--color-chalk)" : atual ? cor.hex : "rgb(255 255 255 / .45)" }}
+            />
+          </span>
+        );
+      })}
     </div>
   );
 }
