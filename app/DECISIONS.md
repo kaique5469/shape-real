@@ -2919,8 +2919,16 @@ maquete al-t06. As outras abas não mudaram.
   plaquinhas coloridas de cada dia (as mesmas cores do Hoje e da sessão), seguidas de "3 treinos". As letras continuam
   em texto para o leitor de tela; as plaquinhas são decorativas. O esqueleto reserva a altura nova (sem salto de layout).
 - **O que fica de fora, e por quê:** a maquete tinha cartões de dia com o corpo aceso. Eles empurram o "Salvar no meu
-  celular" para baixo da dobra a 360×667, e esse botão é a única conversão da tela (M-B). Medido no build de
-  desenvolvimento: base do "Salvar" a 629 de 667 (antes 611); a 390×844, 596. A 320×568 o botão já ficava abaixo da
-  dobra antes desta mudança (651 → 669); o grupo é pequeno e fica anotado, sem mexer agora.
+  celular" para baixo da dobra a 360×667, e esse botão é a única conversão da tela (M-B).
+- **Plaquinhas de 24 px, não 32:** com 32 px o roteiro decisao1 (recado de 280 caracteres a 320×667) pegou o "Salvar"
+  a 669 de 667. Com 24 px a linha cresce 8 px e o roteiro passa. Medido ao vivo, sem recado: base do "Salvar" a 619 de
+  667 (antes 611) e 586 de 844 (antes 578). A 320×568 o botão já ficava abaixo da dobra antes (651, agora 659); o grupo
+  é pequeno e fica anotado, sem mexer agora.
 - **Sem custo de pacote:** as cores vêm de `cor-do-treino.ts`; o /abrir continua sem `progression.ts` e sem a base de
   exercícios (teste de grafo).
+
+**No ar (13/12): 5b27fc3 (R3: Hoje, Semana na Evolução e /abrir), dpl_Hk5y7EJKnENSWZCk6H6p7zLdv6gz.** Conferida ao vivo,
+com a guarda e APP_BUILD=5b27fc3: r4-ds 238 ok (a única falha é "compat", que precisa da cópia da versão antiga numa
+porta local; é ambiente, como na R2), caronas 102, leitor de tela 18, tester 10, tester2 7, beta 9, restaurar 15, telas
+novas 34. "Começar treino" acima do menu nas oito medidas (320×568, 360×612, 375×548 e 390×844, com e sem a faixa da
+ficha). Evolução sem rolagem lateral a 390 e sem erro de página.
