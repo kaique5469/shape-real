@@ -1,6 +1,16 @@
 [
   {
     "titulo": "Creatina: Review Honesto Para Quem Quer Resultado",
+    "slug": "review-creatina-vale-a-pena",
+    "url": "posts/2026-12-16-review-creatina-vale-a-pena.html",
+    "categoria": "review",
+    "emoji": "🔥",
+    "resumo": "Review honesto sobre creatina monoidratada: o que a ciência diz, como usar, para quem serve e se realmente vale o investimento.",
+    "tempo_leitura": 10,
+    "data": "2026-12-16"
+  },
+  {
+    "titulo": "Creatina: Review Honesto Para Quem Quer Resultado",
     "slug": "review-honesto-creatina-funciona-vale-a-pena",
     "url": "posts/2026-12-16-review-honesto-creatina-funciona-vale-a-pena.html",
     "categoria": "review",
@@ -588,15 +598,5 @@
     "resumo": "Review honesto da creatina monohidratada: o que ela faz, o que não faz, como usar e se realmente vale o seu dinheiro. Sem enrolação.",
     "tempo_leitura": 7,
     "data": "2026-07-29"
-  },
-  {
-    "titulo": "Cafeína e Força: o que um estudo de 2024 revelou sobre doses",
-    "slug": "cafeina-suplementacao-forca-muscular-estudo-2024",
-    "url": "posts/2026-07-28-cafeina-suplementacao-forca-muscular-estudo-2024.html",
-    "categoria": "estudo",
-    "emoji": "🔬",
-    "resumo": "Estudo de 2024 mostra que 3 mg/kg de cafeína aumenta força máxima em até 7% em treinos de resistência. Veja como aplicar na sua rotina.",
-    "tempo_leitura": 18,
-    "data": "2026-07-28"
   }
 ]
